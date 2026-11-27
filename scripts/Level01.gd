@@ -8,6 +8,7 @@ func _ready() -> void:
 	terrain_set = "bamboo"
 	build_sky(Color(0.26, 0.40, 0.62), Color(0.86, 0.72, 0.70))
 	build_depth_background("01")
+	build_ambient()
 
 	set_spawn(Vector2(140, 420))
 	add_hud()
@@ -43,24 +44,48 @@ func _ready() -> void:
 	set_next_scene("")  # chưa có màn 2 → hiện màn chiến thắng
 
 	spawn_player()
-	Audio.play_music()
-	_intro_text()
+	Audio.play_music("explore")
+	_story_and_npc()
 
-func _intro_text() -> void:
+func _story_and_npc() -> void:
+	_title_card("Thanh Vân Sơn Lộ")
+	# Sư phụ Túy Kiếm Tiên đứng gần điểm xuất phát
+	var master := spawn_npc(Vector2(360, 496), {
+		"npc_name": "Túy Kiếm Tiên",
+		"frames_path": "res://assets/frames/hero_staffbeggar.tres",
+		"voice": "voice_master",
+		"face": 1,
+	})
+	master.lines = [
+		"Khụ... tiểu tử, ngươi tỉnh rồi à?",
+		"Ta nhặt được ngươi bất tỉnh bên vực. Trong người ngươi... có linh căn của một vị tiên đã sa ngã.",
+		"Muốn sống, muốn báo thù, thì phải tu. Hấp thu linh khí (viên sáng lam) để đột phá cảnh giới.",
+		"Đi đi. Chém yêu thú bằng J, phóng kiếm khí bằng K, lướt né bằng L. Tới Linh môn cuối đường.",
+		"Ta sẽ dõi theo... *ực* (một ngụm rượu).",
+	]
+	# Lời dẫn truyện mở đầu (giọng narrator) — tự chạy sau 1 nhịp
+	await get_tree().create_timer(0.6).timeout
+	Dialogue.show_lines([
+		{"speaker": "", "text": "Thiên Huyền đại lục — thời đại tiên ma tranh đấu.", "voice": "voice_narrator"},
+		{"speaker": "", "text": "Ngàn năm trước, một vị Kiếm Tiên sa ngã, linh hồn tan thành vạn mảnh rơi xuống phàm trần.", "voice": "voice_narrator"},
+		{"speaker": "", "text": "Một mảnh, trú trong thân thể thiếu niên Lý Huyền...", "voice": "voice_narrator"},
+	])
+
+func _title_card(text: String) -> void:
 	var cl := CanvasLayer.new()
 	cl.layer = 20
 	add_child(cl)
 	var l := Label.new()
-	l.text = "Thanh Vân Sơn Lộ"
-	l.position = Vector2(640 - 250, 140)
+	l.text = text
+	l.position = Vector2(640 - 250, 120)
 	l.custom_minimum_size = Vector2(500, 0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 40)
+	l.add_theme_font_size_override("font_size", 44)
 	l.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
-	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_constant_override("outline_size", 7)
 	l.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.25))
 	cl.add_child(l)
 	var tw := create_tween()
-	tw.tween_interval(2.0)
+	tw.tween_interval(2.5)
 	tw.tween_property(l, "modulate:a", 0.0, 1.0)
 	tw.tween_callback(cl.queue_free)

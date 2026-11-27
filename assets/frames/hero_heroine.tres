@@ -1,0 +1,90 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_attack_frames/xf_hero_heroine_attack_00.png" id="1_8f16e"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_attack_frames/xf_hero_heroine_attack_01.png" id="2_iv8ti"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_attack_frames/xf_hero_heroine_attack_02.png" id="3_5r3na"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_attack_frames/xf_hero_heroine_attack_03.png" id="4_y85x4"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_cast_frames/xf_hero_heroine_cast_00.png" id="5_wysgr"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_cast_frames/xf_hero_heroine_cast_01.png" id="6_7a1hv"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_cast_frames/xf_hero_heroine_cast_02.png" id="7_ydce3"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_hurt_frames/xf_hero_heroine_hurt_00.png" id="8_aw1ej"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_hurt_frames/xf_hero_heroine_hurt_01.png" id="9_0vexm"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_idle_frames/xf_hero_heroine_idle_00.png" id="10_d8ofc"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_idle_frames/xf_hero_heroine_idle_01.png" id="11_f1ndl"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_walk_frames/xf_hero_heroine_walk_00.png" id="12_oa4cl"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_walk_frames/xf_hero_heroine_walk_01.png" id="13_11l7l"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_walk_frames/xf_hero_heroine_walk_02.png" id="14_motj6"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_heroine_walk_frames/xf_hero_heroine_walk_03.png" id="15_rmomd"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_8f16e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_iv8ti")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_5r3na")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_y85x4")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_wysgr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_7a1hv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_ydce3")
+}],
+"loop": 0,
+"name": &"cast",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_aw1ej")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_0vexm")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_d8ofc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_f1ndl")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_oa4cl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_11l7l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_motj6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_rmomd")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 12.0
+}]

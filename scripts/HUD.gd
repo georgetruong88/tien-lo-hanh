@@ -1,15 +1,16 @@
 extends CanvasLayer
-## HUD — thanh HP (Khí huyết), Linh lực, cảnh giới tu luyện, linh thạch.
-## Bám theo tín hiệu của Game singleton để tự cập nhật.
+## HUD — khung ngọc tiên hiệp: Khí huyết (HP), Linh lực (Qi), Tu vi (cultivation),
+## cảnh giới + linh thạch. Dùng asset ui_xianxia (bar frame + fill), clip theo %.
 
-var _hp_fill: ColorRect
-var _qi_fill: ColorRect
-var _cult_fill: ColorRect
+const UI := "res://assets/xianxia/ui/"
+const BAR_W := 320.0
+const BAR_H := 30.0
+
+var _hp_clip: Control
+var _qi_clip: Control
+var _cult_clip: Control
 var _realm_label: Label
 var _stone_label: Label
-var _hp_w := 320.0
-var _qi_w := 260.0
-var _cult_w := 360.0
 
 func _ready() -> void:
 	layer = 10
@@ -18,70 +19,73 @@ func _ready() -> void:
 	Game.realm_changed.connect(_on_realm_up)
 	_refresh()
 
-func _panel(pos: Vector2, size: Vector2, color: Color) -> ColorRect:
-	var r := ColorRect.new()
-	r.position = pos
-	r.size = size
-	r.color = color
-	add_child(r)
-	return r
+func _bar(pos: Vector2, fill_name: String, label: String) -> Control:
+	var frame := TextureRect.new()
+	frame.texture = load(UI + "ui_xianxia_bar_01_frame.png")
+	frame.position = pos
+	frame.size = Vector2(BAR_W, BAR_H)
+	add_child(frame)
 
-func _bar(pos: Vector2, w: float, h: float, back: Color, fill: Color, label: String) -> ColorRect:
-	_panel(pos - Vector2(3, 3), Vector2(w + 6, h + 6), Color(0.05, 0.05, 0.1, 0.85))
-	_panel(pos, Vector2(w, h), back)
-	var f := _panel(pos, Vector2(w, h), fill)
+	var clip := Control.new()
+	clip.position = pos
+	clip.size = Vector2(BAR_W, BAR_H)
+	clip.clip_contents = true
+	add_child(clip)
+	var fill := TextureRect.new()
+	fill.texture = load(UI + fill_name)
+	fill.position = Vector2.ZERO
+	fill.size = Vector2(BAR_W, BAR_H)
+	clip.add_child(fill)
+
 	var l := Label.new()
 	l.text = label
-	l.position = pos + Vector2(10, -2)
-	l.add_theme_font_size_override("font_size", 16)
+	l.position = pos + Vector2(14, 4)
+	l.add_theme_font_size_override("font_size", 15)
 	l.add_theme_color_override("font_color", Color(1, 1, 1))
 	l.add_theme_constant_override("outline_size", 4)
-	l.add_theme_color_override("font_outline_color", Color(0, 0, 0))
+	l.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.9))
 	add_child(l)
-	return f
+	return clip
 
 func _build() -> void:
-	# Khí huyết (HP) — đỏ
-	_hp_fill = _bar(Vector2(24, 24), _hp_w, 26, Color(0.3, 0.1, 0.12), Color(0.85, 0.25, 0.3), "Khí huyết")
-	# Linh lực (Qi) — lam
-	_qi_fill = _bar(Vector2(24, 60), _qi_w, 20, Color(0.1, 0.18, 0.3), Color(0.35, 0.7, 1.0), "Linh lực")
+	_hp_clip = _bar(Vector2(22, 20), "ui_xianxia_bar_01_hp.png", "Khí huyết")
+	_qi_clip = _bar(Vector2(22, 54), "ui_xianxia_bar_01_mp.png", "Linh lực")
 
-	# Cảnh giới + tiến độ tu luyện (góc phải trên)
+	# Cảnh giới + tu vi (góc phải)
+	var rx := 1280.0 - BAR_W - 22.0
 	_realm_label = Label.new()
-	_realm_label.position = Vector2(1280 - 384, 24)
-	_realm_label.add_theme_font_size_override("font_size", 24)
+	_realm_label.position = Vector2(rx, 18)
+	_realm_label.add_theme_font_size_override("font_size", 22)
 	_realm_label.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
 	_realm_label.add_theme_constant_override("outline_size", 5)
 	_realm_label.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.2))
 	add_child(_realm_label)
-	_cult_fill = _bar(Vector2(1280 - 384, 58), _cult_w, 14, Color(0.2, 0.18, 0.1), Color(1.0, 0.8, 0.35), "")
+	_cult_clip = _bar(Vector2(rx, 50), "ui_xianxia_bar_01_spirit.png", "Tu vi")
 
-	# Linh thạch
 	_stone_label = Label.new()
-	_stone_label.position = Vector2(1280 - 384, 80)
-	_stone_label.add_theme_font_size_override("font_size", 18)
-	_stone_label.add_theme_color_override("font_color", Color(0.8, 0.95, 0.8))
+	_stone_label.position = Vector2(rx + 2, 86)
+	_stone_label.add_theme_font_size_override("font_size", 17)
+	_stone_label.add_theme_color_override("font_color", Color(0.85, 1.0, 0.8))
 	_stone_label.add_theme_constant_override("outline_size", 4)
 	_stone_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	add_child(_stone_label)
 
 func _refresh() -> void:
-	if not _hp_fill:
+	if not _hp_clip:
 		return
-	_hp_fill.size.x = _hp_w * (Game.hp / Game.max_hp)
-	_qi_fill.size.x = _qi_w * (Game.qi / Game.max_qi)
-	_cult_fill.size.x = _cult_w * clampf(Game.cultivation / Game.cultivation_needed, 0.0, 1.0)
+	_hp_clip.size.x = BAR_W * clampf(Game.hp / Game.max_hp, 0.0, 1.0)
+	_qi_clip.size.x = BAR_W * clampf(Game.qi / Game.max_qi, 0.0, 1.0)
+	_cult_clip.size.x = BAR_W * clampf(Game.cultivation / Game.cultivation_needed, 0.0, 1.0)
 	_realm_label.text = "Cảnh giới: %s" % Game.current_realm_name()
 	_stone_label.text = "Linh thạch: %d" % Game.spirit_stones
 
 func _on_realm_up() -> void:
-	# Hiệu ứng thông báo thăng cấp
 	var l := Label.new()
 	l.text = "ĐỘT PHÁ → %s!" % Game.current_realm_name()
-	l.position = Vector2(640 - 200, 200)
-	l.custom_minimum_size = Vector2(400, 0)
+	l.position = Vector2(640 - 220, 200)
+	l.custom_minimum_size = Vector2(440, 0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 44)
+	l.add_theme_font_size_override("font_size", 46)
 	l.add_theme_color_override("font_color", Color(1.0, 0.9, 0.5))
 	l.add_theme_constant_override("outline_size", 8)
 	l.add_theme_color_override("font_outline_color", Color(0.3, 0.1, 0.3))

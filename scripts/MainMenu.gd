@@ -7,7 +7,7 @@ const SUBTITLE := "— Con Đường Tiên —"
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
-	Audio.play_music()
+	Audio.play_music("menu")
 	_build_background()
 	_build_title()
 	_build_menu()

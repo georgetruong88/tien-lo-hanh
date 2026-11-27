@@ -58,6 +58,30 @@ func build_depth_background(scene := "01") -> void:
 	_depth_layer(pbg, 0.58, 660.0, "ground", 1.0, 220.0,
 		["bg_near_%s_00" % scene, "bg_near_%s_02" % scene, "bg_near_%s_04" % scene, "bg_near_%s_05" % scene])
 
+## Không khí môi trường — cánh hoa / đom đóm bay trong khung hình (phủ màn hình).
+func build_ambient(color := Color(1.0, 0.75, 0.85, 0.9)) -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = -5
+	add_child(cl)
+	var p := CPUParticles2D.new()
+	p.amount = 40
+	p.lifetime = 7.0
+	p.preprocess = 5.0
+	p.position = Vector2(640, -40)
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(760, 20)
+	p.direction = Vector2(-0.3, 1.0)
+	p.spread = 25.0
+	p.gravity = Vector2(-8, 26)
+	p.initial_velocity_min = 24.0
+	p.initial_velocity_max = 60.0
+	p.angular_velocity_min = -90.0
+	p.angular_velocity_max = 90.0
+	p.scale_amount_min = 2.0
+	p.scale_amount_max = 4.0
+	p.color = color
+	cl.add_child(p)
+
 func _depth_layer(pbg: ParallaxBackground, scale_f: float, baseline_y: float, y_mode: String, piece_scale: float, gap: float, pieces: Array) -> void:
 	var pl := ParallaxLayer.new()
 	pl.motion_scale = Vector2(scale_f, scale_f)
@@ -144,6 +168,14 @@ func spawn_pickup(pos: Vector2, kind: Pickup.Kind, amount: float) -> void:
 	p.kind = kind
 	p.amount = amount
 	_world_root.add_child(p)
+
+func spawn_npc(pos: Vector2, cfg := {}) -> Npc:
+	var n := Npc.new()
+	n.position = pos
+	for k in cfg.keys():
+		n.set(k, cfg[k])
+	_world_root.add_child(n)
+	return n
 
 func add_goal(pos: Vector2) -> void:
 	var area := Area2D.new()

@@ -27,6 +27,10 @@ func _run() -> void:
 		{"a": "death",  "f": CHARS + "/xf_hero_swordsman_death_frames",         "fps": 8.0,  "loop": false},
 	])
 
+	# ── NPC / hero phụ (dùng frame base): sư phụ staffbeggar, nữ hiệp heroine ──
+	for h in ["staffbeggar", "heroine"]:
+		_gen_hero_base(h)
+
 	# ── Quái: idle/move(->run)/attack/hurt/death ──
 	for m in ["wolf", "bat", "swordspirit", "foxfire", "treant", "jiangshi"]:
 		_gen_mob(m)
@@ -43,6 +47,16 @@ func _run() -> void:
 	])
 
 	print("[gen_frames] DONE")
+
+func _gen_hero_base(name: String) -> void:
+	var base := CHARS + "/xf_hero_" + name
+	_gen("hero_" + name, [
+		{"a": "idle",   "f": base + "_idle_frames", "fps": 6.0,  "loop": true},
+		{"a": "run",    "f": base + "_walk_frames", "fps": 12.0, "loop": true},
+		{"a": "attack", "f": base + "_attack_frames", "fps": 14.0, "loop": false},
+		{"a": "cast",   "f": base + "_cast_frames", "fps": 10.0, "loop": false},
+		{"a": "hurt",   "f": base + "_hurt_frames", "fps": 8.0,  "loop": false},
+	])
 
 func _gen_mob(name: String) -> void:
 	var base := CHARS + "/xf_mob_" + name

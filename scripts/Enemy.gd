@@ -101,6 +101,7 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 	_hurt = 0.15
 	velocity.x = 160.0 * (from_dir if from_dir != 0 else -_dir)
 	Audio.sfx("hit")
+	_popup_damage(amount)
 	# tia sáng va chạm
 	Vfx.spawn(get_parent(), "xf_ink_splash", global_position + Vector2(0, -16),
 		{"color": Color(1.0, 0.95, 0.8), "scale": 0.4, "fps": 32})
@@ -126,3 +127,18 @@ func _dissolve() -> void:
 	var tw := create_tween()
 	tw.tween_property(_spr, "modulate:a", 0.0, 0.4)
 	tw.tween_callback(queue_free)
+
+func _popup_damage(amount: float) -> void:
+	var l := Label.new()
+	l.text = "-%d" % int(round(amount))
+	l.add_theme_font_size_override("font_size", 24)
+	l.add_theme_color_override("font_color", Color(1.0, 0.95, 0.5))
+	l.add_theme_constant_override("outline_size", 5)
+	l.add_theme_color_override("font_outline_color", Color(0.25, 0.1, 0.1))
+	l.global_position = global_position + Vector2(randf_range(-16, 16), -40)
+	l.z_index = 40
+	get_parent().add_child(l)
+	var tw := l.create_tween().set_parallel(true)
+	tw.tween_property(l, "global_position:y", l.global_position.y - 42.0, 0.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.6).set_delay(0.25)
+	tw.chain().tween_callback(l.queue_free)

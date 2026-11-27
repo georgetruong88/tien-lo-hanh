@@ -1,0 +1,90 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_attack_frames/xf_hero_staffbeggar_attack_00.png" id="1_2qv7r"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_attack_frames/xf_hero_staffbeggar_attack_01.png" id="2_lqovf"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_attack_frames/xf_hero_staffbeggar_attack_02.png" id="3_pvs3i"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_attack_frames/xf_hero_staffbeggar_attack_03.png" id="4_fhuox"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_cast_frames/xf_hero_staffbeggar_cast_00.png" id="5_6alyo"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_cast_frames/xf_hero_staffbeggar_cast_01.png" id="6_l0caq"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_cast_frames/xf_hero_staffbeggar_cast_02.png" id="7_n5whd"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_hurt_frames/xf_hero_staffbeggar_hurt_00.png" id="8_j6ul7"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_hurt_frames/xf_hero_staffbeggar_hurt_01.png" id="9_ts6kh"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_idle_frames/xf_hero_staffbeggar_idle_00.png" id="10_xhdbe"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_idle_frames/xf_hero_staffbeggar_idle_01.png" id="11_u5hpg"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_walk_frames/xf_hero_staffbeggar_walk_00.png" id="12_g07mg"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_walk_frames/xf_hero_staffbeggar_walk_01.png" id="13_ho1om"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_walk_frames/xf_hero_staffbeggar_walk_02.png" id="14_jrld1"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_staffbeggar_walk_frames/xf_hero_staffbeggar_walk_03.png" id="15_gm26k"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_2qv7r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_lqovf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_pvs3i")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_fhuox")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_6alyo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_l0caq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_n5whd")
+}],
+"loop": 0,
+"name": &"cast",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_j6ul7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_ts6kh")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_xhdbe")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_u5hpg")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_g07mg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_ho1om")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_jrld1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_gm26k")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 12.0
+}]

@@ -34,8 +34,21 @@ var can_double_jump: bool = true  # mở sẵn từ đầu cho cảm giác platf
 var can_qi_blast: bool = true
 var can_dash: bool = true
 
+var _fade: ColorRect
+
 func _ready() -> void:
 	_setup_input()
+	_build_fade()
+
+func _build_fade() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 100
+	add_child(cl)
+	_fade = ColorRect.new()
+	_fade.color = Color(0, 0, 0, 0)
+	_fade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cl.add_child(_fade)
 
 func _setup_input() -> void:
 	# Cấu hình phím bằng code (dùng physical_keycode nên không phụ thuộc layout bàn phím)
@@ -134,7 +147,15 @@ func hitstop(sec: float) -> void:
 	Engine.time_scale = 1.0
 	_hitstop_busy = false
 
-# ── Chuyển màn ──
+# ── Chuyển màn (có fade) ──
 func change_scene(path: String) -> void:
 	Engine.time_scale = 1.0
+	if _fade:
+		var tw := create_tween()
+		tw.tween_property(_fade, "color:a", 1.0, 0.35)
+		await tw.finished
 	get_tree().change_scene_to_file(path)
+	await get_tree().process_frame
+	if _fade:
+		var tw2 := create_tween()
+		tw2.tween_property(_fade, "color:a", 0.0, 0.35)
