@@ -40,6 +40,19 @@ func _ready() -> void:
 	spawn_enemy(Vector2(3200, 500), {"frames_path": "res://assets/frames/mob_wolf.tres"})
 
 	# ── Cổng linh môn: hoàn thành màn ──
+	# NPC nữ hiệp giữa đường — gợi ý về boss
+	var heroine := spawn_npc(Vector2(2300, 496), {
+		"npc_name": "Lâm Tố Tố",
+		"frames_path": "res://assets/frames/hero_heroine.tres",
+		"voice": "voice_heroine",
+		"face": -1,
+	})
+	heroine.lines = [
+		"Đứng lại! Ngươi cũng lên Thanh Vân Sơn tìm Linh môn sao?",
+		"Cẩn thận... phía trước Đoạn Hồn Nhai có một Ma Kiếm Tiên trấn giữ. Hắn chính là vị tiên đã sa ngã năm xưa.",
+		"Hấp thu đủ linh khí rồi hãy qua cổng. Ta... sẽ đợi tin ngươi.",
+	]
+
 	add_goal(Vector2(3480, 460))
 	set_next_scene("res://scenes/levels/Level02.tscn")
 

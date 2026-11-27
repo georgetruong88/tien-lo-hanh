@@ -250,28 +250,37 @@ func _build_pause_menu() -> void:
 	dim.color = Color(0, 0, 0, 0.6)
 	_paused_menu.add_child(dim)
 	var vb := VBoxContainer.new()
-	vb.position = Vector2(640 - 150, 260)
-	vb.custom_minimum_size = Vector2(300, 0)
+	vb.set_anchors_preset(Control.PRESET_CENTER)
+	vb.offset_left = -180; vb.offset_right = 180; vb.offset_top = -180; vb.offset_bottom = 200
 	vb.add_theme_constant_override("separation", 16)
 	_paused_menu.add_child(vb)
-	var t := Label.new()
-	t.text = "TẠM DỪNG"
-	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	t.add_theme_font_size_override("font_size", 48)
-	t.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+
+	var t := UiKit.title("TẠM DỪNG", 48)
 	vb.add_child(t)
+
+	# Chỉnh âm lượng
+	var vol_l := Label.new()
+	vol_l.text = "Âm lượng"
+	vol_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vol_l.add_theme_font_size_override("font_size", 18)
+	vol_l.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
+	vb.add_child(vol_l)
+	var slider := HSlider.new()
+	slider.min_value = 0.0; slider.max_value = 1.0; slider.step = 0.05
+	slider.value = Game.master_volume
+	slider.custom_minimum_size = Vector2(300, 24)
+	slider.process_mode = Node.PROCESS_MODE_ALWAYS
+	slider.value_changed.connect(func (v): Game.set_master_volume(v))
+	vb.add_child(slider)
+
 	_pause_btn(vb, "Tiếp tục", _toggle_pause)
 	_pause_btn(vb, "Về menu chính", func ():
 		get_tree().paused = false
 		Game.change_scene("res://scenes/MainMenu.tscn"))
 
 func _pause_btn(parent: Node, text: String, cb: Callable) -> void:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(300, 52)
-	b.add_theme_font_size_override("font_size", 24)
+	var b := UiKit.button(text, cb, 300.0)
 	b.process_mode = Node.PROCESS_MODE_ALWAYS
-	b.pressed.connect(cb)
 	parent.add_child(b)
 
 func _show_victory() -> void:

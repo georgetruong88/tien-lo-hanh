@@ -36,9 +36,16 @@ var can_dash: bool = true
 
 var _fade: ColorRect
 
+var master_volume := 0.9
+
 func _ready() -> void:
 	_setup_input()
 	_build_fade()
+	set_master_volume(master_volume)
+
+func set_master_volume(v: float) -> void:
+	master_volume = clampf(v, 0.0, 1.0)
+	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
 
 func _build_fade() -> void:
 	var cl := CanvasLayer.new()
@@ -167,12 +174,8 @@ func game_over() -> void:
 		change_scene("res://scenes/MainMenu.tscn"))
 
 func _go_button(parent: Node, text: String, cb: Callable) -> void:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(300, 52)
-	b.add_theme_font_size_override("font_size", 24)
+	var b := UiKit.button(text, cb, 300.0)
 	b.process_mode = Node.PROCESS_MODE_ALWAYS
-	b.pressed.connect(cb)
 	parent.add_child(b)
 
 func reset_run() -> void:

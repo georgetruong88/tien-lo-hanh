@@ -108,19 +108,7 @@ func _build_menu() -> void:
 	add_child(credit)
 
 func _add_button(parent: Node, text: String, cb: Callable) -> void:
-	var b := Button.new()
-	b.text = text
-	b.custom_minimum_size = Vector2(320, 58)
-	b.add_theme_font_size_override("font_size", 26)
-	b.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72))
-	b.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.85))
-	b.add_theme_color_override("font_pressed_color", Color(0.9, 0.8, 0.6))
-	b.add_theme_stylebox_override("normal", _jade_style("ui_xianxia_button_01_jade_normal.png"))
-	b.add_theme_stylebox_override("hover", _jade_style("ui_xianxia_button_01_jade_hover.png"))
-	b.add_theme_stylebox_override("pressed", _jade_style("ui_xianxia_button_01_jade_pressed.png"))
-	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
-	b.pressed.connect(cb)
-	parent.add_child(b)
+	parent.add_child(UiKit.button(text, cb))
 
 func _on_start() -> void:
 	Game.reset_run()
