@@ -49,9 +49,19 @@ assets/              sprites / backgrounds / ui / audio / fonts (free assets)
 ```
 
 ## Lộ trình
-- [x] **M1** Nền móng: menu, di chuyển, HUD, 1 màn chạy được
-- [~] **M2** Combat: kẻ địch, kiếm khí, dash, nhận sát thương
-- [ ] **M3** Hệ thống tu luyện mở skill theo cảnh giới
-- [ ] **M4** Cốt truyện + hội thoại + NPC sư phụ
-- [ ] **M5** Thay art bằng free assets tiên hiệp (phong cách Disney)
-- [ ] **M6** Boss, nhiều màn, âm thanh, xuất EXE
+- [x] **M1** Nền móng: menu, di chuyển mượt (nhảy đôi/coyote/buffer), HUD, 1 màn
+- [x] **M2** Combat: yêu thú có AI, kiếm khí (đạn), dash né, nhận sát thương, knockback
+- [x] **M3** Tu luyện: hấp thu linh khí → đột phá cảnh giới; sát thương tăng theo cảnh giới
+- [x] **M4** Cốt truyện + hệ thống hội thoại (đánh chữ + voice blip) + NPC (Túy Kiếm Tiên, Lâm Tố Tố)
+- [x] **M5** Art free CC0 Xianxia Pixel Pack: nhân vật animation, parallax depth-of-field 4 lớp,
+      tileset, VFX kĩ xảo (chém/kiếm khí/va chạm/đột phá), juice (screen shake, hit-stop,
+      particle, squash&stretch, camera lookahead, **dư ảnh/afterimages**), âm thanh (SFX +
+      voice-over blip + BGM nhiều track cổ tranh ngũ cung + cue incidental), không khí (cánh đào)
+- [x] **M6** Boss Tiên-sa-ngã (AI đuổi/chém/tuyệt kĩ Kiếm Vũ + thanh máu), arena Đoạn Hồn Nhai,
+      Game Over, menu nút ngọc, chỉnh âm lượng (lưu cài đặt)
+- [ ] **Tiếp theo** Thêm màn/quái, mở skill cây kĩ năng, xuất EXE (ký để qua SAC)
+
+## Công cụ dev (tools/)
+- `gen_frames.gd` — dựng SpriteFrames .tres từ frame PNG (chạy: `godot --headless --path . --script res://tools/gen_frames.gd`)
+- `gen_audio.gd` — tổng hợp toàn bộ SFX + voice + nhạc (DSP trong GDScript)
+- `scripts/_capture.gd` — chụp ảnh kiểm tra (chạy non-headless)

@@ -36,16 +36,29 @@ var can_dash: bool = true
 
 var _fade: ColorRect
 
+const CFG := "user://settings.cfg"
 var master_volume := 0.9
 
 func _ready() -> void:
 	_setup_input()
 	_build_fade()
+	_load_settings()
 	set_master_volume(master_volume)
 
 func set_master_volume(v: float) -> void:
 	master_volume = clampf(v, 0.0, 1.0)
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
+	_save_settings()
+
+func _load_settings() -> void:
+	var cf := ConfigFile.new()
+	if cf.load(CFG) == OK:
+		master_volume = cf.get_value("audio", "master", 0.9)
+
+func _save_settings() -> void:
+	var cf := ConfigFile.new()
+	cf.set_value("audio", "master", master_volume)
+	cf.save(CFG)
 
 func _build_fade() -> void:
 	var cl := CanvasLayer.new()
