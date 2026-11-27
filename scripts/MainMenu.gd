@@ -49,6 +49,26 @@ func _build_background() -> void:
 	mountains.color = Color(0.20, 0.18, 0.34, 0.9)
 	add_child(mountains)
 
+	# cánh hoa đào bay (polish)
+	var petals := CPUParticles2D.new()
+	petals.amount = 44
+	petals.lifetime = 8.0
+	petals.preprocess = 6.0
+	petals.position = Vector2(640, -30)
+	petals.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	petals.emission_rect_extents = Vector2(680, 15)
+	petals.direction = Vector2(-0.3, 1.0)
+	petals.spread = 25.0
+	petals.gravity = Vector2(-10, 24)
+	petals.initial_velocity_min = 22.0
+	petals.initial_velocity_max = 56.0
+	petals.angular_velocity_min = -90.0
+	petals.angular_velocity_max = 90.0
+	petals.scale_amount_min = 2.0
+	petals.scale_amount_max = 4.0
+	petals.color = Color(1.0, 0.75, 0.85, 0.85)
+	add_child(petals)
+
 func _build_title() -> void:
 	var title := Label.new()
 	title.set_anchors_preset(Control.PRESET_TOP_WIDE)

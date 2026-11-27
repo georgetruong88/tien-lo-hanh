@@ -14,6 +14,9 @@ class_name Enemy
 @export var touch_damage := 12.0
 @export var cult_reward := 25.0
 @export var stone_reward := 3
+@export var detect_range := 340.0
+@export var attack_range := 76.0
+@export var attack_damage := 14.0
 
 const GRAVITY := 1900.0
 
@@ -22,7 +25,11 @@ var _dir := 1
 var _origin_x := 0.0
 var _hurt := 0.0
 var _dead := false
+var _busy := false
+var _atk_cd := 0.0
 var _spr: AnimatedSprite2D
+var _atk_area: Area2D
+var _atk_shape: CollisionShape2D
 
 func _ready() -> void:
 	add_to_group("enemy")
@@ -58,6 +65,18 @@ func _build() -> void:
 	add_child(hit)
 	hit.body_entered.connect(_on_touch)
 
+	# vùng đòn đánh (bật trong lúc tấn công)
+	_atk_area = Area2D.new()
+	_atk_area.monitoring = false
+	_atk_shape = CollisionShape2D.new()
+	var ar := RectangleShape2D.new()
+	ar.size = Vector2(70, col_size.y)
+	_atk_shape.shape = ar
+	_atk_shape.position = Vector2(50, 0)
+	_atk_shape.disabled = true
+	_atk_area.add_child(_atk_shape)
+	add_child(_atk_area)
+
 func _physics_process(delta: float) -> void:
 	if _dead:
 		if not is_on_floor():
@@ -71,18 +90,69 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.y = 0.0
 
-	if global_position.x > _origin_x + patrol_range:
-		_dir = -1
-	elif global_position.x < _origin_x - patrol_range:
-		_dir = 1
-	velocity.x = move_speed * _dir
-	_spr.flip_h = _dir < 0
-
+	_atk_cd = maxf(0.0, _atk_cd - delta)
 	if _hurt > 0.0:
 		_hurt = maxf(0.0, _hurt - delta)
 		_spr.modulate = Color(1.4, 1.4, 1.4) if _hurt > 0.0 else Color(1, 1, 1)
 
+	if _busy:
+		velocity.x = move_toward(velocity.x, 0, 800 * delta)
+		move_and_slide()
+		return
+
+	var player := _nearest_player()
+	var aggro := false
+	if player and is_instance_valid(player):
+		var dx: float = player.global_position.x - global_position.x
+		var dy: float = absf(player.global_position.y - global_position.y)
+		if absf(dx) < detect_range and dy < 120.0:
+			aggro = true
+			_dir = -1 if dx < 0 else 1
+			if absf(dx) < attack_range and _atk_cd <= 0.0:
+				_attack()
+			else:
+				velocity.x = move_speed * 1.5 * _dir
+
+	if not aggro:
+		# tuần tra quanh điểm gốc
+		if global_position.x > _origin_x + patrol_range:
+			_dir = -1
+		elif global_position.x < _origin_x - patrol_range:
+			_dir = 1
+		velocity.x = move_speed * _dir
+
+	_spr.flip_h = _dir < 0
+	_atk_shape.position.x = 50 * _dir
+	if not _busy and _spr.animation != "run" and _spr.sprite_frames.has_animation("run"):
+		_spr.play("run")
 	move_and_slide()
+
+func _attack() -> void:
+	if not _spr.sprite_frames.has_animation("attack"):
+		return
+	_busy = true
+	_atk_cd = 1.4
+	velocity.x = 0
+	_spr.play("attack")
+	await get_tree().create_timer(0.3).timeout
+	if _dead or not is_inside_tree():
+		return
+	_atk_shape.disabled = false
+	_atk_area.monitoring = true
+	await get_tree().physics_frame
+	if not _dead:
+		for b in _atk_area.get_overlapping_bodies():
+			if b.is_in_group("player") and b.has_method("take_damage"):
+				b.take_damage(attack_damage, _dir)
+	_atk_shape.disabled = true
+	_atk_area.monitoring = false
+	await get_tree().create_timer(0.3).timeout
+	if is_inside_tree():
+		_busy = false
+
+func _nearest_player() -> Node2D:
+	var a := get_tree().get_nodes_in_group("player")
+	return a[0] if a.size() > 0 else null
 
 func _on_anim_finished() -> void:
 	if _dead and _spr.animation == "death":

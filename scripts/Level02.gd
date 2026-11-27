@@ -18,9 +18,9 @@ func _ready() -> void:
 	add_ground(-40, 560, 1720, 240)
 	add_barrier(-60, -200, 40, 900)
 	add_barrier(1640, -200, 40, 900)
-	# vài bệ đứng để né
-	add_ground(360, 440, 150, 26, Color(0.3, 0.34, 0.46))
-	add_ground(1120, 440, 150, 26, Color(0.3, 0.34, 0.46))
+	# vài bệ đứng để né (tránh dưới chỗ boss spawn x=1200)
+	add_ground(380, 430, 150, 26, Color(0.3, 0.34, 0.46))
+	add_ground(820, 400, 150, 26, Color(0.3, 0.34, 0.46))
 
 	# đan dược hồi máu
 	spawn_pickup(Vector2(420, 400), Pickup.Kind.DAN_DUOC, 40)
