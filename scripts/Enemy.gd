@@ -14,9 +14,10 @@ class_name Enemy
 @export var touch_damage := 12.0
 @export var cult_reward := 25.0
 @export var stone_reward := 3
-@export var detect_range := 340.0
+@export var detect_range := 300.0
 @export var attack_range := 76.0
-@export var attack_damage := 14.0
+@export var attack_damage := 12.0
+@export var chase_mult := 1.3
 
 const GRAVITY := 1900.0
 
@@ -111,7 +112,7 @@ func _physics_process(delta: float) -> void:
 			if absf(dx) < attack_range and _atk_cd <= 0.0:
 				_attack()
 			else:
-				velocity.x = move_speed * 1.5 * _dir
+				velocity.x = move_speed * chase_mult * _dir
 
 	if not aggro:
 		# tuần tra quanh điểm gốc
