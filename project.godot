@@ -1,0 +1,31 @@
+; Engine configuration file.
+; "Tiên Lộ Hành" — 2D side-scrolling cultivation platformer (Godot 4.7)
+
+config_version=5
+
+[application]
+
+config/name="Tiên Lộ Hành"
+config/description="Game tiên hiệp side-scrolling 2D theo phong cách Disney Hercules."
+run/main_scene="res://scenes/MainMenu.tscn"
+config/features=PackedStringArray("4.7", "GL Compatibility")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Game="*res://scripts/Game.gd"
+Audio="*res://scripts/Audio.gd"
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
+[rendering]
+
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+textures/canvas_textures/default_texture_filter=0
+environment/defaults/default_clear_color=Color(0.05, 0.06, 0.12, 1)

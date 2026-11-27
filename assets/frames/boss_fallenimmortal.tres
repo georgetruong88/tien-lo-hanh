@@ -1,0 +1,112 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_attack_a_frames/xf_boss_fallenimmortal_attack_a_00.png" id="1_kkbox"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_attack_a_frames/xf_boss_fallenimmortal_attack_a_01.png" id="2_gg4e2"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_attack_a_frames/xf_boss_fallenimmortal_attack_a_02.png" id="3_74f0d"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_attack_b_frames/xf_boss_fallenimmortal_attack_b_00.png" id="4_p7ds5"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_attack_b_frames/xf_boss_fallenimmortal_attack_b_01.png" id="5_6ov20"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_attack_b_frames/xf_boss_fallenimmortal_attack_b_02.png" id="6_3a67o"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_death_frames/xf_boss_fallenimmortal_death_00.png" id="7_woy1g"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_death_frames/xf_boss_fallenimmortal_death_01.png" id="8_baglr"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_death_frames/xf_boss_fallenimmortal_death_02.png" id="9_s32wh"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_death_frames/xf_boss_fallenimmortal_death_03.png" id="10_uaegs"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_hurt_frames/xf_boss_fallenimmortal_hurt_00.png" id="11_k63ym"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_idle_frames/xf_boss_fallenimmortal_idle_00.png" id="12_0n7ay"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_idle_frames/xf_boss_fallenimmortal_idle_01.png" id="13_6im2b"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_move_frames/xf_boss_fallenimmortal_move_00.png" id="14_wtmdc"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_move_frames/xf_boss_fallenimmortal_move_01.png" id="15_ulhn2"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_special_frames/xf_boss_fallenimmortal_special_00.png" id="16_i001v"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_special_frames/xf_boss_fallenimmortal_special_01.png" id="17_2ebqv"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_fallenimmortal_special_frames/xf_boss_fallenimmortal_special_02.png" id="18_m77ca"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_kkbox")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_gg4e2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_74f0d")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_p7ds5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_6ov20")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_3a67o")
+}],
+"loop": 0,
+"name": &"attack_b",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_woy1g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_baglr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_s32wh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_uaegs")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_k63ym")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_0n7ay")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_6im2b")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_wtmdc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_ulhn2")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_i001v")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_2ebqv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_m77ca")
+}],
+"loop": 0,
+"name": &"special",
+"speed": 10.0
+}]

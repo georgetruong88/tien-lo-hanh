@@ -1,0 +1,66 @@
+extends LevelBase
+## Màn 1 — "Thanh Vân Sơn Lộ" (Đường lên núi Thanh Vân).
+## Thiếu niên Lý Huyền rời thôn, men theo sườn núi tới Linh môn, hấp thu linh khí
+## và đụng độ yêu thú đầu tiên. Màn tutorial dạy chạy/nhảy/đánh/kiếm khí.
+
+func _ready() -> void:
+	super._ready()
+	terrain_set = "bamboo"
+	build_sky(Color(0.26, 0.40, 0.62), Color(0.86, 0.72, 0.70))
+	build_depth_background("01")
+
+	set_spawn(Vector2(140, 420))
+	add_hud()
+
+	# ── Địa hình: nền đất + khoảng trống + bệ bay ──
+	add_ground(0, 560, 760, 220)          # khởi đầu
+	add_ground(900, 560, 520, 220)         # sau hố thứ nhất
+	add_ground(1560, 560, 900, 220)        # khu giữa (nhiều địch)
+	add_ground(2600, 560, 1000, 220)       # khu cuối
+
+	# bệ đứng bay (floating platforms) tập nhảy đôi
+	add_ground(760, 440, 140, 28, Color(0.34, 0.26, 0.5))
+	add_ground(1120, 380, 160, 28, Color(0.34, 0.26, 0.5))
+	add_ground(1360, 300, 140, 28, Color(0.34, 0.26, 0.5))
+	add_ground(2460, 420, 120, 28, Color(0.34, 0.26, 0.5))
+
+	# ── Linh khí (tu luyện) rải theo đường đi ──
+	spawn_pickup(Vector2(400, 500), Pickup.Kind.LINH_KHI, 20)
+	spawn_pickup(Vector2(830, 400), Pickup.Kind.LINH_KHI, 20)
+	spawn_pickup(Vector2(1200, 340), Pickup.Kind.LINH_KHI, 25)
+	spawn_pickup(Vector2(1430, 260), Pickup.Kind.LINH_THACH, 10)
+	spawn_pickup(Vector2(2000, 500), Pickup.Kind.DAN_DUOC, 40)
+	spawn_pickup(Vector2(3100, 500), Pickup.Kind.LINH_KHI, 30)
+
+	# ── Yêu thú ──
+	spawn_enemy(Vector2(1750, 500), {"frames_path": "res://assets/frames/mob_wolf.tres"})
+	spawn_enemy(Vector2(2050, 500), {"frames_path": "res://assets/frames/mob_foxfire.tres", "patrol_range": 200.0, "sprite_scale": 0.7, "col_size": Vector2(44, 44)})
+	spawn_enemy(Vector2(2900, 500), {"frames_path": "res://assets/frames/mob_swordspirit.tres", "max_health": 70.0, "move_speed": 120.0, "col_size": Vector2(40, 64), "sprite_scale": 0.9})
+	spawn_enemy(Vector2(3200, 500), {"frames_path": "res://assets/frames/mob_wolf.tres"})
+
+	# ── Cổng linh môn: hoàn thành màn ──
+	add_goal(Vector2(3480, 460))
+	set_next_scene("")  # chưa có màn 2 → hiện màn chiến thắng
+
+	spawn_player()
+	Audio.play_music()
+	_intro_text()
+
+func _intro_text() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 20
+	add_child(cl)
+	var l := Label.new()
+	l.text = "Thanh Vân Sơn Lộ"
+	l.position = Vector2(640 - 250, 140)
+	l.custom_minimum_size = Vector2(500, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 40)
+	l.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.25))
+	cl.add_child(l)
+	var tw := create_tween()
+	tw.tween_interval(2.0)
+	tw.tween_property(l, "modulate:a", 0.0, 1.0)
+	tw.tween_callback(cl.queue_free)

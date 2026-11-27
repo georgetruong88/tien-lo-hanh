@@ -1,0 +1,351 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_00.png" id="1_0b7cv"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_01.png" id="2_po0el"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_02.png" id="3_srrhs"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_03.png" id="4_4x11j"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_04.png" id="5_o7qdu"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_05.png" id="6_jar4l"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_06.png" id="7_8knbp"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_07.png" id="8_r8imv"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_attack_frames/xf_hero_swordsman_attack_08.png" id="9_48yka"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_cast_frames/xf_hero_swordsman_cast_00.png" id="10_jvud3"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_cast_frames/xf_hero_swordsman_cast_01.png" id="11_kpooh"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_cast_frames/xf_hero_swordsman_cast_02.png" id="12_71skf"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_combo1_frames/xf_hero_swordsman_combo1_00.png" id="13_0vh1j"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_combo1_frames/xf_hero_swordsman_combo1_01.png" id="14_u04pc"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_combo1_frames/xf_hero_swordsman_combo1_02.png" id="15_mi7xy"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_combo1_frames/xf_hero_swordsman_combo1_03.png" id="16_8idkw"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_combo1_frames/xf_hero_swordsman_combo1_04.png" id="17_pjne0"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_combo1_frames/xf_hero_swordsman_combo1_05.png" id="18_68adv"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_combo1_frames/xf_hero_swordsman_combo1_06.png" id="19_qu46v"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_combo1_frames/xf_hero_swordsman_combo1_07.png" id="20_14gb3"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_dash_frames/xf_hero_swordsman_dash_00.png" id="21_xg5xq"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_dash_frames/xf_hero_swordsman_dash_01.png" id="22_vplu6"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_death_frames/xf_hero_swordsman_death_00.png" id="23_hnclq"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_death_frames/xf_hero_swordsman_death_01.png" id="24_w7des"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_death_frames/xf_hero_swordsman_death_02.png" id="25_abh8m"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_death_frames/xf_hero_swordsman_death_03.png" id="26_10dyk"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_fall_frames/xf_hero_swordsman_fall_00.png" id="27_q7bvy"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_hurt_frames/xf_hero_swordsman_hurt_00.png" id="28_cy3im"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_hurt_frames/xf_hero_swordsman_hurt_01.png" id="29_a8w6e"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_00.png" id="30_8sv8u"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_01.png" id="31_kq5tn"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_02.png" id="32_22dbw"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_03.png" id="33_sqkc2"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_04.png" id="34_cvi7q"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_05.png" id="35_p7484"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_06.png" id="36_r6ay4"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_07.png" id="37_7wfej"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_08.png" id="38_alm0w"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_09.png" id="39_lorh3"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_10.png" id="40_ao2hl"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_11.png" id="41_pgwxv"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_12.png" id="42_cuvlk"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_13.png" id="43_5jmsb"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_14.png" id="44_d5tjl"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_15.png" id="45_l8oq0"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_16.png" id="46_ycy2o"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_17.png" id="47_irgv7"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_18.png" id="48_1838l"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_19.png" id="49_8j6gq"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_20.png" id="50_uc4g6"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_21.png" id="51_3h7nn"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_22.png" id="52_3frlo"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_23.png" id="53_oplb7"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_24.png" id="54_oucni"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_25.png" id="55_pftbr"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_26.png" id="56_e4xqe"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_27.png" id="57_7naph"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_28.png" id="58_v4vcv"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_29.png" id="59_3ve1k"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_30.png" id="60_a10mc"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_idle_frames/xf_hero_swordsman_idle_31.png" id="61_lcivb"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_jump_frames/xf_hero_swordsman_jump_00.png" id="62_blfas"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_00.png" id="63_ghytt"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_01.png" id="64_fetfr"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_02.png" id="65_48x2s"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_03.png" id="66_l65rs"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_04.png" id="67_ipjj0"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_05.png" id="68_jt0sf"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_06.png" id="69_iqoia"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_07.png" id="70_7x7wr"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_08.png" id="71_1styo"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_09.png" id="72_4k2ij"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_10.png" id="73_vx5fn"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/smooth/xf_hero_swordsman_walk_frames/xf_hero_swordsman_walk_11.png" id="74_daxcf"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_0b7cv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_po0el")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_srrhs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_4x11j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_o7qdu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_jar4l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_8knbp")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_r8imv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_48yka")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_jvud3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_kpooh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("12_71skf")
+}],
+"loop": 0,
+"name": &"cast",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("13_0vh1j")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_u04pc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_mi7xy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("16_8idkw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_pjne0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_68adv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("19_qu46v")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_14gb3")
+}],
+"loop": 0,
+"name": &"combo",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("21_xg5xq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("22_vplu6")
+}],
+"loop": 0,
+"name": &"dash",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("23_hnclq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_w7des")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_abh8m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("26_10dyk")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("27_q7bvy")
+}],
+"loop": 0,
+"name": &"fall",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("28_cy3im")
+}, {
+"duration": 1.0,
+"texture": ExtResource("29_a8w6e")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("30_8sv8u")
+}, {
+"duration": 1.0,
+"texture": ExtResource("31_kq5tn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("32_22dbw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("33_sqkc2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("34_cvi7q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("35_p7484")
+}, {
+"duration": 1.0,
+"texture": ExtResource("36_r6ay4")
+}, {
+"duration": 1.0,
+"texture": ExtResource("37_7wfej")
+}, {
+"duration": 1.0,
+"texture": ExtResource("38_alm0w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("39_lorh3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("40_ao2hl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("41_pgwxv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("42_cuvlk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("43_5jmsb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("44_d5tjl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("45_l8oq0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("46_ycy2o")
+}, {
+"duration": 1.0,
+"texture": ExtResource("47_irgv7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("48_1838l")
+}, {
+"duration": 1.0,
+"texture": ExtResource("49_8j6gq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("50_uc4g6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("51_3h7nn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("52_3frlo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("53_oplb7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("54_oucni")
+}, {
+"duration": 1.0,
+"texture": ExtResource("55_pftbr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("56_e4xqe")
+}, {
+"duration": 1.0,
+"texture": ExtResource("57_7naph")
+}, {
+"duration": 1.0,
+"texture": ExtResource("58_v4vcv")
+}, {
+"duration": 1.0,
+"texture": ExtResource("59_3ve1k")
+}, {
+"duration": 1.0,
+"texture": ExtResource("60_a10mc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("61_lcivb")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("62_blfas")
+}],
+"loop": 0,
+"name": &"jump",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("63_ghytt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("64_fetfr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("65_48x2s")
+}, {
+"duration": 1.0,
+"texture": ExtResource("66_l65rs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("67_ipjj0")
+}, {
+"duration": 1.0,
+"texture": ExtResource("68_jt0sf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("69_iqoia")
+}, {
+"duration": 1.0,
+"texture": ExtResource("70_7x7wr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("71_1styo")
+}, {
+"duration": 1.0,
+"texture": ExtResource("72_4k2ij")
+}, {
+"duration": 1.0,
+"texture": ExtResource("73_vx5fn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("74_daxcf")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 16.0
+}]

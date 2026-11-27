@@ -1,0 +1,9 @@
+# Godot
+/.godot/
+/android/
+/export_presets.cfg
+
+# Dev artifacts
+/vendor/
+_shot_*.png
+*.tmp

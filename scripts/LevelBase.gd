@@ -1,0 +1,251 @@
+extends Node2D
+class_name LevelBase
+## Khung màn chơi dùng chung: nền parallax, nền đất/bệ đứng, sinh người chơi,
+## HUD, menu tạm dừng, vùng rơi chết, cổng hoàn thành màn.
+## Mỗi màn cụ thể kế thừa và gọi các hàm build_* trong _ready().
+
+const PlayerScene := preload("res://scenes/Player.tscn")
+const HUDScene := preload("res://scenes/HUD.tscn")
+
+var player: Player
+var _spawn_point := Vector2(120, 300)
+var _next_scene := ""
+var _world_root: Node2D
+var _paused_menu: Control
+
+func _ready() -> void:
+	_world_root = Node2D.new()
+	_world_root.name = "World"
+	add_child(_world_root)
+
+# ── Nền trời + núi parallax ──
+func build_sky(top: Color, bottom: Color) -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = -100
+	add_child(cl)
+	var grad := Gradient.new()
+	grad.set_color(0, top)
+	grad.set_color(1, bottom)
+	var gtex := GradientTexture2D.new()
+	gtex.gradient = grad
+	gtex.fill_from = Vector2(0, 0)
+	gtex.fill_to = Vector2(0, 1)
+	gtex.width = 1280
+	gtex.height = 720
+	var tr := TextureRect.new()
+	tr.texture = gtex
+	tr.size = Vector2(1280, 720)
+	cl.add_child(tr)
+
+const BG := "res://assets/xianxia/backgrounds/"
+
+## Parallax nhiều lớp theo chiều sâu (depth of field): mây xa → núi → đồi → cây gần.
+## Mỗi lớp cuộn với tốc độ khác nhau tạo cảm giác 3 chiều.
+func build_depth_background(scene := "01") -> void:
+	var pbg := ParallaxBackground.new()
+	pbg.layer = -50
+	add_child(pbg)
+	# Lớp mây xa nhất — gần như đứng yên
+	_depth_layer(pbg, 0.08, 230.0, "sky", 1.0, 120.0,
+		["bg_far_%s_02" % scene, "bg_far_%s_03" % scene])
+	# Núi xa
+	_depth_layer(pbg, 0.16, 600.0, "ground", 1.0, 80.0,
+		["bg_far_%s_00" % scene, "bg_far_%s_01" % scene])
+	# Đồi giữa
+	_depth_layer(pbg, 0.32, 620.0, "ground", 1.0, 40.0,
+		["bg_mid_%s_00" % scene, "bg_mid_%s_01" % scene, "bg_mid_%s_04" % scene, "bg_mid_%s_05" % scene])
+	# Cây gần (tiền cảnh mờ phía sau nhân vật)
+	_depth_layer(pbg, 0.58, 660.0, "ground", 1.0, 220.0,
+		["bg_near_%s_00" % scene, "bg_near_%s_02" % scene, "bg_near_%s_04" % scene, "bg_near_%s_05" % scene])
+
+func _depth_layer(pbg: ParallaxBackground, scale_f: float, baseline_y: float, y_mode: String, piece_scale: float, gap: float, pieces: Array) -> void:
+	var pl := ParallaxLayer.new()
+	pl.motion_scale = Vector2(scale_f, scale_f)
+	pbg.add_child(pl)
+	var x := 0.0
+	# lặp đủ dài để phủ màn hình rồi mirror
+	var reps := 3
+	for r in range(reps):
+		for name in pieces:
+			var tex: Texture2D = load(BG + name + ".png")
+			if tex == null:
+				continue
+			var s := Sprite2D.new()
+			s.texture = tex
+			s.centered = false
+			s.scale = Vector2(piece_scale, piece_scale)
+			var h := tex.get_height() * piece_scale
+			var w := tex.get_width() * piece_scale
+			if y_mode == "sky":
+				s.position = Vector2(x, baseline_y)
+			else:
+				s.position = Vector2(x, baseline_y - h)
+			pl.add_child(s)
+			x += w + gap
+	pl.motion_mirroring = Vector2(x, 0)
+
+# ── Địa hình (tile texture) ──
+const TILE := "res://assets/xianxia/terrain/"
+var terrain_set := "bamboo"   # bamboo / bluestone / cloud / redclay
+
+func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.22, 0.16)) -> void:
+	var sb := StaticBody2D.new()
+	sb.position = Vector2(x + w / 2.0, y + h / 2.0)
+	sb.add_to_group("world")
+	var col := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(w, h)
+	col.shape = rect
+	sb.add_child(col)
+
+	var tl := Vector2(-w / 2.0, -h / 2.0)
+	# thân đất — lặp texture
+	var body := TextureRect.new()
+	body.texture = load(TILE + "tr_xianxia_set_%s_ground_body_M.png" % terrain_set)
+	body.stretch_mode = TextureRect.STRETCH_TILE
+	body.size = Vector2(w, h)
+	body.position = tl
+	sb.add_child(body)
+	# viền mặt trên — lặp texture top
+	var top := TextureRect.new()
+	top.texture = load(TILE + "tr_xianxia_set_%s_ground_top_M.png" % terrain_set)
+	top.stretch_mode = TextureRect.STRETCH_TILE
+	top.size = Vector2(w, 32)
+	top.position = tl
+	sb.add_child(top)
+	_world_root.add_child(sb)
+
+# ── Người chơi + HUD ──
+func set_spawn(p: Vector2) -> void:
+	_spawn_point = p
+
+func spawn_player() -> void:
+	player = PlayerScene.instantiate()
+	player.global_position = _spawn_point
+	add_child(player)
+
+func add_hud() -> void:
+	add_child(HUDScene.instantiate())
+
+func set_next_scene(path: String) -> void:
+	_next_scene = path
+
+# ── Sinh thực thể ──
+func spawn_enemy(pos: Vector2, cfg := {}) -> void:
+	var e := Enemy.new()
+	e.position = pos
+	for k in cfg.keys():
+		e.set(k, cfg[k])
+	_world_root.add_child(e)
+
+func spawn_pickup(pos: Vector2, kind: Pickup.Kind, amount: float) -> void:
+	var p := Pickup.new()
+	p.position = pos
+	p.kind = kind
+	p.amount = amount
+	_world_root.add_child(p)
+
+func add_goal(pos: Vector2) -> void:
+	var area := Area2D.new()
+	area.position = pos
+	var col := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(60, 160)
+	col.shape = rect
+	area.add_child(col)
+	# cổng dịch chuyển / linh môn
+	var gate := Polygon2D.new()
+	gate.polygon = PackedVector2Array([
+		Vector2(-30, 80), Vector2(-30, -60), Vector2(0, -90), Vector2(30, -60), Vector2(30, 80)
+	])
+	gate.color = Color(0.5, 0.9, 1.0, 0.55)
+	area.add_child(gate)
+	area.body_entered.connect(_on_goal_reached)
+	add_child(area)
+
+func _on_goal_reached(b: Node) -> void:
+	if not b.is_in_group("player"):
+		return
+	if _next_scene != "":
+		Game.change_scene(_next_scene)
+	else:
+		_show_victory()
+
+# ── Vùng rơi chết ──
+func _physics_process(_delta: float) -> void:
+	if player and is_instance_valid(player) and player.global_position.y > 1400.0:
+		player.global_position = _spawn_point
+		player.velocity = Vector2.ZERO
+		Game.take_damage(15.0)
+
+# ── Tạm dừng ──
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("pause"):
+		_toggle_pause()
+
+func _toggle_pause() -> void:
+	if get_tree().paused:
+		if _paused_menu:
+			_paused_menu.queue_free()
+			_paused_menu = null
+		get_tree().paused = false
+	else:
+		get_tree().paused = true
+		_build_pause_menu()
+
+func _build_pause_menu() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 50
+	cl.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(cl)
+	_paused_menu = Control.new()
+	_paused_menu.process_mode = Node.PROCESS_MODE_ALWAYS
+	_paused_menu.set_anchors_preset(Control.PRESET_FULL_RECT)
+	cl.add_child(_paused_menu)
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0, 0, 0, 0.6)
+	_paused_menu.add_child(dim)
+	var vb := VBoxContainer.new()
+	vb.position = Vector2(640 - 150, 260)
+	vb.custom_minimum_size = Vector2(300, 0)
+	vb.add_theme_constant_override("separation", 16)
+	_paused_menu.add_child(vb)
+	var t := Label.new()
+	t.text = "TẠM DỪNG"
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 48)
+	t.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+	vb.add_child(t)
+	_pause_btn(vb, "Tiếp tục", _toggle_pause)
+	_pause_btn(vb, "Về menu chính", func ():
+		get_tree().paused = false
+		Game.change_scene("res://scenes/MainMenu.tscn"))
+
+func _pause_btn(parent: Node, text: String, cb: Callable) -> void:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(300, 52)
+	b.add_theme_font_size_override("font_size", 24)
+	b.process_mode = Node.PROCESS_MODE_ALWAYS
+	b.pressed.connect(cb)
+	parent.add_child(b)
+
+func _show_victory() -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 50
+	add_child(cl)
+	var c := ColorRect.new()
+	c.set_anchors_preset(Control.PRESET_FULL_RECT)
+	c.color = Color(0.05, 0.05, 0.12, 0.85)
+	cl.add_child(c)
+	var l := Label.new()
+	l.text = "HOÀN THÀNH THỬ THÁCH!\nCảnh giới: %s" % Game.current_realm_name()
+	l.set_anchors_preset(Control.PRESET_FULL_RECT)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 48)
+	l.add_theme_color_override("font_color", Color(1.0, 0.86, 0.45))
+	cl.add_child(l)
+	await get_tree().create_timer(3.0).timeout
+	Game.change_scene("res://scenes/MainMenu.tscn")

@@ -1,0 +1,86 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_attack_frames/xf_mob_jiangshi_attack_00.png" id="1_5gsw7"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_attack_frames/xf_mob_jiangshi_attack_01.png" id="2_ihnxa"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_attack_frames/xf_mob_jiangshi_attack_02.png" id="3_iks55"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_death_frames/xf_mob_jiangshi_death_00.png" id="4_pq3pc"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_death_frames/xf_mob_jiangshi_death_01.png" id="5_oitk1"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_death_frames/xf_mob_jiangshi_death_02.png" id="6_w8afn"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_death_frames/xf_mob_jiangshi_death_03.png" id="7_0p2um"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_hurt_frames/xf_mob_jiangshi_hurt_00.png" id="8_m2tov"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_idle_frames/xf_mob_jiangshi_idle_00.png" id="9_q77xu"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_idle_frames/xf_mob_jiangshi_idle_01.png" id="10_ls7n1"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_idle_frames/xf_mob_jiangshi_idle_02.png" id="11_oq6o6"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_move_frames/xf_mob_jiangshi_move_00.png" id="12_qt4vs"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_move_frames/xf_mob_jiangshi_move_01.png" id="13_po5y3"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_jiangshi_move_frames/xf_mob_jiangshi_move_02.png" id="14_seqah"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_5gsw7")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_ihnxa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_iks55")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_pq3pc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_oitk1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_w8afn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_0p2um")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_m2tov")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_q77xu")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_ls7n1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_oq6o6")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_qt4vs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_po5y3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_seqah")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 9.0
+}]
