@@ -4,6 +4,14 @@ extends Control
 
 const TITLE := "TIÊN LỘ HÀNH"
 const SUBTITLE := "— Con Đường Tiên —"
+const UI := "res://assets/xianxia/ui/"
+
+func _jade_style(tex_name: String) -> StyleBoxTexture:
+	var sb := StyleBoxTexture.new()
+	sb.texture = load(UI + tex_name)
+	sb.set_texture_margin_all(18)
+	sb.set_content_margin_all(10)
+	return sb
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -89,11 +97,28 @@ func _build_menu() -> void:
 	hint.add_theme_color_override("font_color", Color(0.75, 0.80, 0.9))
 	add_child(hint)
 
+	var credit := Label.new()
+	credit.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+	credit.offset_top = -22
+	credit.offset_bottom = -4
+	credit.text = "Art: Xianxia Pixel Pack (CC0) • Made with Godot 4.7"
+	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	credit.add_theme_font_size_override("font_size", 12)
+	credit.add_theme_color_override("font_color", Color(0.55, 0.58, 0.68))
+	add_child(credit)
+
 func _add_button(parent: Node, text: String, cb: Callable) -> void:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(320, 56)
+	b.custom_minimum_size = Vector2(320, 58)
 	b.add_theme_font_size_override("font_size", 26)
+	b.add_theme_color_override("font_color", Color(1.0, 0.92, 0.72))
+	b.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.85))
+	b.add_theme_color_override("font_pressed_color", Color(0.9, 0.8, 0.6))
+	b.add_theme_stylebox_override("normal", _jade_style("ui_xianxia_button_01_jade_normal.png"))
+	b.add_theme_stylebox_override("hover", _jade_style("ui_xianxia_button_01_jade_hover.png"))
+	b.add_theme_stylebox_override("pressed", _jade_style("ui_xianxia_button_01_jade_pressed.png"))
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	b.pressed.connect(cb)
 	parent.add_child(b)
 

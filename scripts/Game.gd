@@ -75,8 +75,7 @@ func _bind(action: String, keys: Array) -> void:
 func take_damage(amount: float) -> void:
 	hp = clampf(hp - amount, 0.0, max_hp)
 	stats_changed.emit()
-	if hp <= 0.0:
-		_on_player_died()
+	# Player.gd tự xử lý animation chết rồi gọi Game.game_over()
 
 func heal(amount: float) -> void:
 	hp = clampf(hp + amount, 0.0, max_hp)
@@ -119,10 +118,62 @@ func _advance_realm() -> void:
 func current_realm_name() -> String:
 	return REALMS[realm_index]
 
-func _on_player_died() -> void:
-	# Tạm thời: hồi sinh về menu. M2+ sẽ có màn hình thua.
-	reset_run()
-	change_scene("res://scenes/MainMenu.tscn")
+## Hệ số sát thương theo cảnh giới — càng tu cao càng mạnh (giống Hercules mạnh dần).
+func damage_mult() -> float:
+	return 1.0 + realm_index * 0.35
+
+var current_level := ""
+
+## Màn hình thua — gọi từ Player sau animation chết.
+func game_over() -> void:
+	get_tree().paused = true
+	var cl := CanvasLayer.new()
+	cl.layer = 90
+	cl.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(cl)
+	Audio.cue("cue_gameover")
+	var dim := ColorRect.new()
+	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
+	dim.color = Color(0.05, 0.0, 0.03, 0.0)
+	cl.add_child(dim)
+	var t := create_tween()
+	t.tween_property(dim, "color:a", 0.82, 0.8)
+
+	var title := Label.new()
+	title.set_anchors_preset(Control.PRESET_CENTER)
+	title.offset_left = -400; title.offset_right = 400; title.offset_top = -140; title.offset_bottom = -60
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.text = "ĐẠO TIÊU HÌNH DIỆT"
+	title.add_theme_font_size_override("font_size", 64)
+	title.add_theme_color_override("font_color", Color(0.85, 0.2, 0.25))
+	title.add_theme_constant_override("outline_size", 8)
+	title.add_theme_color_override("font_outline_color", Color(0.1, 0.0, 0.05))
+	cl.add_child(title)
+
+	var vb := VBoxContainer.new()
+	vb.set_anchors_preset(Control.PRESET_CENTER)
+	vb.offset_left = -150; vb.offset_right = 150; vb.offset_top = 10; vb.offset_bottom = 160
+	vb.add_theme_constant_override("separation", 16)
+	cl.add_child(vb)
+	_go_button(vb, "Tu luyện lại", func ():
+		get_tree().paused = false
+		cl.queue_free()
+		reset_run()
+		change_scene(current_level if current_level != "" else "res://scenes/levels/Level01.tscn"))
+	_go_button(vb, "Về menu chính", func ():
+		get_tree().paused = false
+		cl.queue_free()
+		reset_run()
+		change_scene("res://scenes/MainMenu.tscn"))
+
+func _go_button(parent: Node, text: String, cb: Callable) -> void:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(300, 52)
+	b.add_theme_font_size_override("font_size", 24)
+	b.process_mode = Node.PROCESS_MODE_ALWAYS
+	b.pressed.connect(cb)
+	parent.add_child(b)
 
 func reset_run() -> void:
 	max_hp = 100.0
@@ -150,6 +201,8 @@ func hitstop(sec: float) -> void:
 # ── Chuyển màn (có fade) ──
 func change_scene(path: String) -> void:
 	Engine.time_scale = 1.0
+	if path.contains("/levels/"):
+		current_level = path
 	if _fade:
 		var tw := create_tween()
 		tw.tween_property(_fade, "color:a", 1.0, 0.35)

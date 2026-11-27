@@ -1,15 +1,12 @@
 extends SceneTree
-## Chụp ảnh kiểm tra. godot --path <proj> --script res://scripts/_capture.gd
 var frames := 0
 func _initialize() -> void:
-	change_scene_to_file("res://scenes/levels/Level01.tscn")
+	change_scene_to_file("res://scenes/MainMenu.tscn")
 func _process(_delta: float) -> bool:
 	frames += 1
-	if frames == 20:
-		_grab("res://_shot_hud.png")
-	if frames == 90:
-		_grab("res://_shot_dialogue.png")
-	if frames > 95:
+	if frames == 30:
+		_grab("res://_shot_menu.png")
+	if frames > 36:
 		return true
 	return false
 func _grab(path: String) -> void:

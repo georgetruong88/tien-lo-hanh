@@ -270,7 +270,7 @@ func _apply_attack_hit() -> void:
 	var hit := false
 	for b in _attack_area.get_overlapping_bodies():
 		if b.is_in_group("enemy") and b.has_method("take_damage"):
-			b.take_damage(ATTACK_DAMAGE, facing)
+			b.take_damage(ATTACK_DAMAGE * Game.damage_mult(), facing)
 			hit = true
 	if hit:
 		shake(0.28)
@@ -345,6 +345,9 @@ func _die() -> void:
 	_dead = true
 	shake(0.8)
 	_play_once("death")
+	Audio.play_music("menu")
+	await get_tree().create_timer(1.3).timeout
+	Game.game_over()
 
 func _on_realm_up() -> void:
 	# Đột phá cảnh giới — trụ sáng thăng thiên

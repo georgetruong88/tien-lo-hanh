@@ -41,7 +41,7 @@ func _ready() -> void:
 
 	# ── Cổng linh môn: hoàn thành màn ──
 	add_goal(Vector2(3480, 460))
-	set_next_scene("")  # chưa có màn 2 → hiện màn chiến thắng
+	set_next_scene("res://scenes/levels/Level02.tscn")
 
 	spawn_player()
 	Audio.play_music("explore")

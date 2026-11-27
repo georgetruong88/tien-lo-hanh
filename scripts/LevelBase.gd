@@ -169,6 +169,17 @@ func spawn_pickup(pos: Vector2, kind: Pickup.Kind, amount: float) -> void:
 	p.amount = amount
 	_world_root.add_child(p)
 
+func add_barrier(x: float, y: float, w: float, h: float) -> void:
+	var sb := StaticBody2D.new()
+	sb.position = Vector2(x + w / 2.0, y + h / 2.0)
+	sb.add_to_group("world")
+	var col := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(w, h)
+	col.shape = rect
+	sb.add_child(col)
+	_world_root.add_child(sb)
+
 func spawn_npc(pos: Vector2, cfg := {}) -> Npc:
 	var n := Npc.new()
 	n.position = pos

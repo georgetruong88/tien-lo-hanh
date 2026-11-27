@@ -56,7 +56,7 @@ func _process(delta: float) -> void:
 
 func _on_body_entered(b: Node) -> void:
 	if b.is_in_group("enemy") and b.has_method("take_damage"):
-		b.take_damage(DAMAGE, _dir)
+		b.take_damage(DAMAGE * Game.damage_mult(), _dir)
 		_impact()
 	elif b.is_in_group("world"):
 		_impact()
