@@ -21,7 +21,9 @@ const DASH_SPEED := 820.0
 const DASH_TIME := 0.18
 const DASH_COOLDOWN := 0.45
 const ATTACK_TIME := 0.40
+const ATTACK_CONTACT := 0.09  # thời điểm chém trúng — khớp frame 2 clip attack (kiếm vươn hết)
 const ATTACK_DAMAGE := 28.0
+const RUN_CONTACT_FRAMES := [0, 6]  # frame chân chạm đất trong vòng chạy 12 frame
 
 const QI := Color(0.45, 0.85, 1.0)   # màu linh khí (tint VFX)
 
@@ -65,6 +67,7 @@ func _build_body() -> void:
 	_spr.offset = SPRITE_OFFSET
 	_spr.play("idle")
 	_spr.animation_finished.connect(_on_anim_finished)
+	_spr.frame_changed.connect(_on_frame_changed)
 	add_child(_spr)
 
 	_dust = _make_dust()
@@ -223,7 +226,7 @@ func _tick_timers(delta: float) -> void:
 	invuln = maxf(0.0, invuln - delta)
 	if attack_time_left > 0.0:
 		attack_time_left -= delta
-		if not _dealt_hit and attack_time_left <= ATTACK_TIME * 0.55:
+		if not _dealt_hit and attack_time_left <= ATTACK_TIME - ATTACK_CONTACT:
 			_apply_attack_hit()
 		if attack_time_left <= 0.0:
 			_end_attack()
@@ -237,12 +240,21 @@ func _update_anim() -> void:
 		next = "jump" if velocity.y < 0.0 else "fall"
 	elif absf(velocity.x) > 24.0:
 		next = "run"
+	# nhịp bước theo tốc độ thật — chậm lại khi tăng tốc/hãm để chân không trượt
+	_spr.speed_scale = clampf(absf(velocity.x) / SPEED, 0.5, 1.2) if next == "run" else 1.0
 	if _spr.animation != next:
 		_spr.play(next)
 
 func _play_once(anim: String) -> void:
 	_anim_lock = anim
+	_spr.speed_scale = 1.0
 	_spr.play(anim)
+
+func _on_frame_changed() -> void:
+	# tiếng bước chân đúng frame chân chạm đất (chỉ khi đang chạy trên mặt đất)
+	if _spr.animation == "run" and is_on_floor() and not _dead \
+			and _spr.frame in RUN_CONTACT_FRAMES:
+		Audio.sfx("footstep", randf_range(0.92, 1.08))
 
 func _on_anim_finished() -> void:
 	if _spr.animation == _anim_lock:
@@ -253,6 +265,10 @@ func _start_attack() -> void:
 	attack_time_left = ATTACK_TIME
 	_dealt_hit = false
 	_play_once("attack")
+	# ép clip (9 frame @ 20fps = 0.45s) kết thúc đúng lúc luật chém kết thúc (0.40s)
+	var clip_len := _spr.sprite_frames.get_frame_count("attack") \
+		/ _spr.sprite_frames.get_animation_speed("attack")
+	_spr.speed_scale = clip_len / ATTACK_TIME
 	Audio.sfx("slash")
 	_spawn_afterimage(Color(1, 1, 1, 0.5))
 	# vệt chém kiếm khí trước mặt
@@ -314,6 +330,7 @@ func _start_dash() -> void:
 	Vfx.spawn(get_parent(), "xf_gale_vortex", global_position, {"color": QI, "scale": 0.4, "fps": 30})
 	if _spr.sprite_frames.has_animation("dash"):
 		_anim_lock = "dash"
+		_spr.speed_scale = 1.0
 		_spr.play("dash")
 
 func _process_dash(delta: float) -> void:
