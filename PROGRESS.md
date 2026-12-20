@@ -81,10 +81,18 @@ hoặc `.\run.ps1`. Trong editor: F5.
   **BGM 3 track** cổ tranh ngũ cung (menu/khám phá/boss, crossfade), **cue incidental** (đột phá/chiến thắng/boss/thua).
 - **UI**: HUD khung ngọc, menu/pause/gameover nút ngọc 9-slice, chỉnh âm lượng (lưu cài đặt), fade chuyển cảnh.
 
+## Xuất EXE
+Templates 4.7 đã cài. Xuất bằng:
+```powershell
+& "C:\tools\godot\Godot_v4.7-stable_win64.exe" --headless --path . --export-release "Windows" "build/windows/TienLoHanh.exe"
+```
+→ `build/windows/TienLoHanh.exe` (~140MB, pck nhúng, chạy độc lập). Preset trong `export_presets.cfg`
+(gitignore) đã exclude vendor/_shot/_ref. EXE build tại máy chạy bình thường; đem máy khác có thể bị
+Smart App Control soi vì chưa ký số.
+
 ## Còn lại (gợi ý)
-- Xuất EXE: cần cài export templates 4.7 (~1GB) qua editor; EXE chưa ký sẽ bị **Smart App Control** chặn
-  → cần ký số hoặc dùng bản portable. Dev chạy từ editor vẫn tốt.
-- Thêm màn/quái, lưu tiến trình (save/load), hiệu ứng riêng cho từng kĩ năng mạnh.
+- Lưu tiến trình (save/load) — thoát game hiện mất tiến trình, chỉ retry giữ màn.
+- Nhạc riêng theo vùng (tre/đá/mây/ma khí), cân bằng 10 màn theo playtest thật.
 
 ## Git
 Mỗi milestone 1 commit (xem `git log --oneline`). Art ở `assets/xianxia/` (CC0), nhạc `assets/audio/` (synth).
