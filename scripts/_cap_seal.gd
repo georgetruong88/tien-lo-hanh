@@ -9,7 +9,7 @@ var _shot1 := false
 var _shot2 := false
 
 func _initialize() -> void:
-	change_scene_to_file("res://scenes/levels/Level02.tscn")
+	change_scene_to_file("res://scenes/levels/Level10.tscn")
 
 func _process(_delta: float) -> bool:
 	frames += 1

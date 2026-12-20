@@ -18,6 +18,8 @@ class_name Enemy
 @export var attack_range := 76.0
 @export var attack_damage := 12.0
 @export var chase_mult := 1.3
+@export var flies := false          # yêu điểu: không trọng lực, bay lượn sóng sin
+@export var tint := Color(1, 1, 1)  # elite nhuộm màu
 
 const GRAVITY := 1900.0
 const ATTACK_WINDUP := 0.3       # telegraph trước khi hitbox bật — giữ nguyên luật cũ
@@ -26,6 +28,7 @@ const ATTACK_CONTACT_FRAME := 1.0  # frame vồ/cắn trong clip attack 3 frame
 var health := 50.0
 var _dir := 1
 var _origin_x := 0.0
+var _origin_y := 0.0
 var _hurt := 0.0
 var _dead := false
 var _busy := false
@@ -38,6 +41,7 @@ func _ready() -> void:
 	add_to_group("enemy")
 	health = max_health
 	_origin_x = global_position.x
+	_origin_y = global_position.y
 	_build()
 
 func _build() -> void:
@@ -58,11 +62,13 @@ func _build() -> void:
 		_spr.play("idle")
 	_spr.animation_finished.connect(_on_anim_finished)
 	_spr.material = Vfx.flash_material()   # flash trắng khi trúng đòn
+	_spr.modulate = tint
 	add_child(_spr)
 
-	var shadow := Vfx.blob_shadow(col_size.x / 34.0)
-	shadow.position = Vector2(0, col_size.y / 2.0)
-	add_child(shadow)
+	if not flies:
+		var shadow := Vfx.blob_shadow(col_size.x / 34.0)
+		shadow.position = Vector2(0, col_size.y / 2.0)
+		add_child(shadow)
 
 	# Vùng chạm gây damage cho người chơi
 	var hit := Area2D.new()
@@ -89,12 +95,17 @@ func _build() -> void:
 func _physics_process(delta: float) -> void:
 	if _dead:
 		if not is_on_floor():
-			velocity.y += GRAVITY * delta
+			velocity.y += GRAVITY * delta   # chết thì rơi, kể cả yêu điểu
 		velocity.x = move_toward(velocity.x, 0, 400 * delta)
 		move_and_slide()
 		return
 
-	if not is_on_floor():
+	if flies:
+		# bay lượn quanh cao độ gốc — 2 sine lệch chu kỳ cho mềm
+		var t := Time.get_ticks_msec() / 1000.0
+		var hover := _origin_y + sin(t * 1.3 + _origin_x) * 26.0 + sin(t * 2.9 + _origin_x * 2.0) * 8.0
+		velocity.y = (hover - global_position.y) * 4.0
+	elif not is_on_floor():
 		velocity.y += GRAVITY * delta
 	else:
 		velocity.y = 0.0

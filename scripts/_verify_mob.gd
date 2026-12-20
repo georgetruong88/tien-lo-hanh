@@ -63,7 +63,7 @@ func _run_mob() -> bool:
 			_t = -1
 			frames = 20
 			_game().hp = _game().max_hp
-			change_scene_to_file("res://scenes/levels/Level02.tscn")
+			change_scene_to_file("res://scenes/levels/Level10.tscn")
 			_p = null; _e = null; _hp0 = -1.0; _busy_t = -1
 			return false
 	if _t > 400:

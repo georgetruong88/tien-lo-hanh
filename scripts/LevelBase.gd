@@ -46,27 +46,29 @@ func build_depth_background(scene := "01") -> void:
 	var pbg := ParallaxBackground.new()
 	pbg.layer = -50
 	add_child(pbg)
+	# Bộ "01"/"02" dùng prefix bg_, bộ "03"/"04" trong pack tên bg_xianxia_
+	var pfx := "bg_" if scene in ["01", "02"] else "bg_xianxia_"
 	# Lớp mây xa nhất — gần như đứng yên theo camera nhưng TỰ TRÔI theo gió
 	var clouds := _depth_layer(pbg, 0.08, 230.0, "sky", 1.0, 120.0,
-		["bg_far_%s_02" % scene, "bg_far_%s_03" % scene])
+		[pfx + "far_%s_02" % scene, pfx + "far_%s_03" % scene])
 	_drift_layers.append([clouds, 4.0])
 	# BIỂN MÂY dưới chân đường (mô hình Hercules + chất tiên hiệp):
 	# vực sâu không trống rỗng — mây cuộn chậm phía dưới mặt đường
 	var sea := _depth_layer(pbg, 0.12, 735.0, "sky", 1.0, 60.0,
-		["bg_far_%s_02" % scene, "bg_far_%s_03" % scene, "bg_far_%s_02" % scene])
+		[pfx + "far_%s_02" % scene, pfx + "far_%s_03" % scene, pfx + "far_%s_02" % scene])
 	_drift_layers.append([sea, 7.0])
 	# Núi xa
 	_depth_layer(pbg, 0.16, 600.0, "ground", 1.0, 80.0,
-		["bg_far_%s_00" % scene, "bg_far_%s_01" % scene])
+		[pfx + "far_%s_00" % scene, pfx + "far_%s_01" % scene])
 	# Đồi giữa
 	_depth_layer(pbg, 0.32, 620.0, "ground", 1.0, 40.0,
-		["bg_mid_%s_00" % scene, "bg_mid_%s_01" % scene, "bg_mid_%s_04" % scene, "bg_mid_%s_05" % scene])
+		[pfx + "mid_%s_00" % scene, pfx + "mid_%s_01" % scene, pfx + "mid_%s_04" % scene, pfx + "mid_%s_05" % scene])
 	# Rank cây CAO vượt khung hình (diorama: cảnh bao quanh theo chiều dọc, không chỉ ở chân trời)
 	_depth_layer(pbg, 0.42, 760.0, "ground", 1.5, 430.0,
-		["bg_near_%s_00" % scene, "bg_near_%s_05" % scene])
+		[pfx + "near_%s_00" % scene, pfx + "near_%s_05" % scene])
 	# Cây gần (tiền cảnh mờ phía sau nhân vật) — dày hơn
 	_depth_layer(pbg, 0.58, 680.0, "ground", 1.15, 90.0,
-		["bg_near_%s_00" % scene, "bg_near_%s_02" % scene, "bg_near_%s_04" % scene, "bg_near_%s_05" % scene])
+		[pfx + "near_%s_00" % scene, pfx + "near_%s_02" % scene, pfx + "near_%s_04" % scene, pfx + "near_%s_05" % scene])
 
 	# TIỀN CẢNH (forefront DoF) — lướt NHANH hơn camera, vẽ TRƯỚC gameplay.
 	# Silhouette tối mờ, thưa và chỉ lấn mép dưới khung hình để không che hành động.
@@ -79,7 +81,7 @@ func build_depth_background(scene := "01") -> void:
 	var fx := 0.0
 	var fi := 0
 	for r in 4:
-		for name in ["bg_near_%s_01" % scene, "bg_near_%s_04" % scene]:
+		for name in [pfx + "near_%s_01" % scene, pfx + "near_%s_04" % scene]:
 			var tex: Texture2D = load(BG + name + ".png")
 			if tex == null:
 				continue
@@ -472,6 +474,26 @@ func spawn_npc(pos: Vector2, cfg := {}) -> Npc:
 		n.set(k, cfg[k])
 	_world_root.add_child(n)
 	return n
+
+## Thẻ tên màn hiện giữa màn hình rồi phai — dùng chung cho mọi level
+func title_card(text: String, color := Color(1.0, 0.92, 0.7), outline := Color(0.2, 0.1, 0.25)) -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 20
+	add_child(cl)
+	var l := Label.new()
+	l.text = text
+	l.position = Vector2(640 - 250, 120)
+	l.custom_minimum_size = Vector2(500, 0)
+	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.add_theme_font_size_override("font_size", 44)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_constant_override("outline_size", 7)
+	l.add_theme_color_override("font_outline_color", outline)
+	cl.add_child(l)
+	var tw := create_tween()
+	tw.tween_interval(2.5)
+	tw.tween_property(l, "modulate:a", 0.0, 1.0)
+	tw.tween_callback(cl.queue_free)
 
 func add_goal(pos: Vector2) -> void:
 	var area := Area2D.new()

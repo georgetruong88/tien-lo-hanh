@@ -75,7 +75,7 @@ func _ready() -> void:
 	_story_and_npc()
 
 func _story_and_npc() -> void:
-	_title_card("Thanh Vân Sơn Lộ")
+	title_card("Thanh Vân Sơn Lộ")
 	# Sư phụ Túy Kiếm Tiên đứng gần điểm xuất phát
 	var master := spawn_npc(Vector2(360, 496), {
 		"npc_name": "Túy Kiếm Tiên",
@@ -102,21 +102,3 @@ func _story_and_npc() -> void:
 		{"speaker": "", "text": "Một mảnh, trú trong thân thể thiếu niên Lý Huyền...", "voice": "voice_narrator"},
 	])
 
-func _title_card(text: String) -> void:
-	var cl := CanvasLayer.new()
-	cl.layer = 20
-	add_child(cl)
-	var l := Label.new()
-	l.text = text
-	l.position = Vector2(640 - 250, 120)
-	l.custom_minimum_size = Vector2(500, 0)
-	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", 44)
-	l.add_theme_color_override("font_color", Color(1.0, 0.92, 0.7))
-	l.add_theme_constant_override("outline_size", 7)
-	l.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.25))
-	cl.add_child(l)
-	var tw := create_tween()
-	tw.tween_interval(2.5)
-	tw.tween_property(l, "modulate:a", 0.0, 1.0)
-	tw.tween_callback(cl.queue_free)
