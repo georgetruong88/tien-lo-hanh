@@ -1,8 +1,12 @@
 # Tiến độ — Tiên Lộ Hành (autorun 2026-11-27)
 
-## Trạng thái: chơi được end-to-end, polished
-Menu → cốt truyện → Màn 1 (Thanh Vân Sơn Lộ) → Linh môn → Màn 2 boss (Đoạn Hồn Nhai) → kết chương.
-Chết → màn hình Game Over (tu luyện lại / về menu).
+## Trạng thái: chơi được end-to-end, 10 MÀN, polished
+Menu → cốt truyện → 10 màn: Thanh Vân Sơn Lộ (tutorial) → Trúc Lâm U Cốc → Thạch Kiều Vạn Trượng
+(yêu điểu bay) → Hồng Nhai Đạo (cương thi, bậc thang) → Cổ Tự Hoang Phế (elite thụ yêu + Lâm Tố Tố)
+→ Vân Hải Phi Đạo (đảo mây) → Hàn Phong Lĩnh (phục kích) → Ma Khí Sâm Lâm (elite tím) → Thiên Thê
+(gauntlet + sư phụ dặn dò) → Đoạn Hồn Nhai (boss) → kết chương. 4 bộ nền + 4 bộ terrain, quái scale
+HP/damage theo màn, yêu điểu bay lượn (Enemy.flies), elite nhuộm tint.
+Chết → Game Over (tu luyện lại ĐÚNG màn đang chơi / về menu).
 
 ## Chạy
 ```powershell
