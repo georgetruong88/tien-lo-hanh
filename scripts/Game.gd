@@ -174,6 +174,47 @@ func set_hud_scale(v: float) -> void:
 	hud_scale_changed.emit()
 	_save_settings()
 
+# ── Save/Load tiến trình ──
+const SAVE := "user://save.cfg"
+
+func has_save() -> bool:
+	return FileAccess.file_exists(SAVE)
+
+## Đang chạy dưới driver kiểm thử (-s script)? — không đụng save thật của người chơi
+func _is_test_run() -> bool:
+	return Engine.get_main_loop().get_script() != null
+
+## Chốt mốc: màn hiện tại + toàn bộ tu vi/kĩ năng/linh thạch (gọi khi vào màn mới)
+func save_run(force := false) -> void:
+	if _is_test_run() and not force:
+		return
+	var cf := ConfigFile.new()
+	cf.set_value("run", "level", current_level)
+	cf.set_value("run", "realm_index", realm_index)
+	cf.set_value("run", "cultivation", cultivation)
+	cf.set_value("run", "cultivation_needed", cultivation_needed)
+	cf.set_value("run", "spirit_stones", spirit_stones)
+	cf.set_value("run", "skill_points", skill_points)
+	cf.set_value("run", "skill_ranks", skill_ranks)
+	cf.save(SAVE)
+
+## Khôi phục mốc đã lưu (hồi đầy máu/linh lực). Trả false nếu chưa có save.
+func load_run() -> bool:
+	var cf := ConfigFile.new()
+	if cf.load(SAVE) != OK:
+		return false
+	current_level = cf.get_value("run", "level", "res://scenes/levels/Level01.tscn")
+	realm_index = cf.get_value("run", "realm_index", 0)
+	cultivation = cf.get_value("run", "cultivation", 0.0)
+	cultivation_needed = cf.get_value("run", "cultivation_needed", 100.0)
+	spirit_stones = cf.get_value("run", "spirit_stones", 0)
+	skill_points = cf.get_value("run", "skill_points", START_SKILL_POINTS)
+	skill_ranks = cf.get_value("run", "skill_ranks", {})
+	refresh_caps(true)
+	skills_changed.emit()
+	stats_changed.emit()
+	return true
+
 func _load_settings() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(CFG) == OK:
@@ -348,7 +389,9 @@ func game_over() -> void:
 	_go_button(vb, "Tu luyện lại", func ():
 		get_tree().paused = false
 		cl.queue_free()
-		reset_run()
+		# khôi phục mốc đầu màn (giữ cảnh giới/kĩ năng) — chết màn sau không về trắng tay
+		if not load_run():
+			reset_run()
 		change_scene(current_level if current_level != "" else "res://scenes/levels/Level01.tscn"))
 	_go_button(vb, "Về menu chính", func ():
 		get_tree().paused = false
@@ -388,6 +431,7 @@ func change_scene(path: String) -> void:
 	Engine.time_scale = 1.0
 	if path.contains("/levels/"):
 		current_level = path
+		save_run()   # autosave đầu mỗi màn
 	if _fade:
 		var tw := create_tween()
 		tw.tween_property(_fade, "color:a", 1.0, 0.35)

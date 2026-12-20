@@ -130,6 +130,8 @@ func _build_menu() -> void:
 	vb.add_theme_constant_override("separation", 18)
 	add_child(vb)
 
+	if Game.has_save():
+		_add_button(vb, "Tiếp tục", _on_continue)
 	_add_button(vb, "Bắt đầu tu luyện", _on_start)
 	_add_button(vb, "Hướng dẫn", _on_howto)
 	_add_button(vb, "Thoát", _on_quit)
@@ -156,6 +158,11 @@ func _build_menu() -> void:
 
 func _add_button(parent: Node, text: String, cb: Callable) -> void:
 	parent.add_child(UiKit.button(text, cb))
+
+func _on_continue() -> void:
+	if Game.load_run():
+		Game.intro_seen = true   # vào thẳng gameplay
+		Game.change_scene(Game.current_level)
 
 func _on_start() -> void:
 	Game.reset_run()
