@@ -288,6 +288,44 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 		t.size = Vector2(32, minf(32.0, h))
 		t.position = tl + Vector2(minf(c * 32.0, w - 32.0), 0)
 		sb.add_child(t)
+	# CỎ RÌA nhô lên phá đường chân trời thẳng tắp — silhouette hết "khối hộp"
+	var tuft_tex: Texture2D = load(BG + "bg_xianxia_deco_01_05.png")
+	if tuft_tex and w >= 96.0:
+		var gx := 18.0
+		while gx < w - 50.0:
+			if randf() < 0.6:
+				var tuft := Sprite2D.new()
+				tuft.texture = tuft_tex
+				tuft.centered = false
+				var ts := randf_range(0.16, 0.26)
+				tuft.scale = Vector2(ts, ts)
+				tuft.flip_h = randf() < 0.5
+				# chân cỏ cắm xuống mặt đường 5px, ngọn nhô lên trên đường chân trời
+				tuft.position = tl + Vector2(gx, 5.0 - tuft_tex.get_height() * ts)
+				tuft.z_index = 3
+				tuft.material = Vfx.sway_material(tuft_tex.get_width() * randf_range(0.025, 0.04), randf_range(0.55, 0.9), randf() * TAU)
+				sb.add_child(tuft)
+			gx += randf_range(85.0, 160.0)
+	# MÉP ĐÁ chìa ra khỏi góc — phá góc vuông 90°
+	if w > 96.0:
+		for lip in [["top_L", -9.0], ["top_R", w - 23.0]]:
+			var lp := TextureRect.new()
+			lp.texture = load(TILE + "tr_xianxia_set_%s_ground_%s.png" % [terrain_set, lip[0]])
+			lp.size = Vector2(32, minf(32.0, h))
+			lp.position = tl + Vector2(lip[1], 0)
+			sb.add_child(lp)
+	# VỤN ĐẤT lởm chởm dọc cạnh đứng — cạnh hết phẳng lì
+	if vis_h > 64.0 and w > 96.0:
+		for side_x in [-7.0, w - 9.0]:
+			var cy := 38.0
+			while cy < vis_h - 10.0:
+				var chip := TextureRect.new()
+				chip.texture = load(TILE + "tr_xianxia_set_%s_ground_body_M.png" % terrain_set)
+				var cs := randf_range(10.0, 18.0)
+				chip.size = Vector2(cs, cs)
+				chip.position = tl + Vector2(side_x + randf_range(-3, 3), cy)
+				sb.add_child(chip)
+				cy += randf_range(26.0, 48.0)
 	# dải bóng mềm ngay dưới mép đường (ref Hercules) — mép hết "cắt dán"
 	var bt := GradientTexture2D.new()
 	var bg_grad := Gradient.new()
