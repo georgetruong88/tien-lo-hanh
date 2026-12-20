@@ -92,7 +92,7 @@ func build_depth_background(scene := "01") -> void:
 			# cột cao: chân dưới đáy khung, thân xuyên qua đỉnh; bụi thấp: lấn mép dưới
 			var py := (760.0 - tex.get_height() * 2.1) if tall else 575.0
 			s.position = Vector2(fx, py)
-			s.modulate = Color(0.42, 0.4, 0.52, 0.88)   # tối + hơi mờ = "ngoài tiêu cự"
+			s.modulate = Color(0.22, 0.2, 0.3, 0.92)   # silhouette SẪM — khung tối ôm lấy sân khấu sáng
 			fl.add_child(s)
 			fx += tex.get_width() * s.scale.x + (900.0 if tall else 650.0)
 			fi += 1
@@ -130,6 +130,27 @@ func build_depth_background(scene := "01") -> void:
 	shade_top.texture = tt
 	shade_top.size = Vector2(1280, 150)
 	top_cl.add_child(shade_top)
+
+	# VIGNETTE — góc khung tối nhẹ, dồn mắt vào giữa (vùng giá trị 1: khung tối)
+	var vg := GradientTexture2D.new()
+	var vgr := Gradient.new()
+	vgr.set_color(0, Color(0, 0, 0, 0))
+	vgr.add_point(0.86, Color(0, 0, 0, 0))   # chỉ liếm GÓC — vào sâu là thành màn xám rửa cảnh
+	vgr.set_color(1, Color(0, 0, 0, 0.20))
+	vg.gradient = vgr
+	vg.fill = GradientTexture2D.FILL_RADIAL
+	vg.fill_from = Vector2(0.5, 0.5)
+	vg.fill_to = Vector2(0.5, 0.0)
+	vg.width = 640
+	vg.height = 360
+	var vig_cl := CanvasLayer.new()
+	vig_cl.layer = 8   # trên thế giới + tiền cảnh, dưới HUD (10)
+	add_child(vig_cl)
+	var vig := TextureRect.new()
+	vig.texture = vg
+	vig.size = Vector2(1280, 720)
+	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	vig_cl.add_child(vig)
 
 	# GOD RAYS thở — dải sáng MỀM (texture radial kéo dài, cộng màu), nghiêng nhẹ,
 	# mỗi dải chu kỳ thở riêng
@@ -197,9 +218,10 @@ func build_ambient(color := Color(1.0, 0.75, 0.85, 0.9)) -> void:
 func _depth_layer(pbg: ParallaxBackground, scale_f: float, baseline_y: float, y_mode: String, piece_scale: float, gap: float, pieces: Array) -> ParallaxLayer:
 	var pl := ParallaxLayer.new()
 	pl.motion_scale = Vector2(scale_f, scale_f)
-	# phối cảnh không khí (mô hình Hercules): tầng càng xa càng nhạt về màu trời
+	# phối cảnh không khí: tầng càng xa càng LÙI — nhạt bão hoà + tối nhẹ + lạnh dần
+	# (trước đây chỉ nhạt sáng → mọi tầng cùng giá trị sáng = flat)
 	var atm := clampf(1.0 - scale_f, 0.0, 1.0)
-	pl.modulate = Color(1, 1, 1).lerp(Color(0.78, 0.86, 1.0), atm * 0.55)
+	pl.modulate = Color(1, 1, 1).lerp(Color(0.58, 0.64, 0.82), atm * 0.5)
 	pbg.add_child(pl)
 	var x := 0.0
 	# lặp đủ dài để phủ màn hình rồi mirror
