@@ -154,6 +154,8 @@ var _fade: ColorRect
 
 const CFG := "user://settings.cfg"
 var master_volume := 0.9
+signal hud_scale_changed
+var hud_scale := 1.0
 
 func _ready() -> void:
 	_setup_input()
@@ -167,14 +169,21 @@ func set_master_volume(v: float) -> void:
 	AudioServer.set_bus_volume_db(0, linear_to_db(maxf(master_volume, 0.0001)))
 	_save_settings()
 
+func set_hud_scale(v: float) -> void:
+	hud_scale = clampf(v, 0.7, 1.3)
+	hud_scale_changed.emit()
+	_save_settings()
+
 func _load_settings() -> void:
 	var cf := ConfigFile.new()
 	if cf.load(CFG) == OK:
 		master_volume = cf.get_value("audio", "master", 0.9)
+		hud_scale = clampf(cf.get_value("ui", "hud_scale", 1.0), 0.7, 1.3)
 
 func _save_settings() -> void:
 	var cf := ConfigFile.new()
 	cf.set_value("audio", "master", master_volume)
+	cf.set_value("ui", "hud_scale", hud_scale)
 	cf.save(CFG)
 
 func _build_fade() -> void:

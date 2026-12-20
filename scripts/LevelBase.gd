@@ -275,6 +275,21 @@ func _build_pause_menu() -> void:
 	slider.value_changed.connect(func (v): Game.set_master_volume(v))
 	vb.add_child(slider)
 
+	# Cỡ HUD (70%–130%)
+	var hud_l := Label.new()
+	hud_l.text = "Cỡ HUD"
+	hud_l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	hud_l.add_theme_font_size_override("font_size", 18)
+	hud_l.add_theme_color_override("font_color", Color(0.85, 0.9, 1.0))
+	vb.add_child(hud_l)
+	var hud_s := HSlider.new()
+	hud_s.min_value = 0.7; hud_s.max_value = 1.3; hud_s.step = 0.05
+	hud_s.value = Game.hud_scale
+	hud_s.custom_minimum_size = Vector2(300, 24)
+	hud_s.process_mode = Node.PROCESS_MODE_ALWAYS
+	hud_s.value_changed.connect(func (v): Game.set_hud_scale(v))
+	vb.add_child(hud_s)
+
 	_pause_btn(vb, "Tiếp tục", _toggle_pause)
 	_pause_btn(vb, "Đạo Pháp (T)", func (): SkillTree.open(self))
 	_pause_btn(vb, "Về menu chính", func ():
