@@ -8,6 +8,7 @@ const PlayerScene := preload("res://scenes/Player.tscn")
 const HUDScene := preload("res://scenes/HUD.tscn")
 
 var player: Player
+var _drift_layers: Array = []   # [[ParallaxLayer, px/s], ...] — mây/sương tự trôi
 var _spawn_point := Vector2(120, 300)
 var _next_scene := ""
 var _world_root: Node2D
@@ -45,13 +46,15 @@ func build_depth_background(scene := "01") -> void:
 	var pbg := ParallaxBackground.new()
 	pbg.layer = -50
 	add_child(pbg)
-	# Lớp mây xa nhất — gần như đứng yên
-	_depth_layer(pbg, 0.08, 230.0, "sky", 1.0, 120.0,
+	# Lớp mây xa nhất — gần như đứng yên theo camera nhưng TỰ TRÔI theo gió
+	var clouds := _depth_layer(pbg, 0.08, 230.0, "sky", 1.0, 120.0,
 		["bg_far_%s_02" % scene, "bg_far_%s_03" % scene])
+	_drift_layers.append([clouds, 4.0])
 	# BIỂN MÂY dưới chân đường (mô hình Hercules + chất tiên hiệp):
 	# vực sâu không trống rỗng — mây cuộn chậm phía dưới mặt đường
-	_depth_layer(pbg, 0.12, 735.0, "sky", 1.0, 60.0,
+	var sea := _depth_layer(pbg, 0.12, 735.0, "sky", 1.0, 60.0,
 		["bg_far_%s_02" % scene, "bg_far_%s_03" % scene, "bg_far_%s_02" % scene])
+	_drift_layers.append([sea, 7.0])
 	# Núi xa
 	_depth_layer(pbg, 0.16, 600.0, "ground", 1.0, 80.0,
 		["bg_far_%s_00" % scene, "bg_far_%s_01" % scene])
@@ -95,6 +98,22 @@ func build_depth_background(scene := "01") -> void:
 			fi += 1
 	fl.motion_mirroring = Vector2(fx, 0)
 
+	# SƯƠNG trôi — 3 dải mềm, mỗi dải tốc độ/độ cao riêng, ôm mặt đường và đáy khung
+	var mist_pl := ParallaxLayer.new()
+	mist_pl.motion_scale = Vector2(0.7, 0.7)
+	pbg.add_child(mist_pl)
+	var mist_w := 0.0
+	for mi in 3:
+		var m := Sprite2D.new()
+		m.texture = Vfx._ensure_light_tex()
+		m.scale = Vector2(randf_range(5.0, 7.5), randf_range(0.55, 0.8))
+		m.position = Vector2(mist_w + randf_range(0, 300), 560.0 + mi * 60.0)
+		m.modulate = Color(1, 1, 1, 0.07 + 0.02 * mi)
+		mist_pl.add_child(m)
+		mist_w += 1500.0
+	mist_pl.motion_mirroring = Vector2(mist_w, 0)
+	_drift_layers.append([mist_pl, 11.0])
+
 	# Che sáng đỉnh khung (tán lá/sơn ám) — khép khung hình từ phía trên
 	var top_cl := CanvasLayer.new()
 	top_cl.layer = -4
@@ -110,6 +129,29 @@ func build_depth_background(scene := "01") -> void:
 	shade_top.texture = tt
 	shade_top.size = Vector2(1280, 150)
 	top_cl.add_child(shade_top)
+
+	# GOD RAYS thở — 4 dải xiên cộng màu, mỗi dải chu kỳ thở riêng (shader TIME)
+	var ray_shader := Shader.new()
+	ray_shader.code = """
+shader_type canvas_item;
+uniform float j = 0.0;
+void fragment() {
+	COLOR.a *= 0.35 + 0.65 * pow(0.5 + 0.5 * sin(TIME * (0.35 + 0.09 * j) + 1.9 * j), 2.0);
+}
+"""
+	for j in 4:
+		var ray := Polygon2D.new()
+		var rx := 140.0 + j * 320.0
+		ray.polygon = PackedVector2Array([
+			Vector2(rx, -20), Vector2(rx + 90, -20),
+			Vector2(rx + 330, 560), Vector2(rx + 180, 560)
+		])
+		ray.color = Color(1.0, 0.95, 0.78, 0.055)
+		var rm := ShaderMaterial.new()
+		rm.shader = ray_shader
+		rm.set_shader_parameter("j", float(j))
+		ray.material = rm
+		top_cl.add_child(ray)
 
 ## Không khí môi trường — cánh hoa / đom đóm bay trong khung hình (phủ màn hình).
 func build_ambient(color := Color(1.0, 0.75, 0.85, 0.9)) -> void:
@@ -135,7 +177,26 @@ func build_ambient(color := Color(1.0, 0.75, 0.85, 0.9)) -> void:
 	p.color = color
 	cl.add_child(p)
 
-func _depth_layer(pbg: ParallaxBackground, scale_f: float, baseline_y: float, y_mode: String, piece_scale: float, gap: float, pieces: Array) -> void:
+	# Đom đóm linh khí — chấm sáng cộng màu trôi lững lờ, thưa (dày quá thành nhiễu)
+	var ff := CPUParticles2D.new()
+	ff.amount = 14
+	ff.lifetime = 7.0
+	ff.preprocess = 7.0
+	ff.position = Vector2(640, 420)
+	ff.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	ff.emission_rect_extents = Vector2(700, 260)
+	ff.direction = Vector2(0, -1)
+	ff.spread = 60.0
+	ff.gravity = Vector2(6, -14)
+	ff.initial_velocity_min = 6.0
+	ff.initial_velocity_max = 20.0
+	ff.scale_amount_min = 1.2
+	ff.scale_amount_max = 2.4
+	ff.color = Color(0.7, 1.0, 0.9, 0.8)
+	ff.material = Vfx.add_material()
+	cl.add_child(ff)
+
+func _depth_layer(pbg: ParallaxBackground, scale_f: float, baseline_y: float, y_mode: String, piece_scale: float, gap: float, pieces: Array) -> ParallaxLayer:
 	var pl := ParallaxLayer.new()
 	pl.motion_scale = Vector2(scale_f, scale_f)
 	# phối cảnh không khí (mô hình Hercules): tầng càng xa càng nhạt về màu trời
@@ -163,6 +224,7 @@ func _depth_layer(pbg: ParallaxBackground, scale_f: float, baseline_y: float, y_
 			pl.add_child(s)
 			x += w + gap
 	pl.motion_mirroring = Vector2(x, 0)
+	return pl
 
 # ── Địa hình (tile texture) ──
 const TILE := "res://assets/xianxia/terrain/"
@@ -300,6 +362,7 @@ func add_barrier(x: float, y: float, w: float, h: float) -> void:
 
 ## Prop trang trí mặt đất (không va chạm) — pos = điểm chân prop trên mặt đất.
 ## deco: bg_xianxia_deco_01_00..05 (nấm/lan/thạch/măng/sen/cỏ đá)
+## Thực vật lắc gió (shader sway, gốc neo ngọn đưa); đá (deco_02) đứng yên.
 func add_prop(deco: String, pos: Vector2, prop_scale := 1.0, flip := false) -> void:
 	var s := Sprite2D.new()
 	s.texture = load(BG + deco + ".png")
@@ -310,6 +373,8 @@ func add_prop(deco: String, pos: Vector2, prop_scale := 1.0, flip := false) -> v
 	s.scale = Vector2(prop_scale, prop_scale)
 	s.flip_h = flip
 	s.z_index = 2   # sau nhân vật (z10), trước nền đất
+	if not deco.ends_with("_02"):   # thạch anh hồ không lắc
+		s.material = Vfx.sway_material(randf_range(2.2, 4.0), randf_range(0.7, 1.15), randf() * TAU)
 	_world_root.add_child(s)
 
 func spawn_npc(pos: Vector2, cfg := {}) -> Npc:
@@ -379,7 +444,10 @@ func _on_goal_reached(b: Node) -> void:
 var _last_safe := Vector2.ZERO   # chỗ đứng vững gần nhất — rơi hố về đây, không về đầu màn
 var _prev_pos := Vector2.ZERO
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
+	# mây/biển mây/sương tự trôi — thế giới sống cả khi đứng yên
+	for d in _drift_layers:
+		d[0].motion_offset.x -= d[1] * delta
 	if player == null or not is_instance_valid(player):
 		return
 	# is_on_floor() là cache của move_and_slide trước — bỏ qua frame vừa bị dịch xa (teleport)

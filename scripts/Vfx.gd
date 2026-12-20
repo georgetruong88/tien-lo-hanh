@@ -43,6 +43,39 @@ static func point_light(color: Color, tex_scale := 1.0, energy := 0.8) -> PointL
 	l.texture_scale = tex_scale
 	return l
 
+static var _sway_shader: Shader
+
+## Cỏ cây lắc gió: dịch HÀNG pixel theo chiều cao (gốc neo, ngọn đưa) — không xoay sprite.
+## Gió là tín hiệu chung (TIME) + 2 sine chu kỳ lệch nhau → không bao giờ thấy lặp.
+static func sway_material(amp := 3.0, speed := 1.0, phase := 0.0) -> ShaderMaterial:
+	if _sway_shader == null:
+		_sway_shader = Shader.new()
+		_sway_shader.code = """
+shader_type canvas_item;
+uniform float amp = 3.0;
+uniform float speed = 1.0;
+uniform float phase = 0.0;
+void fragment() {
+	float u = 1.0 - UV.y;                      // 0 goc duoi, 1 ngon tren
+	float gust = sin(TIME * 0.31) * 0.6 + sin(TIME * 0.83 + 1.0) * 0.4;  // gio chung
+	float t = TIME * speed + phase;
+	float sway = (sin(t) + 0.35 * sin(t * 2.3 + phase * 2.0))
+		* amp * pow(u, 1.3) * (1.0 + 0.5 * gust);
+	vec2 uv = UV - vec2(sway * TEXTURE_PIXEL_SIZE.x, 0.0);
+	if (uv.x < 0.0 || uv.x > 1.0) {
+		COLOR.a = 0.0;
+	} else {
+		COLOR = texture(TEXTURE, uv) * COLOR;
+	}
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = _sway_shader
+	m.set_shader_parameter("amp", amp)
+	m.set_shader_parameter("speed", speed)
+	m.set_shader_parameter("phase", phase)
+	return m
+
 ## Bóng đổ dưới chân nhân vật (mô hình Hercules — neo nhân vật xuống đất)
 static func blob_shadow(size_mult := 1.0) -> Sprite2D:
 	var s := Sprite2D.new()
