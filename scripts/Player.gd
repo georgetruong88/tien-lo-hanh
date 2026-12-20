@@ -111,7 +111,9 @@ func _make_dust() -> CPUParticles2D:
 	return p
 
 # ── Juice: shake + lookahead ──
-func _process(delta: float) -> void:
+# Chạy ở physics tick: bật physics interpolation thì Camera2D bị ép sang physics mode,
+# offset đổi ở đây mới được nội suy cùng camera.
+func _update_camera(delta: float) -> void:
 	_trauma = maxf(0.0, _trauma - delta * 1.8)
 	if _cam:
 		var shake := _trauma * _trauma
@@ -154,6 +156,7 @@ func _pop(sx: float, sy: float) -> void:
 	tw.tween_property(_spr, "scale", Vector2(SPRITE_SCALE, SPRITE_SCALE), 0.22)
 
 func _physics_process(delta: float) -> void:
+	_update_camera(delta)
 	if _dead:
 		move_and_slide()
 		return
