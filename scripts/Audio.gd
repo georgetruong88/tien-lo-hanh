@@ -24,6 +24,7 @@ var _mus_b: AudioStreamPlayer
 var _cur := ""
 
 func _ready() -> void:
+	process_mode = Node.PROCESS_MODE_ALWAYS   # vẫn phát SFX/UI khi game tạm dừng (mở Đạo Pháp)
 	for n in SFX_NAMES:
 		var s = load("res://assets/audio/%s.wav" % n)
 		if s:

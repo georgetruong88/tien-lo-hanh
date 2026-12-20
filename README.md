@@ -59,7 +59,9 @@ assets/              sprites / backgrounds / ui / audio / fonts (free assets)
       voice-over blip + BGM nhiều track cổ tranh ngũ cung + cue incidental), không khí (cánh đào)
 - [x] **M6** Boss Tiên-sa-ngã (AI đuổi/chém/tuyệt kĩ Kiếm Vũ + thanh máu), arena Đoạn Hồn Nhai,
       Game Over, menu nút ngọc, chỉnh âm lượng (lưu cài đặt)
-- [ ] **Tiếp theo** Thêm màn/quái, mở skill cây kĩ năng, xuất EXE (ký để qua SAC)
+- [x] **M7** Cây Đạo Pháp (skill tree): đột phá được Đạo điểm, 3 nhánh × 3 nút khoá theo cảnh giới,
+      mở bằng phím T/Tab hoặc menu tạm dừng (Kiếm Đạo / Thân Pháp / Luyện Thể)
+- [ ] **Tiếp theo** Thêm màn/quái, lưu tiến trình (save/load), xuất EXE (ký để qua SAC)
 
 ## Công cụ dev (tools/)
 - `gen_frames.gd` — dựng SpriteFrames .tres từ frame PNG (chạy: `godot --headless --path . --script res://tools/gen_frames.gd`)

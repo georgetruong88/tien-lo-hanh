@@ -225,6 +225,8 @@ func _physics_process(_delta: float) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("pause"):
 		_toggle_pause()
+	elif event.is_action_pressed("skills") and not get_tree().paused:
+		SkillTree.open(self)
 
 func _toggle_pause() -> void:
 	if get_tree().paused:
@@ -274,6 +276,7 @@ func _build_pause_menu() -> void:
 	vb.add_child(slider)
 
 	_pause_btn(vb, "Tiếp tục", _toggle_pause)
+	_pause_btn(vb, "Đạo Pháp (T)", func (): SkillTree.open(self))
 	_pause_btn(vb, "Về menu chính", func ():
 		get_tree().paused = false
 		Game.change_scene("res://scenes/MainMenu.tscn"))

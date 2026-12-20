@@ -11,12 +11,14 @@ var _qi_clip: Control
 var _cult_clip: Control
 var _realm_label: Label
 var _stone_label: Label
+var _skill_label: Label
 
 func _ready() -> void:
 	layer = 10
 	_build()
 	Game.stats_changed.connect(_refresh)
 	Game.realm_changed.connect(_on_realm_up)
+	Game.skills_changed.connect(_refresh)
 	_refresh()
 
 func _bar(pos: Vector2, fill_name: String, label: String) -> Control:
@@ -70,6 +72,14 @@ func _build() -> void:
 	_stone_label.add_theme_color_override("font_outline_color", Color(0, 0, 0))
 	add_child(_stone_label)
 
+	_skill_label = Label.new()
+	_skill_label.position = Vector2(rx + 2, 108)
+	_skill_label.add_theme_font_size_override("font_size", 17)
+	_skill_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+	_skill_label.add_theme_constant_override("outline_size", 4)
+	_skill_label.add_theme_color_override("font_outline_color", Color(0.25, 0.1, 0.1))
+	add_child(_skill_label)
+
 func _refresh() -> void:
 	if not _hp_clip:
 		return
@@ -78,10 +88,15 @@ func _refresh() -> void:
 	_cult_clip.size.x = BAR_W * clampf(Game.cultivation / Game.cultivation_needed, 0.0, 1.0)
 	_realm_label.text = "Cảnh giới: %s" % Game.current_realm_name()
 	_stone_label.text = "Linh thạch: %d" % Game.spirit_stones
+	if Game.skill_points > 0:
+		_skill_label.text = "Đạo điểm: %d  (T: Đạo Pháp)" % Game.skill_points
+		_skill_label.visible = true
+	else:
+		_skill_label.visible = false
 
 func _on_realm_up() -> void:
 	var l := Label.new()
-	l.text = "ĐỘT PHÁ → %s!" % Game.current_realm_name()
+	l.text = "ĐỘT PHÁ → %s!\n+%d Đạo điểm" % [Game.current_realm_name(), Game.POINTS_PER_BREAKTHROUGH]
 	l.position = Vector2(640 - 220, 200)
 	l.custom_minimum_size = Vector2(440, 0)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

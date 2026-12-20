@@ -160,7 +160,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
 		coyote -= delta
 	else:
-		jumps_left = 2 if Game.can_double_jump else 1
+		jumps_left = Game.max_jumps()
 		coyote = COYOTE_TIME
 
 	var dir := Input.get_axis("move_left", "move_right")
@@ -191,7 +191,7 @@ func _physics_process(delta: float) -> void:
 		_start_dash()
 
 	if is_on_floor() and absf(velocity.x) < 10.0:
-		Game.restore_qi(8.0 * delta)
+		Game.restore_qi(8.0 * delta * Game.qi_regen_mult())
 
 	move_and_slide()
 	_check_landing()
@@ -268,13 +268,20 @@ func _apply_attack_hit() -> void:
 	if not is_instance_valid(self):
 		return
 	var hit := false
+	var dmg := ATTACK_DAMAGE * Game.sword_mult()
 	for b in _attack_area.get_overlapping_bodies():
 		if b.is_in_group("enemy") and b.has_method("take_damage"):
-			b.take_damage(ATTACK_DAMAGE * Game.damage_mult(), facing)
+			b.take_damage(dmg, facing)
 			hit = true
 	if hit:
 		shake(0.28)
 		Game.hitstop(0.07)
+		# Hấp Tinh Đại Pháp: hút máu khi chém trúng
+		var ls := Game.lifesteal_frac()
+		if ls > 0.0 and Game.hp < Game.max_hp:
+			Game.heal(dmg * ls)
+			Vfx.spawn(get_parent(), "xf_soul_wisp", global_position + Vector2(0, -8),
+				{"color": Color(1.0, 0.4, 0.45), "scale": 0.35, "fps": 28})
 
 func _end_attack() -> void:
 	_attack_shape.disabled = true
@@ -296,8 +303,8 @@ func _fire_qi_blast() -> void:
 func _start_dash() -> void:
 	is_dashing = true
 	dash_time_left = DASH_TIME
-	dash_cd = DASH_COOLDOWN
-	invuln = DASH_TIME + 0.05
+	dash_cd = DASH_COOLDOWN * Game.dash_cd_mult()
+	invuln = DASH_TIME + 0.05 + Game.dash_iframe_bonus()
 	velocity = Vector2(DASH_SPEED * facing, 0.0)
 	_spr.flip_h = facing < 0
 	_pop(1.3, 0.8)

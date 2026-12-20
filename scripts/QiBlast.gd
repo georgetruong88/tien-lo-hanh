@@ -56,8 +56,12 @@ func _process(delta: float) -> void:
 
 func _on_body_entered(b: Node) -> void:
 	if b.is_in_group("enemy") and b.has_method("take_damage"):
-		b.take_damage(DAMAGE * Game.damage_mult(), _dir)
-		_impact()
+		b.take_damage(DAMAGE * Game.qi_blast_mult(), _dir)
+		# Phá Thiên Nhất Kiếm: kiếm khí xuyên thấu, không biến mất khi trúng địch
+		if Game.qi_blast_pierce():
+			Vfx.spawn(get_parent(), "xf_ink_splash", global_position, {"color": QI, "scale": 0.35, "fps": 30})
+		else:
+			_impact()
 	elif b.is_in_group("world"):
 		_impact()
 

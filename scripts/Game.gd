@@ -5,6 +5,7 @@ extends Node
 
 signal stats_changed       ## phát khi HP / Linh lực / linh thạch đổi
 signal realm_changed       ## phát khi thăng cảnh giới
+signal skills_changed      ## phát khi mở kĩ năng / đổi Đạo điểm
 
 # ── Cảnh giới tu luyện (giống Hercules mạnh dần qua thử thách) ──
 const REALMS := [
@@ -29,10 +30,125 @@ var realm_index: int = 0
 var cultivation: float = 0.0      # linh khí đã hấp thu trong cảnh giới hiện tại
 var cultivation_needed: float = 100.0
 
-# ── Khả năng mở khoá theo cảnh giới ──
-var can_double_jump: bool = true  # mở sẵn từ đầu cho cảm giác platformer mượt
+# ── Khả năng cơ bản (mở sẵn cho cảm giác platformer mượt) ──
+var can_double_jump: bool = true
 var can_qi_blast: bool = true
 var can_dash: bool = true
+
+# ── Cây kĩ năng (Đạo Pháp) — mở khoá bằng Đạo điểm kiếm được khi đột phá ──
+const START_SKILL_POINTS := 1
+const POINTS_PER_BREAKTHROUGH := 2
+
+## Mỗi nút: id, tên, mô tả (thay %d bằng giá trị mỗi bậc), nhánh (cột), hàng,
+## realm_req (cảnh giới tối thiểu), max_rank, cost (Đạo điểm/bậc), requires (nút tiên quyết).
+const SKILLS := [
+	# Nhánh Kiếm Đạo
+	{"id": "sharp_edge", "name": "Lợi Kiếm", "branch": 0, "row": 0,
+		"desc": "Kiếm chém mạnh thêm %d%% mỗi bậc.",
+		"realm_req": 0, "max_rank": 3, "cost": 1, "requires": []},
+	{"id": "qi_surge", "name": "Kiếm Khí Thao Thiên", "branch": 0, "row": 1,
+		"desc": "Kiếm khí mạnh thêm %d%% mỗi bậc.",
+		"realm_req": 1, "max_rank": 3, "cost": 1, "requires": ["sharp_edge"]},
+	{"id": "sword_rain", "name": "Phá Thiên Nhất Kiếm", "branch": 0, "row": 2,
+		"desc": "Kiếm khí xuyên thấu, đâm qua nhiều địch.",
+		"realm_req": 3, "max_rank": 1, "cost": 2, "requires": ["qi_surge"]},
+	# Nhánh Thân Pháp
+	{"id": "swift_wind", "name": "Phong Hành", "branch": 1, "row": 0,
+		"desc": "Giảm %d%% hồi chiêu lướt mỗi bậc.",
+		"realm_req": 0, "max_rank": 3, "cost": 1, "requires": []},
+	{"id": "void_step", "name": "Lăng Không Độ", "branch": 1, "row": 1,
+		"desc": "Nhảy thêm một lần (nhảy ba).",
+		"realm_req": 2, "max_rank": 1, "cost": 2, "requires": ["swift_wind"]},
+	{"id": "gale_body", "name": "Kim Phong Thân", "branch": 1, "row": 2,
+		"desc": "Lướt bất tử lâu thêm %d phần trăm giây mỗi bậc.",
+		"realm_req": 2, "max_rank": 2, "cost": 1, "requires": ["swift_wind"]},
+	# Nhánh Luyện Thể
+	{"id": "iron_body", "name": "Kim Cang Quyết", "branch": 2, "row": 0,
+		"desc": "Tăng %d Khí huyết tối đa mỗi bậc.",
+		"realm_req": 0, "max_rank": 3, "cost": 1, "requires": []},
+	{"id": "spirit_sea", "name": "Linh Hải Quyết", "branch": 2, "row": 1,
+		"desc": "Tăng %d Linh lực tối đa & hồi khí nhanh hơn mỗi bậc.",
+		"realm_req": 1, "max_rank": 3, "cost": 1, "requires": ["iron_body"]},
+	{"id": "blood_return", "name": "Hấp Tinh Đại Pháp", "branch": 2, "row": 2,
+		"desc": "Chém trúng hút %d%% sát thương thành Khí huyết mỗi bậc.",
+		"realm_req": 4, "max_rank": 2, "cost": 2, "requires": ["iron_body"]},
+]
+
+var skill_points: int = START_SKILL_POINTS
+var skill_ranks: Dictionary = {}   # id -> bậc đã mở
+
+func skill_def(id: String) -> Dictionary:
+	for s in SKILLS:
+		if s.id == id:
+			return s
+	return {}
+
+func rank(id: String) -> int:
+	return skill_ranks.get(id, 0)
+
+## Giá trị hiển thị ở panel cho mô tả (%d) — khớp theo id.
+func skill_value(id: String) -> int:
+	match id:
+		"sharp_edge": return 18
+		"qi_surge": return 25
+		"swift_wind": return 12
+		"gale_body": return 6
+		"iron_body": return 40
+		"spirit_sea": return 35
+		"blood_return": return 8
+		_: return 0
+
+## Vì sao chưa mở được (""=mở được, nếu đã tối đa trả "max").
+func lock_reason(id: String) -> String:
+	var s := skill_def(id)
+	if s.is_empty():
+		return "?"
+	if rank(id) >= s.max_rank:
+		return "max"
+	if realm_index < s.realm_req:
+		return "Cần %s" % REALMS[s.realm_req]
+	for req in s.requires:
+		if rank(req) <= 0:
+			return "Cần: %s" % skill_def(req).name
+	if skill_points < s.cost:
+		return "Thiếu Đạo điểm"
+	return ""
+
+func unlock_skill(id: String) -> bool:
+	if lock_reason(id) != "":
+		return false
+	var s := skill_def(id)
+	skill_points -= s.cost
+	skill_ranks[id] = rank(id) + 1
+	Audio.sfx("breakthrough", 1.4)
+	refresh_caps(false)
+	skills_changed.emit()
+	return true
+
+# ── Hệ số phái sinh từ kĩ năng (Player/QiBlast đọc) ──
+func sword_mult() -> float:
+	return damage_mult() * (1.0 + 0.18 * rank("sharp_edge"))
+
+func qi_blast_mult() -> float:
+	return damage_mult() * (1.0 + 0.25 * rank("qi_surge"))
+
+func qi_blast_pierce() -> bool:
+	return rank("sword_rain") > 0
+
+func dash_cd_mult() -> float:
+	return maxf(0.3, 1.0 - 0.12 * rank("swift_wind"))
+
+func dash_iframe_bonus() -> float:
+	return 0.06 * rank("gale_body")
+
+func max_jumps() -> int:
+	return (2 if can_double_jump else 1) + rank("void_step")
+
+func qi_regen_mult() -> float:
+	return 1.0 + 0.4 * rank("spirit_sea")
+
+func lifesteal_frac() -> float:
+	return 0.08 * rank("blood_return")
 
 var _fade: ColorRect
 
@@ -44,6 +160,7 @@ func _ready() -> void:
 	_build_fade()
 	_load_settings()
 	set_master_volume(master_volume)
+	refresh_caps(true)
 
 func set_master_volume(v: float) -> void:
 	master_volume = clampf(v, 0.0, 1.0)
@@ -81,6 +198,7 @@ func _setup_input() -> void:
 	_bind("dash",       [KEY_L, KEY_SHIFT])
 	_bind("interact",   [KEY_E, KEY_ENTER])
 	_bind("pause",      [KEY_ESCAPE, KEY_P])
+	_bind("skills",     [KEY_T, KEY_TAB])
 
 func _bind(action: String, keys: Array) -> void:
 	if InputMap.has_action(action):
@@ -126,13 +244,38 @@ func absorb_cultivation(amount: float) -> void:
 func _advance_realm() -> void:
 	realm_index += 1
 	cultivation_needed *= 1.6
-	# Thăng cảnh giới → tăng tiềm lực (hồi đầy, giống Hercules mạnh lên)
-	max_hp += 25.0
-	max_qi += 20.0
-	hp = max_hp
-	qi = max_qi
+	# Thăng cảnh giới → tăng tiềm lực (hồi đầy) + thưởng Đạo điểm
+	skill_points += POINTS_PER_BREAKTHROUGH
+	refresh_caps(true)
 	Audio.sfx("breakthrough")
 	realm_changed.emit()
+	skills_changed.emit()
+	stats_changed.emit()
+
+# ── Tiềm lực tối đa = nền theo cảnh giới + thưởng từ kĩ năng ──
+func _base_max_hp() -> float:
+	return 100.0 + realm_index * 25.0
+
+func _base_max_qi() -> float:
+	return 100.0 + realm_index * 20.0
+
+func max_hp_bonus() -> float:
+	return 40.0 * rank("iron_body")
+
+func max_qi_bonus() -> float:
+	return 35.0 * rank("spirit_sea")
+
+## Tính lại Khí huyết / Linh lực tối đa. heal_full=true thì hồi đầy (đột phá),
+## ngược lại chỉ giữ giá trị hiện tại trong giới hạn mới.
+func refresh_caps(heal_full: bool) -> void:
+	max_hp = _base_max_hp() + max_hp_bonus()
+	max_qi = _base_max_qi() + max_qi_bonus()
+	if heal_full:
+		hp = max_hp
+		qi = max_qi
+	else:
+		hp = minf(hp, max_hp)
+		qi = minf(qi, max_qi)
 	stats_changed.emit()
 
 func current_realm_name() -> String:
@@ -192,15 +335,14 @@ func _go_button(parent: Node, text: String, cb: Callable) -> void:
 	parent.add_child(b)
 
 func reset_run() -> void:
-	max_hp = 100.0
-	hp = 100.0
-	max_qi = 100.0
-	qi = 100.0
 	spirit_stones = 0
 	realm_index = 0
 	cultivation = 0.0
 	cultivation_needed = 100.0
-	stats_changed.emit()
+	skill_ranks = {}
+	skill_points = START_SKILL_POINTS
+	refresh_caps(true)
+	skills_changed.emit()
 
 # ── Juice: hit-stop (khựng khung giây lát khi va chạm mạnh) ──
 var _hitstop_busy := false

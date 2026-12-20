@@ -111,7 +111,7 @@ func _build_menu() -> void:
 	hint.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	hint.offset_top = -56
 	hint.offset_bottom = -24
-	hint.text = "Di chuyển: A/D  •  Nhảy: Space  •  Đánh: J  •  Kiếm khí: K  •  Lướt: L"
+	hint.text = "Di chuyển: A/D  •  Nhảy: Space  •  Đánh: J  •  Kiếm khí: K  •  Lướt: L  •  Đạo Pháp: T"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	hint.add_theme_font_size_override("font_size", 16)
 	hint.add_theme_color_override("font_color", Color(0.75, 0.80, 0.9))
@@ -137,7 +137,7 @@ func _on_start() -> void:
 func _on_howto() -> void:
 	var dlg := AcceptDialog.new()
 	dlg.title = "Hướng dẫn"
-	dlg.dialog_text = "A/D hoặc ←/→ : di chuyển\nSpace/W : nhảy (nhảy đôi)\nJ hoặc X : vung kiếm\nK hoặc C : bắn kiếm khí (tốn Linh lực)\nL/Shift : lướt (né đòn)\nE : tương tác  •  Esc : tạm dừng\n\nMục tiêu: tu luyện từ Luyện Khí lên Độ Kiếp,\nvượt thử thách để phi thăng."
+	dlg.dialog_text = "A/D hoặc ←/→ : di chuyển\nSpace/W : nhảy (nhảy đôi)\nJ hoặc X : vung kiếm\nK hoặc C : bắn kiếm khí (tốn Linh lực)\nL/Shift : lướt (né đòn)\nT/Tab : mở cây Đạo Pháp (kĩ năng)\nE : tương tác  •  Esc : tạm dừng\n\nMục tiêu: tu luyện từ Luyện Khí lên Độ Kiếp,\nmỗi lần đột phá được Đạo điểm để mở kĩ năng,\nvượt thử thách để phi thăng."
 	add_child(dlg)
 	dlg.popup_centered()
 
