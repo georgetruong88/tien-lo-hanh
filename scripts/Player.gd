@@ -87,6 +87,7 @@ func _build_body() -> void:
 	add_child(_attack_area)
 
 	_cam = Camera2D.new()
+	_cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS  # khớp physics interpolation, khỏi warning
 	_cam.position_smoothing_enabled = true
 	_cam.position_smoothing_speed = 7.0
 	_cam.zoom = Vector2(1.5, 1.5)
