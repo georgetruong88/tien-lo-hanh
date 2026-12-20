@@ -90,9 +90,16 @@ Templates 4.7 đã cài. Xuất bằng:
 (gitignore) đã exclude vendor/_shot/_ref. EXE build tại máy chạy bình thường; đem máy khác có thể bị
 Smart App Control soi vì chưa ký số.
 
+## Save/Load (12/2026)
+Autosave đầu mỗi màn (`user://save.cfg`: màn + cảnh giới + tu vi + linh thạch + skill).
+Menu có nút **Tiếp tục** khi có save. Chết → "Tu luyện lại" khôi phục mốc đầu màn (giữ cảnh giới/
+kĩ năng — không về trắng tay như trước, cần thiết khi có 10 màn). "Bắt đầu tu luyện" = ván mới
+(save bị ghi đè khi vào Màn 1). Driver test không đụng save thật (guard `_is_test_run` +
+backup/restore trong `_verify_save.gd`).
+
 ## Còn lại (gợi ý)
-- Lưu tiến trình (save/load) — thoát game hiện mất tiến trình, chỉ retry giữ màn.
 - Nhạc riêng theo vùng (tre/đá/mây/ma khí), cân bằng 10 màn theo playtest thật.
+- Nén BGM sang OGG cho EXE gọn (~-35MB). Confirm khi bấm "Bắt đầu" lúc đang có save.
 
 ## Git
 Mỗi milestone 1 commit (xem `git log --oneline`). Art ở `assets/xianxia/` (CC0), nhạc `assets/audio/` (synth).
