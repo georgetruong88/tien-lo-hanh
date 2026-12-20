@@ -131,26 +131,6 @@ func build_depth_background(scene := "01") -> void:
 	shade_top.size = Vector2(1280, 150)
 	top_cl.add_child(shade_top)
 
-	# VIGNETTE — góc khung tối nhẹ, dồn mắt vào giữa (vùng giá trị 1: khung tối)
-	var vg := GradientTexture2D.new()
-	var vgr := Gradient.new()
-	vgr.set_color(0, Color(0, 0, 0, 0))
-	vgr.add_point(0.86, Color(0, 0, 0, 0))   # chỉ liếm GÓC — vào sâu là thành màn xám rửa cảnh
-	vgr.set_color(1, Color(0, 0, 0, 0.20))
-	vg.gradient = vgr
-	vg.fill = GradientTexture2D.FILL_RADIAL
-	vg.fill_from = Vector2(0.5, 0.5)
-	vg.fill_to = Vector2(0.5, 0.0)
-	vg.width = 640
-	vg.height = 360
-	var vig_cl := CanvasLayer.new()
-	vig_cl.layer = 8   # trên thế giới + tiền cảnh, dưới HUD (10)
-	add_child(vig_cl)
-	var vig := TextureRect.new()
-	vig.texture = vg
-	vig.size = Vector2(1280, 720)
-	vig.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	vig_cl.add_child(vig)
 
 	# GOD RAYS thở — dải sáng MỀM (texture radial kéo dài, cộng màu), nghiêng nhẹ,
 	# mỗi dải chu kỳ thở riêng
