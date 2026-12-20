@@ -109,6 +109,9 @@ func build_ambient(color := Color(1.0, 0.75, 0.85, 0.9)) -> void:
 func _depth_layer(pbg: ParallaxBackground, scale_f: float, baseline_y: float, y_mode: String, piece_scale: float, gap: float, pieces: Array) -> void:
 	var pl := ParallaxLayer.new()
 	pl.motion_scale = Vector2(scale_f, scale_f)
+	# phối cảnh không khí (mô hình Hercules): tầng càng xa càng nhạt về màu trời
+	var atm := clampf(1.0 - scale_f, 0.0, 1.0)
+	pl.modulate = Color(1, 1, 1).lerp(Color(0.78, 0.86, 1.0), atm * 0.55)
 	pbg.add_child(pl)
 	var x := 0.0
 	# lặp đủ dài để phủ màn hình rồi mirror
@@ -147,20 +150,38 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 	sb.add_child(col)
 
 	var tl := Vector2(-w / 2.0, -h / 2.0)
+	# Mô hình Hercules: đất là DẢI ĐƯỜNG trước vực — khối cao chỉ vẽ ~128px rồi phai,
+	# để lộ parallax phía dưới (vista). Collision giữ nguyên toàn khối.
+	var vis_h := h if h <= 150.0 else 128.0
 	# thân đất — tile lặp làm nền
 	var body := TextureRect.new()
 	body.texture = load(TILE + "tr_xianxia_set_%s_ground_body_M.png" % terrain_set)
 	body.stretch_mode = TextureRect.STRETCH_TILE
-	body.size = Vector2(w, h)
+	body.size = Vector2(w, vis_h)
 	body.position = tl
 	sb.add_child(body)
+	# vách phai dần xuống vực
+	if vis_h < h:
+		var ft := GradientTexture2D.new()
+		var fg_grad := Gradient.new()
+		var earth: Color = {"bamboo": Color(0.23, 0.15, 0.09), "bluestone": Color(0.13, 0.16, 0.23)}.get(terrain_set, Color(0.2, 0.14, 0.1))
+		fg_grad.set_color(0, earth)
+		fg_grad.set_color(1, Color(earth.r, earth.g, earth.b, 0.0))
+		ft.gradient = fg_grad
+		ft.fill_from = Vector2(0.5, 0)
+		ft.fill_to = Vector2(0.5, 1)
+		var fade := TextureRect.new()
+		fade.texture = ft
+		fade.size = Vector2(w, 64)
+		fade.position = tl + Vector2(0, vis_h)
+		sb.add_child(fade)
 	# viền trái/phải — cột cap cho khối đất có cạnh hoàn chỉnh, không bị "cắt lát"
-	if h > 40.0 and w > 96.0:
+	if vis_h > 40.0 and w > 96.0:
 		for side in [["body_L", 0.0], ["body_R", w - 32.0]]:
 			var cap := TextureRect.new()
 			cap.texture = load(TILE + "tr_xianxia_set_%s_ground_%s.png" % [terrain_set, side[0]])
 			cap.stretch_mode = TextureRect.STRETCH_TILE
-			cap.size = Vector2(32, h - 32.0)
+			cap.size = Vector2(32, vis_h - 32.0)
 			cap.position = tl + Vector2(side[1], 32.0)
 			sb.add_child(cap)
 	# hàng mặt trên — cap L/R hai đầu, giữa trộn 3 variant theo vị trí (hết lặp đều tăm tắp)
@@ -179,7 +200,7 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 		t.position = tl + Vector2(minf(c * 32.0, w - 32.0), 0)
 		sb.add_child(t)
 	# đất sâu tối dần — khối đất có chiều sâu thay vì phẳng lặp
-	if h > 80.0:
+	if vis_h > 80.0:
 		var gt := GradientTexture2D.new()
 		var g := Gradient.new()
 		g.set_color(0, Color(0, 0, 0, 0))
@@ -189,7 +210,7 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 		gt.fill_to = Vector2(0.5, 1)
 		var shade := TextureRect.new()
 		shade.texture = gt
-		shade.size = Vector2(w, h - 32.0)
+		shade.size = Vector2(w, vis_h - 32.0)
 		shade.position = tl + Vector2(0, 32.0)
 		sb.add_child(shade)
 	_world_root.add_child(sb)
