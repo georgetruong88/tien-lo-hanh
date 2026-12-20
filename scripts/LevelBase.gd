@@ -109,6 +109,7 @@ func build_depth_background(scene := "01") -> void:
 		m.scale = Vector2(randf_range(5.0, 7.5), randf_range(0.55, 0.8))
 		m.position = Vector2(mist_w + randf_range(0, 300), 560.0 + mi * 60.0)
 		m.modulate = Color(1, 1, 1, 0.07 + 0.02 * mi)
+		m.material = Vfx.breath_material(randf() * 5.0)   # sương phập phồng
 		mist_pl.add_child(m)
 		mist_w += 1500.0
 	mist_pl.motion_mirroring = Vector2(mist_w, 0)
@@ -130,27 +131,16 @@ func build_depth_background(scene := "01") -> void:
 	shade_top.size = Vector2(1280, 150)
 	top_cl.add_child(shade_top)
 
-	# GOD RAYS thở — 4 dải xiên cộng màu, mỗi dải chu kỳ thở riêng (shader TIME)
-	var ray_shader := Shader.new()
-	ray_shader.code = """
-shader_type canvas_item;
-uniform float j = 0.0;
-void fragment() {
-	COLOR.a *= 0.35 + 0.65 * pow(0.5 + 0.5 * sin(TIME * (0.35 + 0.09 * j) + 1.9 * j), 2.0);
-}
-"""
+	# GOD RAYS thở — dải sáng MỀM (texture radial kéo dài, cộng màu), nghiêng nhẹ,
+	# mỗi dải chu kỳ thở riêng
 	for j in 4:
-		var ray := Polygon2D.new()
-		var rx := 140.0 + j * 320.0
-		ray.polygon = PackedVector2Array([
-			Vector2(rx, -20), Vector2(rx + 90, -20),
-			Vector2(rx + 330, 560), Vector2(rx + 180, 560)
-		])
-		ray.color = Color(1.0, 0.95, 0.78, 0.055)
-		var rm := ShaderMaterial.new()
-		rm.shader = ray_shader
-		rm.set_shader_parameter("j", float(j))
-		ray.material = rm
+		var ray := Sprite2D.new()
+		ray.texture = Vfx._ensure_light_tex()
+		ray.scale = Vector2(0.85, 4.8)
+		ray.rotation = 0.42
+		ray.position = Vector2(170 + j * 330, 240)
+		ray.modulate = Color(1.0, 0.95, 0.75, 0.16)
+		ray.material = Vfx.breath_material(float(j))
 		top_cl.add_child(ray)
 
 ## Không khí môi trường — cánh hoa / đom đóm bay trong khung hình (phủ màn hình).
@@ -187,12 +177,20 @@ func build_ambient(color := Color(1.0, 0.75, 0.85, 0.9)) -> void:
 	ff.emission_rect_extents = Vector2(700, 260)
 	ff.direction = Vector2(0, -1)
 	ff.spread = 60.0
-	ff.gravity = Vector2(6, -14)
-	ff.initial_velocity_min = 6.0
-	ff.initial_velocity_max = 20.0
+	ff.gravity = Vector2(4, -7)
+	ff.initial_velocity_min = 3.0
+	ff.initial_velocity_max = 11.0
+	ff.orbit_velocity_min = -0.1    # lượn vòng chứ không bay thẳng
+	ff.orbit_velocity_max = 0.12
 	ff.scale_amount_min = 1.2
 	ff.scale_amount_max = 2.4
 	ff.color = Color(0.7, 1.0, 0.9, 0.8)
+	var ramp := Gradient.new()      # hiện dần — lịm dần, không bật/tắt đột ngột
+	ramp.set_color(0, Color(1, 1, 1, 0.0))
+	ramp.add_point(0.3, Color(1, 1, 1, 1.0))
+	ramp.add_point(0.7, Color(1, 1, 1, 0.9))
+	ramp.set_color(1, Color(1, 1, 1, 0.0))
+	ff.color_ramp = ramp
 	ff.material = Vfx.add_material()
 	cl.add_child(ff)
 
@@ -374,7 +372,9 @@ func add_prop(deco: String, pos: Vector2, prop_scale := 1.0, flip := false) -> v
 	s.flip_h = flip
 	s.z_index = 2   # sau nhân vật (z10), trước nền đất
 	if not deco.ends_with("_02"):   # thạch anh hồ không lắc
-		s.material = Vfx.sway_material(randf_range(2.2, 4.0), randf_range(0.7, 1.15), randf() * TAU)
+		# biên độ theo BỀ RỘNG texture (~3-4.5%) — prop thu nhỏ vẫn thấy ngọn đưa rõ
+		var amp := s.texture.get_width() * randf_range(0.03, 0.045)
+		s.material = Vfx.sway_material(amp, randf_range(0.5, 0.9), randf() * TAU)
 	_world_root.add_child(s)
 
 func spawn_npc(pos: Vector2, cfg := {}) -> Npc:

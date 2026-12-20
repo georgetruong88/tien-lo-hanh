@@ -44,6 +44,25 @@ static func point_light(color: Color, tex_scale := 1.0, energy := 0.8) -> PointL
 	return l
 
 static var _sway_shader: Shader
+static var _breath_shader: Shader
+
+## Vật phát sáng "thở" — alpha phập phồng theo chu kỳ riêng (j), blend cộng màu
+static func breath_material(j: float) -> ShaderMaterial:
+	if _breath_shader == null:
+		_breath_shader = Shader.new()
+		_breath_shader.code = """
+shader_type canvas_item;
+render_mode blend_add;
+uniform float j = 0.0;
+void fragment() {
+	COLOR = texture(TEXTURE, UV) * COLOR;
+	COLOR.a *= 0.35 + 0.65 * pow(0.5 + 0.5 * sin(TIME * (0.35 + 0.09 * j) + 1.9 * j), 2.0);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = _breath_shader
+	m.set_shader_parameter("j", j)
+	return m
 
 ## Cỏ cây lắc gió: dịch HÀNG pixel theo chiều cao (gốc neo, ngọn đưa) — không xoay sprite.
 ## Gió là tín hiệu chung (TIME) + 2 sine chu kỳ lệch nhau → không bao giờ thấy lặp.
