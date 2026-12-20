@@ -180,6 +180,20 @@ func add_barrier(x: float, y: float, w: float, h: float) -> void:
 	sb.add_child(col)
 	_world_root.add_child(sb)
 
+## Prop trang trí mặt đất (không va chạm) — pos = điểm chân prop trên mặt đất.
+## deco: bg_xianxia_deco_01_00..05 (nấm/lan/thạch/măng/sen/cỏ đá)
+func add_prop(deco: String, pos: Vector2, prop_scale := 1.0, flip := false) -> void:
+	var s := Sprite2D.new()
+	s.texture = load(BG + deco + ".png")
+	if s.texture == null:
+		return
+	s.centered = false
+	s.position = pos - Vector2(s.texture.get_width() * prop_scale / 2.0, s.texture.get_height() * prop_scale)
+	s.scale = Vector2(prop_scale, prop_scale)
+	s.flip_h = flip
+	s.z_index = 2   # sau nhân vật (z10), trước nền đất
+	_world_root.add_child(s)
+
 func spawn_npc(pos: Vector2, cfg := {}) -> Npc:
 	var n := Npc.new()
 	n.position = pos
@@ -196,13 +210,38 @@ func add_goal(pos: Vector2) -> void:
 	rect.size = Vector2(60, 160)
 	col.shape = rect
 	area.add_child(col)
-	# cổng dịch chuyển / linh môn
+	# cổng linh môn: quầng ngoài mờ + thân cổng + hạt linh khí bay lên + nhịp thở sáng
+	var halo := Polygon2D.new()
+	halo.polygon = PackedVector2Array([
+		Vector2(-42, 84), Vector2(-42, -66), Vector2(0, -108), Vector2(42, -66), Vector2(42, 84)
+	])
+	halo.color = Color(0.5, 0.9, 1.0, 0.16)
+	area.add_child(halo)
 	var gate := Polygon2D.new()
 	gate.polygon = PackedVector2Array([
 		Vector2(-30, 80), Vector2(-30, -60), Vector2(0, -90), Vector2(30, -60), Vector2(30, 80)
 	])
 	gate.color = Color(0.5, 0.9, 1.0, 0.55)
 	area.add_child(gate)
+	var motes := CPUParticles2D.new()
+	motes.amount = 14
+	motes.lifetime = 2.6
+	motes.preprocess = 2.6
+	motes.position = Vector2(0, 70)
+	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	motes.emission_rect_extents = Vector2(26, 6)
+	motes.direction = Vector2(0, -1)
+	motes.spread = 12.0
+	motes.gravity = Vector2.ZERO
+	motes.initial_velocity_min = 28.0
+	motes.initial_velocity_max = 58.0
+	motes.scale_amount_min = 1.5
+	motes.scale_amount_max = 3.0
+	motes.color = Color(0.7, 0.95, 1.0, 0.9)
+	area.add_child(motes)
+	var tw := area.create_tween().set_loops()
+	tw.tween_property(gate, "color:a", 0.75, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(gate, "color:a", 0.45, 1.1).set_trans(Tween.TRANS_SINE)
 	area.body_entered.connect(_on_goal_reached)
 	add_child(area)
 

@@ -22,6 +22,12 @@ func _ready() -> void:
 	add_ground(380, 430, 150, 26, Color(0.3, 0.34, 0.46))
 	add_ground(820, 400, 150, 26, Color(0.3, 0.34, 0.46))
 
+	# trang trí đấu trường — đá cảnh + cỏ, thưa để không rối mắt lúc đấu boss
+	add_prop("bg_xianxia_deco_01_02", Vector2(120, 560), 0.42)
+	add_prop("bg_xianxia_deco_01_05", Vector2(560, 560), 0.45, true)
+	add_prop("bg_xianxia_deco_01_05", Vector2(1080, 560), 0.45)
+	add_prop("bg_xianxia_deco_01_02", Vector2(1560, 560), 0.4, true)
+
 	# đan dược hồi máu
 	spawn_pickup(Vector2(420, 400), Pickup.Kind.DAN_DUOC, 40)
 	spawn_pickup(Vector2(1180, 400), Pickup.Kind.DAN_DUOC, 40)

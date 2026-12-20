@@ -20,13 +20,14 @@ func _ready() -> void:
 	_build_title()
 	_build_menu()
 
-func _build_background() -> void:
-	# Nền gradient trời chiều linh khí
-	var bg := ColorRect.new()
-	bg.set_anchors_preset(Control.PRESET_FULL_RECT)
-	bg.color = Color(0.08, 0.10, 0.22)
-	add_child(bg)
+const BG := "res://assets/xianxia/backgrounds/"
+var _pbg: ParallaxBackground
 
+func _build_background() -> void:
+	# Trời gradient trên CanvasLayer sâu nhất
+	var cl_sky := CanvasLayer.new()
+	cl_sky.layer = -100
+	add_child(cl_sky)
 	var grad := Gradient.new()
 	grad.set_color(0, Color(0.16, 0.22, 0.45))
 	grad.set_color(1, Color(0.65, 0.45, 0.62))
@@ -36,18 +37,44 @@ func _build_background() -> void:
 	gtex.fill_to = Vector2(0, 1)
 	var sky := TextureRect.new()
 	sky.texture = gtex
-	sky.set_anchors_preset(Control.PRESET_FULL_RECT)
-	add_child(sky)
+	sky.size = Vector2(1280, 720)
+	cl_sky.add_child(sky)
 
-	# Dãy núi xa (silhouette) cho chiều sâu
-	var mountains := Polygon2D.new()
-	mountains.polygon = PackedVector2Array([
-		Vector2(0, 720), Vector2(0, 520), Vector2(180, 380), Vector2(360, 500),
-		Vector2(560, 320), Vector2(780, 480), Vector2(1000, 360),
-		Vector2(1180, 470), Vector2(1280, 400), Vector2(1280, 720)
-	])
-	mountains.color = Color(0.20, 0.18, 0.34, 0.9)
-	add_child(mountains)
+	# Núi mây tranh vẽ — cùng thế giới với trong game, trôi chậm cho sống động
+	_pbg = ParallaxBackground.new()
+	_pbg.layer = -50
+	add_child(_pbg)
+	_menu_layer(0.0, 230.0, "sky", 120.0, ["bg_far_01_02", "bg_far_01_03"])
+	_menu_layer(0.35, 620.0, "ground", 80.0, ["bg_far_01_00", "bg_far_01_01"])
+	_menu_layer(0.7, 680.0, "ground", 40.0, ["bg_mid_01_00", "bg_mid_01_01", "bg_mid_01_04", "bg_mid_01_05"])
+	_menu_layer(1.0, 740.0, "ground", 200.0, ["bg_near_01_00", "bg_near_01_02", "bg_near_01_04"])
+
+func _menu_layer(speed: float, baseline_y: float, y_mode: String, gap: float, pieces: Array) -> void:
+	var pl := ParallaxLayer.new()
+	pl.motion_scale = Vector2(speed, 0.0)
+	pl.set_meta("drift", 4.0 + speed * 14.0)   # lớp gần trôi nhanh hơn
+	_pbg.add_child(pl)
+	var x := 0.0
+	for r in 3:
+		for name in pieces:
+			var tex: Texture2D = load(BG + name + ".png")
+			if tex == null:
+				continue
+			var s := Sprite2D.new()
+			s.texture = tex
+			s.centered = false
+			var h := tex.get_height()
+			s.position = Vector2(x, baseline_y if y_mode == "sky" else baseline_y - h)
+			pl.add_child(s)
+			x += tex.get_width() + gap
+	pl.motion_mirroring = Vector2(x, 0)
+
+func _process(delta: float) -> void:
+	# trôi mây/núi chậm — mỗi lớp một tốc độ (depth drift)
+	if _pbg:
+		for pl in _pbg.get_children():
+			if pl is ParallaxLayer:
+				pl.motion_offset.x -= pl.get_meta("drift", 5.0) * delta
 
 	# cánh hoa đào bay (polish)
 	var petals := CPUParticles2D.new()

@@ -25,6 +25,20 @@ func _ready() -> void:
 	add_ground(1360, 300, 140, 28, Color(0.34, 0.26, 0.5))
 	add_ground(2460, 420, 120, 28, Color(0.34, 0.26, 0.5))
 
+	# ── Trang trí mặt đất (lan/nấm/thạch/măng/sen/cỏ) — phá sự đơn điệu ──
+	add_prop("bg_xianxia_deco_01_01", Vector2(250, 560), 0.16)           # lan
+	add_prop("bg_xianxia_deco_01_05", Vector2(540, 560), 0.5)            # cỏ đá
+	add_prop("bg_xianxia_deco_01_00", Vector2(690, 560), 0.16, true)     # nấm
+	add_prop("bg_xianxia_deco_01_03", Vector2(1000, 560), 0.22)          # măng
+	add_prop("bg_xianxia_deco_01_05", Vector2(1310, 560), 0.45, true)    # cỏ đá
+	add_prop("bg_xianxia_deco_01_02", Vector2(1620, 560), 0.38)          # thạch anh hồ
+	add_prop("bg_xianxia_deco_01_01", Vector2(1960, 560), 0.15, true)    # lan
+	add_prop("bg_xianxia_deco_01_00", Vector2(2210, 560), 0.18)          # nấm
+	add_prop("bg_xianxia_deco_01_05", Vector2(2380, 560), 0.45)          # cỏ đá
+	add_prop("bg_xianxia_deco_01_03", Vector2(2720, 560), 0.24, true)    # măng
+	add_prop("bg_xianxia_deco_01_01", Vector2(3040, 560), 0.16)          # lan
+	add_prop("bg_xianxia_deco_01_02", Vector2(3330, 560), 0.42)          # thạch cạnh Linh môn
+
 	# ── Linh khí (tu luyện) rải theo đường đi ──
 	spawn_pickup(Vector2(400, 500), Pickup.Kind.LINH_KHI, 20)
 	spawn_pickup(Vector2(830, 400), Pickup.Kind.LINH_KHI, 20)

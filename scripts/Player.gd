@@ -120,7 +120,8 @@ func _process(delta: float) -> void:
 		# lookahead làm mượt — không giật ngang khi velocity nhảy đột ngột (knockback)
 		var look_target := clampf(velocity.x / SPEED, -1.0, 1.0) * 48.0
 		_look = lerpf(_look, look_target, 1.0 - exp(-6.0 * delta))
-		_cam.offset = Vector2(_look + ox, oy)
+		# -55: nâng khung hình — bớt tường đất, thêm trời và cảnh
+		_cam.offset = Vector2(_look + ox, oy - 55.0)
 
 func shake(amount: float) -> void:
 	_trauma = minf(1.0, _trauma + amount)
