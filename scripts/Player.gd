@@ -190,9 +190,10 @@ func _physics_process(delta: float) -> void:
 			_do_jump(JUMP_VELOCITY)
 		elif jumps_left > 0:
 			_do_jump(JUMP_VELOCITY * 0.92)
-			# nhảy đôi: vòng khí dưới chân
+			# nhảy đôi: vòng khí dưới chân — nhảy thứ 3+ (Lăng Không Độ) vòng VÀNG
+			var ring := QI if jumps_left > Game.max_jumps() - 3 else Color(1.0, 0.85, 0.45)
 			Vfx.spawn(get_parent(), "xf_lotus", global_position + Vector2(0, 30),
-				{"color": QI, "scale": 0.35, "fps": 28, "anchor": "bottom"})
+				{"color": ring, "scale": 0.35, "fps": 28, "anchor": "bottom"})
 	if Input.is_action_just_released("jump") and velocity.y < JUMP_VELOCITY * 0.45:
 		velocity.y = JUMP_VELOCITY * 0.45
 
@@ -284,6 +285,11 @@ func _start_attack() -> void:
 	# vệt chém kiếm khí trước mặt
 	Vfx.spawn(get_parent(), "xf_moon_arc", global_position + Vector2(40 * facing, -8),
 		{"color": QI, "scale": 0.5, "fps": 30, "anchor": "forward", "flip": facing < 0, "add": false})
+	# Lợi Kiếm: lõi trắng cháy sáng chồng lên vệt chém, lớn theo rank
+	var se := Game.rank("sharp_edge")
+	if se > 0:
+		Vfx.spawn(get_parent(), "xf_moon_arc", global_position + Vector2(40 * facing, -8),
+			{"color": Color(1, 1, 1, 0.85), "scale": 0.5 + 0.05 * se, "fps": 34, "anchor": "forward", "flip": facing < 0})
 
 func _apply_attack_hit() -> void:
 	_dealt_hit = true
@@ -326,6 +332,10 @@ func _fire_qi_blast() -> void:
 	get_parent().add_child(blast)
 
 # ── Lướt ──
+## Kim Phong Thân: dư ảnh chuyển kim quang khi có skill bất tử lâu
+func _dash_ghost_color() -> Color:
+	return Color(0.6, 0.9, 1.0, 0.6) if Game.rank("gale_body") == 0 else Color(1.0, 0.82, 0.5, 0.6)
+
 func _start_dash() -> void:
 	is_dashing = true
 	dash_time_left = DASH_TIME
@@ -335,7 +345,7 @@ func _start_dash() -> void:
 	_spr.flip_h = facing < 0
 	_pop(1.3, 0.8)
 	_after_t = 0.0
-	_spawn_afterimage()
+	_spawn_afterimage(_dash_ghost_color())
 	Audio.sfx("slash", 1.35)
 	Vfx.spawn(get_parent(), "xf_gale_vortex", global_position, {"color": QI, "scale": 0.4, "fps": 30})
 	if _spr.sprite_frames.has_animation("dash"):
@@ -350,7 +360,7 @@ func _process_dash(delta: float) -> void:
 	_after_t += delta
 	if _after_t >= 0.03:
 		_after_t = 0.0
-		_spawn_afterimage()
+		_spawn_afterimage(_dash_ghost_color())
 	if dash_time_left <= 0.0:
 		is_dashing = false
 		_anim_lock = ""
@@ -363,6 +373,7 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 	Game.take_damage(amount)
 	invuln = 0.6
 	shake(0.5)
+	Vfx.sparks(get_parent(), global_position + Vector2(0, -12), Color(1.0, 0.45, 0.4), 8, 200.0)
 	Audio.sfx("hurt")
 	Game.hitstop(0.09)
 	var kb := from_dir if from_dir != 0 else -facing

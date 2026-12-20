@@ -256,6 +256,7 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 	Audio.sfx("hit")
 	Vfx.spawn(get_parent(), "xf_ink_splash", global_position + Vector2(randf_range(-20,20), -40),
 		{"color": Color(0.9, 0.6, 1.0), "scale": 0.5, "fps": 30})
+	Vfx.sparks(get_parent(), global_position + Vector2(0, -40), Color(0.92, 0.65, 1.0), 12)
 	if hp <= 0.0:
 		_die()
 

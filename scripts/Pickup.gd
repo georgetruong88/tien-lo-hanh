@@ -56,6 +56,7 @@ func _on_body(b: Node) -> void:
 		Kind.DAN_DUOC:   Game.heal(amount)
 		Kind.LINH_THACH: Game.add_spirit_stones(int(amount))
 	Vfx.spawn(get_parent(), "xf_pill_light", global_position, {"color": _tint, "scale": 0.5, "fps": 30})
+	Vfx.sparks(get_parent(), global_position, _tint, 8, 160.0)
 	Audio.sfx("pickup")
 	queue_free()
 

@@ -192,9 +192,10 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 	velocity.x = 160.0 * (from_dir if from_dir != 0 else -_dir)
 	Audio.sfx("hit")
 	_popup_damage(amount)
-	# tia sáng va chạm
+	# tia sáng va chạm + tia lửa bắn toé
 	Vfx.spawn(get_parent(), "xf_ink_splash", global_position + Vector2(0, -16),
 		{"color": Color(1.0, 0.95, 0.8), "scale": 0.4, "fps": 32})
+	Vfx.sparks(get_parent(), global_position + Vector2(0, -16), Color(1.0, 0.95, 0.7))
 	if health <= 0.0:
 		_die()
 	elif _spr.sprite_frames.has_animation("hurt"):

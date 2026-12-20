@@ -54,6 +54,30 @@ static func point_light(color: Color, tex_scale := 1.0, energy := 0.8) -> PointL
 	l.texture_scale = tex_scale
 	return l
 
+## Tia lửa va chạm — burst particle cộng màu, tự huỷ
+static func sparks(parent: Node, pos: Vector2, color: Color, n := 10, speed := 240.0) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.emitting = true
+	p.explosiveness = 1.0
+	p.amount = n
+	p.lifetime = 0.38
+	p.direction = Vector2(0, -0.4)
+	p.spread = 180.0
+	p.gravity = Vector2(0, 700)
+	p.initial_velocity_min = speed * 0.5
+	p.initial_velocity_max = speed
+	p.scale_amount_min = 1.5
+	p.scale_amount_max = 3.0
+	p.color = color
+	p.material = add_material()
+	p.z_index = 22
+	parent.add_child(p)
+	p.global_position = pos
+	p.finished.connect(p.queue_free)
+
 ## opts: color, scale, fps, flip(bool), anchor("center"/"forward"/"bottom"), z
 static func spawn(parent: Node, sheet: String, pos: Vector2, opts := {}) -> AnimatedSprite2D:
 	if parent == null or not parent.is_inside_tree():
