@@ -47,10 +47,31 @@ hoặc `.\run.ps1`. Trong editor: F5.
 - **Level design**: rơi hố respawn tại chỗ đứng vững gần nhất (+1s bất tử) thay vì về đầu màn —
   hết cảnh rơi ở hố cuối phải đi lại 2/3 màn. Lưu ý kỹ thuật: `is_on_floor()` là cache nên vị trí
   an toàn chỉ ghi khi không dịch chuyển đột ngột (chống teleport ghi bẩn).
+- **Nền tảng "nhìn/cảm đúng"** (12/2026, audit toàn diện): physics interpolation (hết giật 60Hz
+  trên màn 107Hz, camera chuyển physics tick), font pixel LanaPixel toàn game (hỗ trợ tiếng Việt,
+  CC BY 4.0 — lưu ý chữ Đ cỡ nhỏ hơi giống B), menu chính dùng parallax tranh vẽ trôi chậm.
+- **Âm thanh thiết kế lại**: SFX tổng hợp giàu (bandpass-sweep whoosh cho chém, thump trống cho
+  tiếp đất/trúng đòn, transient click, hurt nghịch âm nửa cung); tool `gen_audio.gd` in peak/RMS
+  — bắt được bug pickup clip (peak 1.03) tồn tại từ đầu.
+- **Flashy hiện đại**: VFX năng lượng additive (trừ telegraph + vật cần theo dõi trên nền sáng —
+  additive chết trên mây trắng), quái/boss flash trắng bằng shader khi trúng đòn, PointLight2D cho
+  pickup/cổng/kiếm khí, screen flash sự kiện lớn, tia lửa va chạm, trail kiếm khí (vàng kim khi có
+  Phá Thiên), hiệu ứng riêng theo skill (lõi trắng Lợi Kiếm, vòng vàng nhảy 3, dư ảnh Kim Phong Thân).
+- **AI hướng về MC**: NPC quay mặt theo người chơi, quái giữ thế idle nhìn MC khi chờ cooldown,
+  boss lướt áp sát khi bị kite (telegraph 0.22s, không cấn thân khi lướt — driver bắt được lỗi này).
+- **Khung cảnh theo mô hình Hercules 1997** (đối chiếu screenshot thật từ web): DoF dọc — rank cây
+  cao vượt khung + tiền cảnh cột quét qua trước mặt (1.45×) + che sáng đỉnh; đất là DẢI ĐƯỜNG
+  **uốn lượn** (heightfield ±16px, collision polygon theo mặt cong, mép khối phẳng giữ gameplay hố),
+  silhouette phá bằng cỏ rìa/mép đá/vụn đất, vách phai xuống **biển mây** cuộn chậm; bóng đổ dưới
+  chân mọi nhân vật; phối cảnh không khí (xa = tối + lạnh + bớt bão hoà), tiền cảnh sẫm làm khung.
+  KHÔNG dùng vignette/overlay toàn khung (gu chủ game).
+- **Khung cảnh sống**: cỏ cây lắc gió (shader dịch hàng pixel, gốc neo ngọn đưa, biên độ theo %
+  bề rộng texture, gió chung + 2 sine lệch chu kỳ), mây/biển mây/sương tự trôi, god rays texture
+  mềm thở, đom đóm linh khí lượn vòng fade in/out.
 - **Driver kiểm thử tự lái** (`-s res://scripts/_verify_*.gd`): `_verify_anim.gd` (bước chân + timing
   chém player), `_verify_mob.gd` (đòn quái/boss khớp frame), `_verify_balance.gd` (bot đo độ nặng đòn),
   `_verify_slice.gd` (input hội thoại + retry intro), `_verify_fall.gd` (rơi hố respawn đúng mép),
-  `_cap_seal.gd`/`_cap_hud.gd` (chụp telegraph boss, HUD 70%/130%).
+  `_cap_seal.gd`/`_cap_hud.gd`/`_cap_menu.gd`/`_cap_flashy.gd` (chụp đối chứng telegraph/HUD/menu/VFX).
   Chạy sau mỗi lần chỉnh combat/animation/UI/level để bắt hồi quy.
 - **Âm thanh** (tổng hợp 100% bằng code): SFX (nhảy/chạm/chém/kiếm khí/trúng/nhặt), **voice-over blip** theo nhân vật,
   **BGM 3 track** cổ tranh ngũ cung (menu/khám phá/boss, crossfade), **cue incidental** (đột phá/chiến thắng/boss/thua).
