@@ -228,54 +228,75 @@ func _depth_layer(pbg: ParallaxBackground, scale_f: float, baseline_y: float, y_
 const TILE := "res://assets/xianxia/terrain/"
 var terrain_set := "bamboo"   # bamboo / bluestone / cloud / redclay
 
+## Đăng ký mặt đất cong: [x0, x1, y_top, dys(PackedFloat32Array theo bước 32)]
+var _ground_tops: Array = []
+
+## Độ lệch mặt đất (dy, âm = nhô lên) tại hoành độ thế giới px
+func ground_dy_at(px: float) -> float:
+	for g in _ground_tops:
+		if px >= g[0] and px <= g[1]:
+			var fi: float = (px - g[0]) / 32.0
+			var i := clampi(int(fi), 0, g[3].size() - 2)
+			return lerpf(g[3][i], g[3][i + 1], fi - i)
+	return 0.0
+
 func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.22, 0.16)) -> void:
 	var sb := StaticBody2D.new()
 	sb.position = Vector2(x + w / 2.0, y + h / 2.0)
 	sb.add_to_group("world")
-	var col := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(w, h)
-	col.shape = rect
-	sb.add_child(col)
-
 	var tl := Vector2(-w / 2.0, -h / 2.0)
-	# Mô hình Hercules: đất là DẢI ĐƯỜNG trước vực — khối cao chỉ vẽ ~128px rồi phai,
-	# để lộ parallax phía dưới (vista). Collision giữ nguyên toàn khối.
-	var vis_h := h if h <= 150.0 else 80.0
-	# thân đất — tile lặp làm nền
-	var body := TextureRect.new()
-	body.texture = load(TILE + "tr_xianxia_set_%s_ground_body_M.png" % terrain_set)
-	body.stretch_mode = TextureRect.STRETCH_TILE
-	body.size = Vector2(w, vis_h)
-	body.position = tl
-	sb.add_child(body)
-	# vách phai dần xuống vực
-	if vis_h < h:
-		var ft := GradientTexture2D.new()
-		var fg_grad := Gradient.new()
-		var earth: Color = {"bamboo": Color(0.23, 0.15, 0.09), "bluestone": Color(0.13, 0.16, 0.23)}.get(terrain_set, Color(0.2, 0.14, 0.1))
-		fg_grad.set_color(0, earth)
-		fg_grad.set_color(1, Color(earth.r, earth.g, earth.b, 0.0))
-		ft.gradient = fg_grad
-		ft.fill_from = Vector2(0.5, 0)
-		ft.fill_to = Vector2(0.5, 1)
-		var fade := TextureRect.new()
-		fade.texture = ft
-		fade.size = Vector2(w, 48)
-		fade.position = tl + Vector2(0, vis_h)
-		sb.add_child(fade)
-	# viền trái/phải — cột cap cho khối đất có cạnh hoàn chỉnh, không bị "cắt lát"
-	if vis_h > 40.0 and w > 96.0:
-		for side in [["body_L", 0.0], ["body_R", w - 32.0]]:
-			var cap := TextureRect.new()
-			cap.texture = load(TILE + "tr_xianxia_set_%s_ground_%s.png" % [terrain_set, side[0]])
-			cap.stretch_mode = TextureRect.STRETCH_TILE
-			cap.size = Vector2(32, vis_h - 32.0)
-			cap.position = tl + Vector2(side[1], 32.0)
-			sb.add_child(cap)
-	# hàng mặt trên — cap L/R hai đầu, giữa trộn 3 variant theo vị trí (hết lặp đều tăm tắp)
+
+	# ── Mặt đất UỐN LƯỢN: heightfield 2 sine lệch chu kỳ, phẳng dần về 2 mép khối
+	# (mép hố/điểm nối giữ nguyên — gameplay nhảy hố không đổi). Lượng tử 2px.
+	var undul := h > 150.0 and w >= 320.0
 	var cols := int(ceil(w / 32.0))
+	var dys := PackedFloat32Array()
+	var ph := x * 0.017
+	for i in cols + 1:
+		var px := minf(i * 32.0, w)
+		if undul:
+			var edge := pow(clampf(minf(px, w - px) / 200.0, 0.0, 1.0), 1.3)
+			var dy := (sin(px * 0.009 + ph) * 11.0 + sin(px * 0.021 + ph * 2.3) * 6.0) * edge
+			dys.append(roundf(dy / 2.0) * 2.0)
+		else:
+			dys.append(0.0)
+	if undul:
+		_ground_tops.append([x, x + w, y, dys])
+
+	# collision: phẳng → hộp; uốn → polygon theo mặt cong
+	if undul:
+		var cp := CollisionPolygon2D.new()
+		var pts := PackedVector2Array()
+		for i in cols + 1:
+			pts.append(Vector2(tl.x + minf(i * 32.0, w), tl.y + dys[i]))
+		pts.append(Vector2(w / 2.0, h / 2.0))
+		pts.append(Vector2(-w / 2.0, h / 2.0))
+		cp.polygon = pts
+		sb.add_child(cp)
+	else:
+		var col := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(w, h)
+		col.shape = rect
+		sb.add_child(col)
+
+	# Mô hình Hercules: đất là DẢI ĐƯỜNG trước vực — khối cao chỉ vẽ ~80px rồi phai,
+	# để lộ parallax phía dưới (vista).
+	var vis_h := h if h <= 150.0 else 80.0
+	var body_tex: Texture2D = load(TILE + "tr_xianxia_set_%s_ground_body_M.png" % terrain_set)
+	var ft := GradientTexture2D.new()
+	var fg_grad := Gradient.new()
+	var earth: Color = {"bamboo": Color(0.23, 0.15, 0.09), "bluestone": Color(0.13, 0.16, 0.23)}.get(terrain_set, Color(0.2, 0.14, 0.1))
+	fg_grad.set_color(0, earth)
+	fg_grad.set_color(1, Color(earth.r, earth.g, earth.b, 0.0))
+	ft.gradient = fg_grad
+	ft.fill_from = Vector2(0.5, 0)
+	ft.fill_to = Vector2(0.5, 1)
+
+	# render theo CỘT — mặt trên, thân, vách phai đều đi theo đường cong
 	for c in cols:
+		var cx := minf(c * 32.0, w - 32.0)
+		var dyc := dys[c]
 		var piece := "top_M"
 		if c == 0 and w > 64.0:
 			piece = "top_L"
@@ -286,9 +307,31 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 		var t := TextureRect.new()
 		t.texture = load(TILE + "tr_xianxia_set_%s_ground_%s.png" % [terrain_set, piece])
 		t.size = Vector2(32, minf(32.0, h))
-		t.position = tl + Vector2(minf(c * 32.0, w - 32.0), 0)
+		t.position = tl + Vector2(cx, dyc)
 		sb.add_child(t)
-	# CỎ RÌA nhô lên phá đường chân trời thẳng tắp — silhouette hết "khối hộp"
+		if vis_h > 36.0:
+			var bcol := TextureRect.new()
+			bcol.texture = body_tex
+			bcol.stretch_mode = TextureRect.STRETCH_TILE
+			bcol.size = Vector2(32, vis_h - 30.0)
+			bcol.position = tl + Vector2(cx, dyc + 30.0)
+			sb.add_child(bcol)
+		if vis_h < h:
+			var fade := TextureRect.new()
+			fade.texture = ft
+			fade.size = Vector2(32, 48)
+			fade.position = tl + Vector2(cx, dyc + vis_h)
+			sb.add_child(fade)
+	# viền trái/phải — cột cap cho khối đất có cạnh hoàn chỉnh (mép luôn phẳng)
+	if vis_h > 40.0 and w > 96.0:
+		for side in [["body_L", 0.0], ["body_R", w - 32.0]]:
+			var cap := TextureRect.new()
+			cap.texture = load(TILE + "tr_xianxia_set_%s_ground_%s.png" % [terrain_set, side[0]])
+			cap.stretch_mode = TextureRect.STRETCH_TILE
+			cap.size = Vector2(32, vis_h - 32.0)
+			cap.position = tl + Vector2(side[1], 32.0)
+			sb.add_child(cap)
+	# CỎ RÌA nhô lên phá đường chân trời — cắm theo mặt đất CONG
 	var tuft_tex: Texture2D = load(BG + "bg_xianxia_deco_01_05.png")
 	if tuft_tex and w >= 96.0:
 		var gx := 18.0
@@ -300,8 +343,11 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 				var ts := randf_range(0.16, 0.26)
 				tuft.scale = Vector2(ts, ts)
 				tuft.flip_h = randf() < 0.5
+				var fi := gx / 32.0
+				var ti := clampi(int(fi), 0, dys.size() - 2)
+				var tdy := lerpf(dys[ti], dys[ti + 1], fi - ti)
 				# chân cỏ cắm xuống mặt đường 5px, ngọn nhô lên trên đường chân trời
-				tuft.position = tl + Vector2(gx, 5.0 - tuft_tex.get_height() * ts)
+				tuft.position = tl + Vector2(gx, tdy + 5.0 - tuft_tex.get_height() * ts)
 				tuft.z_index = 3
 				tuft.material = Vfx.sway_material(tuft_tex.get_width() * randf_range(0.025, 0.04), randf_range(0.55, 0.9), randf() * TAU)
 				sb.add_child(tuft)
@@ -334,11 +380,12 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 	bt.gradient = bg_grad
 	bt.fill_from = Vector2(0.5, 0)
 	bt.fill_to = Vector2(0.5, 1)
-	var band := TextureRect.new()
-	band.texture = bt
-	band.size = Vector2(w, 18)
-	band.position = tl + Vector2(0, 30)
-	sb.add_child(band)
+	for c in cols:
+		var band := TextureRect.new()
+		band.texture = bt
+		band.size = Vector2(32, 18)
+		band.position = tl + Vector2(minf(c * 32.0, w - 32.0), dys[c] + 30.0)
+		sb.add_child(band)
 	# đất sâu tối dần — khối đất có chiều sâu thay vì phẳng lặp
 	if vis_h > 80.0:
 		var gt := GradientTexture2D.new()
@@ -408,6 +455,7 @@ func add_prop(deco: String, pos: Vector2, prop_scale := 1.0, flip := false) -> v
 	s.position = pos - Vector2(s.texture.get_width() * prop_scale / 2.0, s.texture.get_height() * prop_scale)
 	s.scale = Vector2(prop_scale, prop_scale)
 	s.flip_h = flip
+	s.position.y += ground_dy_at(pos.x)   # cắm theo mặt đất cong
 	s.z_index = 2   # sau nhân vật (z10), trước nền đất
 	if not deco.ends_with("_02"):   # thạch anh hồ không lắc
 		# biên độ theo BỀ RỘNG texture (~3-4.5%) — prop thu nhỏ vẫn thấy ngọn đưa rõ
@@ -417,7 +465,7 @@ func add_prop(deco: String, pos: Vector2, prop_scale := 1.0, flip := false) -> v
 
 func spawn_npc(pos: Vector2, cfg := {}) -> Npc:
 	var n := Npc.new()
-	n.position = pos
+	n.position = pos + Vector2(0, ground_dy_at(pos.x))   # đứng đúng mặt đất cong
 	for k in cfg.keys():
 		n.set(k, cfg[k])
 	_world_root.add_child(n)
