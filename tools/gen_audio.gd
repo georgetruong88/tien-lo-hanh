@@ -20,11 +20,13 @@ func _initialize() -> void:
 	_save("voice_narrator", _blip(175.0, 0.3)); _save("voice_hero", _blip(265.0, 0.0))
 	_save("voice_heroine", _blip(330.0, 0.0)); _save("voice_master", _blip(150.0, 0.5))
 	_save("voice_villain", _blip(115.0, 0.25))
-	# Nhạc nền (loop)
-	_save_loop("music_menu", _music_menu())
-	_save_loop("music_explore", _music_explore())
-	_save_loop("music_boss", _music_boss())
-	_save_loop("music_loop", _music_explore())   # alias tương thích
+	# Nhạc nền (loop) — hạ 22.05kHz (synth ngũ cung không có hài âm cao, nhẹ nửa dung lượng)
+	_save_music("music_menu", _music_menu())
+	_save_music("music_explore", _music_explore())
+	_save_music("music_boss", _music_boss())
+	_save_music("music_stone", _music_stone())
+	_save_music("music_cloud", _music_cloud())
+	_save_music("music_dark", _music_dark())
 	# Cue incidental (one-shot)
 	_save("breakthrough", _cue_breakthrough())
 	_save("cue_victory", _cue_victory())
@@ -261,6 +263,59 @@ func _music_boss() -> PackedFloat32Array:
 		_pluck(b, note[0] * (60.0/128.0), PENTA_MIN[0] * 0.5, 0.5 * (60.0/128.0), 0.22, 3.0)
 	_normalize(b, 0.6); return b
 
+func _music_stone() -> PackedFloat32Array:
+	# Vùng núi đá (Thạch Kiều/Cổ Tự/Hàn Phong/Thiên Thê): trầm hùng, bass hành quân. bpm 84
+	var sec := 60.0 / 84.0 * 48.0
+	var b := _new(sec)
+	var mel := [
+		[0,2,2],[2,4,1],[3,5,1],[4,7,2],[6,4,2],
+		[8,5,1],[9,7,1],[10,8,2],[12,7,2],[14,5,2],
+		[16,4,2],[18,2,2],[20,4,1],[21,5,1],[22,7,2],
+		[24,8,2],[26,7,1],[27,5,1],[28,4,2],[30,2,2],
+		[32,2,2],[34,4,2],[36,5,2],[38,7,2],
+		[40,8,1],[41,9,1],[42,8,2],[44,5,2],[46,4,2],
+	]
+	var pad := [[0,0,8],[8,2,8],[16,0,8],[24,3,8],[32,2,8],[40,0,8]]
+	_render(b, PENTA, mel, 84, 0.3, "pluck")
+	_render(b, PENTA, pad, 84, 0.09, "pad")
+	var spb := 60.0 / 84.0
+	var bi := 0
+	while bi < 48:
+		_pluck(b, bi * spb, PENTA[0] * 0.5, spb * 2.0, 0.2, 2.5)
+		_pluck(b, (bi + 3) * spb, PENTA[3] * 0.5, spb, 0.14, 3.0)
+		bi += 4
+	_normalize(b, 0.55); return b
+
+func _music_cloud() -> PackedFloat32Array:
+	# Vân Hải: thoáng đãng, nốt cao thưa, pad dài như gió. bpm 56
+	var sec := 60.0 / 56.0 * 24.0
+	var b := _new(sec)
+	var mel := [
+		[0,9,3],[4,7,2],[6,8,2],[8,10,4],
+		[12,8,3],[16,7,2],[18,9,2],[20,8,4],
+	]
+	var pad := [[0,4,8],[8,5,8],[16,4,8]]
+	_render(b, PENTA, mel, 56, 0.24, "pluck")
+	_render(b, PENTA, pad, 56, 0.12, "pad")
+	_pad(b, 0.0, PENTA[0], sec, 0.07)
+	_normalize(b, 0.5); return b
+
+func _music_dark() -> PackedFloat32Array:
+	# Ma Khí Sâm Lâm: ngũ cung thứ chậm, drone trầm rền cả bài. bpm 66
+	var sec := 60.0 / 66.0 * 32.0
+	var b := _new(sec)
+	var mel := [
+		[0,4,3],[4,3,2],[6,2,2],[8,4,3],[12,6,4],
+		[16,4,3],[20,3,2],[22,2,2],[24,1,4],[28,2,4],
+	]
+	_render(b, PENTA_MIN, mel, 66, 0.26, "pluck")
+	_pad(b, 0.0, PENTA_MIN[0] * 0.5, sec, 0.14)          # drone rền
+	_pad(b, 0.0, PENTA_MIN[0] * 0.5 * 1.01, sec, 0.08)   # lệch tần — rung tối
+	var spb := 60.0 / 66.0
+	for k in 8:
+		_pluck(b, k * 4.0 * spb, PENTA_MIN[0] * 0.5, spb * 3.0, 0.16, 1.8)
+	_normalize(b, 0.55); return b
+
 # ════════ Cue incidental (one-shot) ════════
 func _cue_breakthrough() -> PackedFloat32Array:
 	# hợp âm ngũ cung dâng + lấp lánh — tiếng đột phá cảnh giới
@@ -308,13 +363,21 @@ func _save(name: String, buf: PackedFloat32Array) -> void:
 func _save_loop(name: String, buf: PackedFloat32Array) -> void:
 	_write(name, buf, true)
 
-func _write(name: String, buf: PackedFloat32Array, loop: bool) -> void:
+## Nhạc nền: decimate 2:1 xuống 22.05kHz kèm lọc trung bình chống alias
+func _save_music(name: String, buf: PackedFloat32Array) -> void:
+	var half := PackedFloat32Array()
+	half.resize(buf.size() / 2)
+	for i in half.size():
+		half[i] = (buf[i * 2] + buf[mini(i * 2 + 1, buf.size() - 1)]) * 0.5
+	_write(name, half, true, RATE / 2)
+
+func _write(name: String, buf: PackedFloat32Array, loop: bool, rate := RATE) -> void:
 	var bytes := PackedByteArray(); bytes.resize(buf.size() * 2)
 	for i in buf.size():
 		bytes.encode_s16(i * 2, int(clampf(buf[i], -1.0, 1.0) * 32767.0))
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = RATE; wav.stereo = false
+	wav.mix_rate = rate; wav.stereo = false
 	wav.data = bytes
 	if loop:
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD; wav.loop_begin = 0; wav.loop_end = buf.size()
@@ -322,5 +385,5 @@ func _write(name: String, buf: PackedFloat32Array, loop: bool) -> void:
 	var peak := 0.0; var sq := 0.0
 	for v in buf: peak = maxf(peak, absf(v)); sq += v * v
 	var rms := sqrt(sq / maxf(1.0, buf.size()))
-	print("[gen_audio] %s  %.2fs%s  peak %.2f  rms %.3f (err %d)"
-		% [name, float(buf.size()) / RATE, (" loop" if loop else ""), peak, rms, err])
+	print("[gen_audio] %s  %.2fs @%dHz%s  peak %.2f  rms %.3f (err %d)"
+		% [name, float(buf.size()) / rate, rate, (" loop" if loop else ""), peak, rms, err])

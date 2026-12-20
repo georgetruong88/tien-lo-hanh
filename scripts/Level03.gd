@@ -47,5 +47,5 @@ func _ready() -> void:
 	set_next_scene("res://scenes/levels/Level04.tscn")
 
 	spawn_player()
-	Audio.play_music("explore")
+	Audio.play_music("stone")
 	title_card("Thạch Kiều Vạn Trượng")

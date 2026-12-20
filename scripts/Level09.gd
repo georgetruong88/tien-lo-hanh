@@ -59,5 +59,5 @@ func _ready() -> void:
 	set_next_scene("res://scenes/levels/Level10.tscn")
 
 	spawn_player()
-	Audio.play_music("explore")
+	Audio.play_music("stone")
 	title_card("Thiên Thê", Color(1.0, 0.9, 0.6), Color(0.2, 0.12, 0.3))

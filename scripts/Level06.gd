@@ -52,5 +52,5 @@ func _ready() -> void:
 	set_next_scene("res://scenes/levels/Level07.tscn")
 
 	spawn_player()
-	Audio.play_music("explore")
+	Audio.play_music("cloud")
 	title_card("Vân Hải Phi Đạo", Color(1.0, 1.0, 0.95), Color(0.2, 0.3, 0.45))

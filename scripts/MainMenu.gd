@@ -165,6 +165,19 @@ func _on_continue() -> void:
 		Game.change_scene(Game.current_level)
 
 func _on_start() -> void:
+	if Game.has_save():
+		# đang có tiến trình — hỏi trước khi ghi đè
+		var dlg := ConfirmationDialog.new()
+		dlg.dialog_text = "Ván mới sẽ ghi đè tiến trình đang có.\nTu lại từ đầu?"
+		dlg.ok_button_text = "Tu lại từ đầu"
+		dlg.cancel_button_text = "Thôi"
+		add_child(dlg)
+		dlg.confirmed.connect(_start_new)
+		dlg.popup_centered()
+	else:
+		_start_new()
+
+func _start_new() -> void:
 	Game.reset_run()
 	Game.intro_seen = false   # ván mới từ menu: xem lại cốt truyện mở đầu
 	Game.change_scene("res://scenes/levels/Level01.tscn")

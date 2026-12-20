@@ -5,7 +5,7 @@ extends Node
 const SFX_NAMES := ["jump", "land", "slash", "qi_blast", "hit", "hurt", "pickup", "footstep",
 	"voice_narrator", "voice_hero", "voice_heroine", "voice_master", "voice_villain",
 	"breakthrough", "cue_victory", "cue_boss_intro", "cue_discovery", "cue_gameover"]
-const MUSIC := ["menu", "explore", "boss"]
+const MUSIC := ["menu", "explore", "boss", "stone", "cloud", "dark"]
 const VOL := {
 	"jump": -8.0, "land": -8.0, "slash": -7.0, "qi_blast": -6.0, "hit": -6.0,
 	"hurt": -5.0, "pickup": -8.0, "footstep": -16.0,

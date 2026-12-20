@@ -46,5 +46,5 @@ func _ready() -> void:
 	set_next_scene("res://scenes/levels/Level08.tscn")
 
 	spawn_player()
-	Audio.play_music("explore")
+	Audio.play_music("stone")
 	title_card("Hàn Phong Lĩnh", Color(0.85, 0.92, 1.0), Color(0.08, 0.12, 0.22))

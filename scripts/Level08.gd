@@ -46,5 +46,5 @@ func _ready() -> void:
 	set_next_scene("res://scenes/levels/Level09.tscn")
 
 	spawn_player()
-	Audio.play_music("explore")
+	Audio.play_music("dark")
 	title_card("Ma Khí Sâm Lâm", Color(0.85, 0.6, 1.0), Color(0.12, 0.04, 0.18))
