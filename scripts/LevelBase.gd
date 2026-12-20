@@ -58,8 +58,11 @@ func build_depth_background(scene := "01") -> void:
 	# Đồi giữa
 	_depth_layer(pbg, 0.32, 620.0, "ground", 1.0, 40.0,
 		["bg_mid_%s_00" % scene, "bg_mid_%s_01" % scene, "bg_mid_%s_04" % scene, "bg_mid_%s_05" % scene])
-	# Cây gần (tiền cảnh mờ phía sau nhân vật)
-	_depth_layer(pbg, 0.58, 660.0, "ground", 1.0, 220.0,
+	# Rank cây CAO vượt khung hình (diorama: cảnh bao quanh theo chiều dọc, không chỉ ở chân trời)
+	_depth_layer(pbg, 0.42, 760.0, "ground", 1.5, 430.0,
+		["bg_near_%s_00" % scene, "bg_near_%s_05" % scene])
+	# Cây gần (tiền cảnh mờ phía sau nhân vật) — dày hơn
+	_depth_layer(pbg, 0.58, 680.0, "ground", 1.15, 90.0,
 		["bg_near_%s_00" % scene, "bg_near_%s_02" % scene, "bg_near_%s_04" % scene, "bg_near_%s_05" % scene])
 
 	# TIỀN CẢNH (forefront DoF) — lướt NHANH hơn camera, vẽ TRƯỚC gameplay.
@@ -71,6 +74,7 @@ func build_depth_background(scene := "01") -> void:
 	fl.motion_scale = Vector2(1.45, 1.0)
 	fg.add_child(fl)
 	var fx := 0.0
+	var fi := 0
 	for r in 4:
 		for name in ["bg_near_%s_01" % scene, "bg_near_%s_04" % scene]:
 			var tex: Texture2D = load(BG + name + ".png")
@@ -79,12 +83,33 @@ func build_depth_background(scene := "01") -> void:
 			var s := Sprite2D.new()
 			s.texture = tex
 			s.centered = false
-			s.scale = Vector2(1.25, 1.25)
-			s.position = Vector2(fx, 575.0)   # ngọn nhô vào ~1/4 dưới màn hình
+			# xen kẽ: cột CAO quét qua cả khung hình / bụi thấp lấn mép dưới
+			var tall := fi % 3 == 0
+			s.scale = Vector2.ONE * (2.1 if tall else 1.25)
+			# cột cao: chân dưới đáy khung, thân xuyên qua đỉnh; bụi thấp: lấn mép dưới
+			var py := (760.0 - tex.get_height() * 2.1) if tall else 575.0
+			s.position = Vector2(fx, py)
 			s.modulate = Color(0.42, 0.4, 0.52, 0.88)   # tối + hơi mờ = "ngoài tiêu cự"
 			fl.add_child(s)
-			fx += tex.get_width() * 1.25 + 1250.0   # thưa
+			fx += tex.get_width() * s.scale.x + (900.0 if tall else 650.0)
+			fi += 1
 	fl.motion_mirroring = Vector2(fx, 0)
+
+	# Che sáng đỉnh khung (tán lá/sơn ám) — khép khung hình từ phía trên
+	var top_cl := CanvasLayer.new()
+	top_cl.layer = -4
+	add_child(top_cl)
+	var tt := GradientTexture2D.new()
+	var tg := Gradient.new()
+	tg.set_color(0, Color(0.05, 0.04, 0.1, 0.30))
+	tg.set_color(1, Color(0, 0, 0, 0))
+	tt.gradient = tg
+	tt.fill_from = Vector2(0.5, 0)
+	tt.fill_to = Vector2(0.5, 1)
+	var shade_top := TextureRect.new()
+	shade_top.texture = tt
+	shade_top.size = Vector2(1280, 150)
+	top_cl.add_child(shade_top)
 
 ## Không khí môi trường — cánh hoa / đom đóm bay trong khung hình (phủ màn hình).
 func build_ambient(color := Color(1.0, 0.75, 0.85, 0.9)) -> void:
