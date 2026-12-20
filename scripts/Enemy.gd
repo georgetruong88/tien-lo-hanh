@@ -20,6 +20,8 @@ class_name Enemy
 @export var chase_mult := 1.3
 
 const GRAVITY := 1900.0
+const ATTACK_WINDUP := 0.3       # telegraph trước khi hitbox bật — giữ nguyên luật cũ
+const ATTACK_CONTACT_FRAME := 1.0  # frame vồ/cắn trong clip attack 3 frame
 
 var health := 50.0
 var _dir := 1
@@ -124,8 +126,11 @@ func _physics_process(delta: float) -> void:
 
 	_spr.flip_h = _dir < 0
 	_atk_shape.position.x = 50 * _dir
-	if not _busy and _spr.animation != "run" and _spr.sprite_frames.has_animation("run"):
-		_spr.play("run")
+	if not _busy and _spr.sprite_frames.has_animation("run"):
+		if _spr.animation != "run":
+			_spr.play("run")
+		# nhịp chân theo tốc độ thật — đuổi nhanh thì bước nhanh, không trượt chân
+		_spr.speed_scale = clampf(absf(velocity.x) / move_speed, 0.6, 1.6)
 	move_and_slide()
 
 func _attack() -> void:
@@ -135,11 +140,16 @@ func _attack() -> void:
 	_atk_cd = 1.4
 	velocity.x = 0
 	_spr.play("attack")
-	await get_tree().create_timer(0.3).timeout
+	# kéo clip chậm lại để frame vồ trúng rơi đúng lúc hitbox bật (telegraph không đổi)
+	_spr.speed_scale = (ATTACK_CONTACT_FRAME / _spr.sprite_frames.get_animation_speed("attack")) \
+		/ ATTACK_WINDUP
+	await get_tree().create_timer(ATTACK_WINDUP).timeout
 	if _dead or not is_inside_tree():
 		return
 	_atk_shape.disabled = false
 	_atk_area.monitoring = true
+	# cần 2 physics frame: bật shape từ timer (idle) thì frame đầu overlap chưa sync
+	await get_tree().physics_frame
 	await get_tree().physics_frame
 	if not _dead:
 		for b in _atk_area.get_overlapping_bodies():
@@ -179,6 +189,7 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 	if health <= 0.0:
 		_die()
 	elif _spr.sprite_frames.has_animation("hurt"):
+		_spr.speed_scale = 1.0
 		_spr.play("hurt")
 
 func _die() -> void:
@@ -190,6 +201,7 @@ func _die() -> void:
 	Vfx.spawn(get_parent(), "xf_soul_wisp", global_position + Vector2(0, -20),
 		{"color": Color(0.7, 0.95, 1.0), "scale": 0.6, "fps": 24})
 	if _spr.sprite_frames.has_animation("death"):
+		_spr.speed_scale = 1.0
 		_spr.play("death")
 	else:
 		_dissolve()

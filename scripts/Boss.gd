@@ -10,6 +10,8 @@ const FRAMES := preload("res://assets/frames/boss_fallenimmortal.tres")
 const GRAVITY := 1900.0
 const SPRITE_SCALE := 0.95
 const MAX_HP := 600.0
+const ATTACK_WINDUP := 0.35        # telegraph trước khi hitbox bật — giữ nguyên luật cũ
+const ATTACK_CONTACT_FRAME := 1.0  # frame chém vòng cung trong clip attack 3 frame
 
 @export var move_speed := 110.0
 @export var touch_damage := 16.0
@@ -151,7 +153,10 @@ func _do_attack() -> void:
 	_busy = true
 	_atk_cd = 1.6
 	_spr.play("attack")
-	await get_tree().create_timer(0.35).timeout
+	# kéo clip để frame chém vòng cung rơi đúng lúc hitbox bật + VFX (telegraph không đổi)
+	_spr.speed_scale = (ATTACK_CONTACT_FRAME / _spr.sprite_frames.get_animation_speed("attack")) \
+		/ ATTACK_WINDUP
+	await get_tree().create_timer(ATTACK_WINDUP).timeout
 	if _dead: return
 	_atk_shape.disabled = false
 	_atk_area.monitoring = true
@@ -166,11 +171,13 @@ func _do_attack() -> void:
 	_atk_shape.disabled = true
 	_atk_area.monitoring = false
 	await get_tree().create_timer(0.25).timeout
+	_spr.speed_scale = 1.0
 	_busy = false
 
 func _do_special() -> void:
 	_busy = true
 	_special_cd = 7.0
+	_spr.speed_scale = 1.0
 	_spr.play("special")
 	get_tree().call_group("player", "shake", 0.4)
 	await get_tree().create_timer(0.5).timeout
@@ -221,6 +228,7 @@ func _die() -> void:
 	get_tree().call_group("player", "shake", 0.8)
 	Game.hitstop(0.12)
 	if _spr.sprite_frames.has_animation("death"):
+		_spr.speed_scale = 1.0
 		_spr.play("death")
 	for i in 6:
 		Vfx.spawn(get_parent(), "xf_soul_wisp", global_position + Vector2(randf_range(-40,40), randf_range(-60,0)),
