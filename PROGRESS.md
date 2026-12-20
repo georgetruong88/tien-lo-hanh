@@ -27,6 +27,16 @@ hoặc `.\run.ps1`. Trong editor: F5.
 - **VFX kĩ xảo**: vệt chém (moon arc), kiếm khí (flying sword), va chạm (ink splash), hồn tan (soul wisp),
   đột phá (ascend), lốc dash (gale vortex), mưa kiếm boss.
 - **Juice hiện đại**: screen shake, hit-stop, particle bụi, squash & stretch, camera lookahead, **dư ảnh (afterimages)**.
+- **Animation khớp đòn** (12/2026): tiếng bước chân đúng frame chân chạm đất (frame 0/6 vòng chạy),
+  nhịp bước theo tốc độ thật (người + quái — đuổi nhanh thì bước nhanh, hết trượt chân);
+  hitbox chém của người chơi bật đúng frame kiếm vươn hết (0.09s thay vì 0.18s);
+  quái/boss kéo giãn clip attack để frame vồ/chém rơi đúng lúc hitbox bật (telegraph giữ nguyên).
+  **Fix bug**: đòn cắn của mob xưa nay không bao giờ trúng (bật hitbox từ timer → overlap chưa sync,
+  cần chờ 2 physics frame) — máu mất trước giờ toàn do chạm thân. Đã đo lại cân bằng: đánh trả mất
+  ~12 máu/con sói, đứng yên chịu trận ~7 máu/s → giữ nguyên damage/cooldown.
+- **Driver kiểm thử tự lái** (`-s res://scripts/_verify_*.gd`): `_verify_anim.gd` (bước chân + timing
+  chém player), `_verify_mob.gd` (đòn quái/boss khớp frame), `_verify_balance.gd` (bot đo độ nặng đòn).
+  Chạy sau mỗi lần chỉnh combat/animation để bắt hồi quy.
 - **Âm thanh** (tổng hợp 100% bằng code): SFX (nhảy/chạm/chém/kiếm khí/trúng/nhặt), **voice-over blip** theo nhân vật,
   **BGM 3 track** cổ tranh ngũ cung (menu/khám phá/boss, crossfade), **cue incidental** (đột phá/chiến thắng/boss/thua).
 - **UI**: HUD khung ngọc, menu/pause/gameover nút ngọc 9-slice, chỉnh âm lượng (lưu cài đặt), fade chuyển cảnh.
