@@ -48,6 +48,10 @@ func build_depth_background(scene := "01") -> void:
 	# Lớp mây xa nhất — gần như đứng yên
 	_depth_layer(pbg, 0.08, 230.0, "sky", 1.0, 120.0,
 		["bg_far_%s_02" % scene, "bg_far_%s_03" % scene])
+	# BIỂN MÂY dưới chân đường (mô hình Hercules + chất tiên hiệp):
+	# vực sâu không trống rỗng — mây cuộn chậm phía dưới mặt đường
+	_depth_layer(pbg, 0.12, 735.0, "sky", 1.0, 60.0,
+		["bg_far_%s_02" % scene, "bg_far_%s_03" % scene, "bg_far_%s_02" % scene])
 	# Núi xa
 	_depth_layer(pbg, 0.16, 600.0, "ground", 1.0, 80.0,
 		["bg_far_%s_00" % scene, "bg_far_%s_01" % scene])
@@ -152,7 +156,7 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 	var tl := Vector2(-w / 2.0, -h / 2.0)
 	# Mô hình Hercules: đất là DẢI ĐƯỜNG trước vực — khối cao chỉ vẽ ~128px rồi phai,
 	# để lộ parallax phía dưới (vista). Collision giữ nguyên toàn khối.
-	var vis_h := h if h <= 150.0 else 128.0
+	var vis_h := h if h <= 150.0 else 80.0
 	# thân đất — tile lặp làm nền
 	var body := TextureRect.new()
 	body.texture = load(TILE + "tr_xianxia_set_%s_ground_body_M.png" % terrain_set)
@@ -172,7 +176,7 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 		ft.fill_to = Vector2(0.5, 1)
 		var fade := TextureRect.new()
 		fade.texture = ft
-		fade.size = Vector2(w, 64)
+		fade.size = Vector2(w, 48)
 		fade.position = tl + Vector2(0, vis_h)
 		sb.add_child(fade)
 	# viền trái/phải — cột cap cho khối đất có cạnh hoàn chỉnh, không bị "cắt lát"
