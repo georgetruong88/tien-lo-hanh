@@ -132,6 +132,7 @@ func _add_button(parent: Node, text: String, cb: Callable) -> void:
 
 func _on_start() -> void:
 	Game.reset_run()
+	Game.intro_seen = false   # ván mới từ menu: xem lại cốt truyện mở đầu
 	Game.change_scene("res://scenes/levels/Level01.tscn")
 
 func _on_howto() -> void:

@@ -53,7 +53,8 @@ func _process(delta: float) -> void:
 	if _prompt and _prompt.visible:
 		_t += delta
 		_prompt.position.y = -96 + sin(_t * 4.0) * 5.0
-	if _in_range and not Dialogue.is_busy() and Input.is_action_just_pressed("interact"):
+	if _in_range and not Dialogue.is_busy() and not Dialogue.just_closed() \
+			and Input.is_action_just_pressed("interact"):
 		_talk()
 
 func _on_enter(b: Node) -> void:

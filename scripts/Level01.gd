@@ -76,7 +76,11 @@ func _story_and_npc() -> void:
 		"Đi đi. Chém yêu thú bằng J, phóng kiếm khí bằng K, lướt né bằng L. Tới Linh môn cuối đường.",
 		"Ta sẽ dõi theo... *ực* (một ngụm rượu).",
 	]
-	# Lời dẫn truyện mở đầu (giọng narrator) — tự chạy sau 1 nhịp
+	# Lời dẫn truyện mở đầu (giọng narrator) — tự chạy sau 1 nhịp.
+	# Chết rồi tu luyện lại thì vào thẳng gameplay, không bắt xem lại.
+	if Game.intro_seen:
+		return
+	Game.intro_seen = true
 	await get_tree().create_timer(0.6).timeout
 	Dialogue.show_lines([
 		{"speaker": "", "text": "Thiên Huyền đại lục — thời đại tiên ma tranh đấu.", "voice": "voice_narrator"},

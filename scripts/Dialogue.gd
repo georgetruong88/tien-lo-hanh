@@ -64,8 +64,14 @@ func _build() -> void:
 	_hint.add_theme_color_override("font_color", Color(0.7, 0.75, 0.85))
 	box.add_child(_hint)
 
+var _closed_at := -1000
+
 func is_busy() -> bool:
 	return _active
+
+## Vừa đóng xong (vài frame) — chặn phím đóng thoại lọt thành phím mở thoại mới
+func just_closed() -> bool:
+	return Engine.get_process_frames() - _closed_at < 3
 
 ## lines: mảng {speaker, text}
 func show_lines(lines: Array) -> void:
@@ -119,7 +125,11 @@ func _advance() -> void:
 	if _idx >= _lines.size():
 		_active = false
 		_panel.visible = false
+		# nhả input sang frame sau — phím đóng thoại (J/Space/E) không biến thành
+		# đòn chém/nhảy, và không mở lại thoại NPC ngay lập tức
+		await get_tree().process_frame
 		get_tree().paused = false
+		_closed_at = Engine.get_process_frames()
 		finished.emit()
 	else:
 		_show_current()

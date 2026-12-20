@@ -295,6 +295,7 @@ func damage_mult() -> float:
 	return 1.0 + realm_index * 0.35
 
 var current_level := ""
+var intro_seen := false   # đã xem lời dẫn mở đầu (phiên này) — retry không bắt xem lại
 
 ## Màn hình thua — gọi từ Player sau animation chết.
 func game_over() -> void:
