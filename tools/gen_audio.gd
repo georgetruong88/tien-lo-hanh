@@ -82,6 +82,44 @@ func _pad(buf: PackedFloat32Array, start: float, freq: float, dur: float, amp: f
 		var v := sin(TAU * freq * t) + sin(TAU * freq * 1.003 * t) * 0.5 + sin(TAU * freq * 2.0 * t) * 0.18
 		buf[idx] += v * env * amp
 
+# ── Khối DSP nâng cao cho SFX "đầy" hơn ──
+
+## Envelope percussion: attack tức thì, tắt dần exponential (tự nhiên hơn fade tuyến tính)
+func _exp_env(buf: PackedFloat32Array, attack: float, decay_rate: float) -> void:
+	var a := maxi(1, int(attack * RATE))
+	for i in buf.size():
+		var g := minf(float(i) / a, 1.0) * exp(-float(i) / RATE * decay_rate)
+		buf[i] *= g
+
+## Noise qua bandpass quét tần số (state-variable filter) — tiếng gió/lưỡi kiếm rạch không khí
+func _bp_sweep(buf: PackedFloat32Array, fc0: float, fc1: float, q: float, amp: float) -> void:
+	var lp := 0.0; var bp := 0.0
+	var n := buf.size()
+	for i in n:
+		var fc := lerpf(fc0, fc1, float(i) / n)
+		var f := 2.0 * sin(PI * fc / RATE)
+		var x := randf_range(-1.0, 1.0)
+		var hp := x - lp - q * bp
+		bp += f * hp
+		lp += f * bp
+		buf[i] += bp * amp
+
+## Thump kiểu trống: sine rơi tần số exponential — thân của va chạm/tiếp đất
+func _thump(buf: PackedFloat32Array, f0: float, f1: float, amp: float, drop := 14.0) -> void:
+	var ph := 0.0
+	var n := buf.size()
+	for i in n:
+		var t := float(i) / RATE
+		var f := f1 + (f0 - f1) * exp(-t * drop)
+		ph += TAU * f / RATE
+		buf[i] += sin(ph) * amp
+
+## Transient click 2-4ms mở đầu — cho đòn đánh "cắn" vào tai
+func _click(buf: PackedFloat32Array, dur: float, amp: float) -> void:
+	var n := mini(buf.size(), int(dur * RATE))
+	for i in n:
+		buf[i] += randf_range(-1.0, 1.0) * amp * (1.0 - float(i) / n)
+
 func _normalize(buf: PackedFloat32Array, target := 0.6) -> void:
 	var peak := 0.0001
 	for v in buf: peak = maxf(peak, absf(v))
@@ -89,22 +127,66 @@ func _normalize(buf: PackedFloat32Array, target := 0.6) -> void:
 	for i in buf.size(): buf[i] *= g
 
 # ════════ SFX ════════
+## Nhiệm vụ mỗi tiếng: jump=bật hơi, land=khối lượng chạm đất, slash=lưỡi kiếm rạch gió,
+## qi_blast=năng lượng phóng đi, hit=đòn cắn vào địch, hurt=MÌNH bị thương (đáng lo hơn hit),
+## footstep=nhịp bước nhẹ, pickup=linh khí (gảy đàn — giữ nguyên).
 func _jump() -> PackedFloat32Array:
-	var b := _new(0.22); _sine(b, 320, 680, 0.5); _env(b, 0.005, 0.12); return b
+	# phụt hơi + đà bật lên — ít "beep", nhiều gió
+	var b := _new(0.18)
+	_bp_sweep(b, 500, 1600, 0.9, 0.55)
+	_sine(b, 250, 430, 0.18)
+	_exp_env(b, 0.004, 22.0)
+	_normalize(b, 0.55); return b
 func _land() -> PackedFloat32Array:
-	var b := _new(0.20); _sine(b, 150, 70, 0.6); _noise(b, 0.25, 0.25); _env(b, 0.002, 0.16); return b
+	# thump trầm + bụi — nghe ra KHỐI LƯỢNG
+	var b := _new(0.22)
+	_thump(b, 160, 52, 0.8, 18.0)
+	_bp_sweep(b, 900, 250, 0.7, 0.22)
+	_click(b, 0.003, 0.5)
+	_exp_env(b, 0.002, 20.0)
+	_normalize(b, 0.62); return b
 func _slash() -> PackedFloat32Array:
-	var b := _new(0.18); _noise(b, 0.6, 0.55); _sine(b, 900, 300, 0.15); _env(b, 0.004, 0.14); return b
+	# whoosh bandpass quét xuống + ánh thép mảnh — khớp 0.09s contact của đòn chém
+	var b := _new(0.17)
+	_bp_sweep(b, 2600, 480, 1.1, 0.85)
+	_sine(b, 1900, 1750, 0.07)
+	_exp_env(b, 0.006, 24.0)
+	_normalize(b, 0.58); return b
 func _qiblast() -> PackedFloat32Array:
-	var b := _new(0.35); _sine(b, 680, 160, 0.45); _sine(b, 1020, 320, 0.2); _noise(b, 0.12, 0.6); _env(b, 0.006, 0.26); return b
+	# năng lượng tụ rồi phóng: shimmer 2 sine lệch tần + gió dâng-hạ
+	var b := _new(0.34)
+	_sine(b, 660, 170, 0.4)
+	_sine(b, 664, 172, 0.28)
+	_bp_sweep(b, 700, 2300, 1.0, 0.3)
+	_exp_env(b, 0.01, 11.0)
+	_normalize(b, 0.58); return b
 func _hit() -> PackedFloat32Array:
-	var b := _new(0.16); _noise(b, 0.7, 0.4); _sine(b, 220, 90, 0.4); _env(b, 0.001, 0.12); return b
+	# click transient + thump + crack giữa — đòn "cắn"
+	var b := _new(0.14)
+	_click(b, 0.0035, 0.9)
+	_thump(b, 210, 70, 0.7, 20.0)
+	_bp_sweep(b, 1100, 700, 0.8, 0.35)
+	_exp_env(b, 0.001, 26.0)
+	_normalize(b, 0.65); return b
 func _hurt() -> PackedFloat32Array:
-	var b := _new(0.3); _sine(b, 300, 140, 0.5); _noise(b, 0.2, 0.5); _env(b, 0.003, 0.22); return b
+	# MÌNH trúng đòn — tối + nghịch âm (quãng b2) cho cảm giác nguy, dài hơn hit
+	var b := _new(0.28)
+	_thump(b, 260, 95, 0.55, 12.0)
+	_sine(b, 285, 130, 0.3)
+	_sine(b, 302, 138, 0.22)   # lệch ~nửa cung → gắt, báo động
+	_bp_sweep(b, 800, 300, 0.8, 0.25)
+	_exp_env(b, 0.003, 13.0)
+	_normalize(b, 0.6); return b
 func _pickup() -> PackedFloat32Array:
-	var b := _new(0.3); _pluck(b, 0.0, 880, 0.18, 0.5, 6.0); _pluck(b, 0.08, 1320, 0.2, 0.5, 6.0); return b
+	var b := _new(0.3); _pluck(b, 0.0, 880, 0.18, 0.5, 6.0); _pluck(b, 0.08, 1320, 0.2, 0.5, 6.0)
+	_normalize(b, 0.58); return b   # 2 nốt chồng nhau từng vượt 1.0 → clip
 func _footstep() -> PackedFloat32Array:
-	var b := _new(0.09); _noise(b, 0.35, 0.3); _sine(b, 120, 80, 0.2); _env(b, 0.001, 0.07); return b
+	# tap ngắn qua bandpass thấp — mềm, không lặp gắt (pitch đã random ±5% lúc phát)
+	var b := _new(0.07)
+	_bp_sweep(b, 420, 240, 0.8, 0.6)
+	_thump(b, 110, 70, 0.25, 25.0)
+	_exp_env(b, 0.001, 38.0)
+	_normalize(b, 0.5); return b
 
 func _blip(freq: float, rasp: float) -> PackedFloat32Array:
 	var b := _new(0.07); var n := b.size(); var ph := 0.0
@@ -237,4 +319,8 @@ func _write(name: String, buf: PackedFloat32Array, loop: bool) -> void:
 	if loop:
 		wav.loop_mode = AudioStreamWAV.LOOP_FORWARD; wav.loop_begin = 0; wav.loop_end = buf.size()
 	var err := wav.save_to_wav(OUT + name + ".wav")
-	print("[gen_audio] %s  %.2fs%s (err %d)" % [name, float(buf.size()) / RATE, (" loop" if loop else ""), err])
+	var peak := 0.0; var sq := 0.0
+	for v in buf: peak = maxf(peak, absf(v)); sq += v * v
+	var rms := sqrt(sq / maxf(1.0, buf.size()))
+	print("[gen_audio] %s  %.2fs%s  peak %.2f  rms %.3f (err %d)"
+		% [name, float(buf.size()) / RATE, (" loop" if loop else ""), peak, rms, err])
