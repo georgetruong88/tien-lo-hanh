@@ -55,6 +55,7 @@ func _ready() -> void:
 	Game.realm_changed.connect(_on_realm_up)
 
 func _build_body() -> void:
+	z_index = 10  # nhân vật trên dấu nguy hiểm (seal z5), dưới VFX đòn (z20)
 	var col := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(34, 72)

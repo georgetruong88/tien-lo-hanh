@@ -41,6 +41,7 @@ func _ready() -> void:
 	_build()
 
 func _build() -> void:
+	z_index = 10  # nhân vật trên dấu nguy hiểm (seal z5), dưới VFX đòn (z20)
 	var col := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = col_size

@@ -42,6 +42,7 @@ func _ready() -> void:
 	_intro()
 
 func _build() -> void:
+	z_index = 10  # nhân vật trên dấu nguy hiểm (seal z5), dưới VFX đòn (z20)
 	var col := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
 	rect.size = Vector2(70, 140)
@@ -193,15 +194,20 @@ func _do_special() -> void:
 	_busy = false
 
 func _ground_strike(x: float) -> void:
+	# ấn đặt trên mặt đất NGƯỜI CHƠI đứng — trước lấy y của boss nên khác tầng là ấn lơ lửng
 	var gy := global_position.y + 60.0
-	# cảnh báo (trận ấn đỏ)
-	Vfx.spawn(get_parent(), "xf_array_seal", Vector2(x, gy), {"color": Color(1.0, 0.4, 0.4), "scale": 0.5, "fps": 18, "anchor": "bottom"})
+	if _player and is_instance_valid(_player):
+		gy = _player.global_position.y + 36.0
+	# cảnh báo (trận ấn đỏ) — dưới nhân vật (z10), trên dư ảnh/bụi
+	Vfx.spawn(get_parent(), "xf_array_seal", Vector2(x, gy), {"color": Color(1.0, 0.4, 0.4), "scale": 0.5, "fps": 18, "anchor": "bottom", "z": 5})
 	await get_tree().create_timer(0.55).timeout
 	if _dead or not is_inside_tree():
 		return
 	Vfx.spawn(get_parent(), "xf_sword_rain", Vector2(x, gy), {"color": Color(0.9, 0.6, 1.0), "scale": 0.7, "fps": 26, "anchor": "bottom"})
 	Audio.sfx("qi_blast")
-	if _player and is_instance_valid(_player) and absf(_player.global_position.x - x) < 70.0 and _player.has_method("take_damage"):
+	# trúng đòn chỉ khi đứng trong vùng ấn CẢ x lẫn y — hình vẽ ở đâu, luật tính ở đó
+	if _player and is_instance_valid(_player) and absf(_player.global_position.x - x) < 70.0 \
+			and absf(_player.global_position.y + 36.0 - gy) < 90.0 and _player.has_method("take_damage"):
 		_player.take_damage(20.0)
 
 func _on_touch(b: Node) -> void:

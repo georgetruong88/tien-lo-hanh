@@ -17,7 +17,7 @@ var _tint := Color(0.6, 0.9, 1.0)
 func _ready() -> void:
 	match kind:
 		Kind.LINH_KHI:   _tint = Color(0.55, 0.9, 1.0)
-		Kind.DAN_DUOC:   _tint = Color(1.0, 0.55, 0.55)
+		Kind.DAN_DUOC:   _tint = Color(1.0, 0.8, 0.35)  # vàng kim đan — đỏ dành riêng cho nguy hiểm
 		Kind.LINH_THACH: _tint = Color(0.7, 1.0, 0.65)
 
 	var col := CollisionShape2D.new()
