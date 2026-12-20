@@ -34,9 +34,20 @@ hoặc `.\run.ps1`. Trong editor: F5.
   **Fix bug**: đòn cắn của mob xưa nay không bao giờ trúng (bật hitbox từ timer → overlap chưa sync,
   cần chờ 2 physics frame) — máu mất trước giờ toàn do chạm thân. Đã đo lại cân bằng: đánh trả mất
   ~12 máu/con sói, đứng yên chịu trận ~7 máu/s → giữ nguyên damage/cooldown.
+- **Visual readability** (12/2026): ấn Kiếm Vũ đặt đúng mặt đất người chơi đứng + sát thương check cả y
+  (trước: ấn vẽ theo tầng của boss, đòn tính theo x — "mưa kiếm vô hình" khi khác tầng);
+  lớp vẽ chuẩn: dư ảnh/bụi < ấn nguy hiểm (z5) < nhân vật (z10) < VFX đòn (z20);
+  một màu một nghĩa: đỏ dành riêng nguy hiểm (ấn/máu boss/trúng đòn), đan dược đổi vàng kim.
+- **HUD**: tùy chọn cỡ 70–130% (slider trong pause menu, lưu settings.cfg; cụm trái/phải neo góc
+  riêng nên không tràn mép). **Fix bug cũ**: texture bar 399px render nguyên cỡ trong khung 320px
+  → máu đầy chỉ hiện ~80%, thanh Tu vi tràn mép phải. Giờ máu đầy hiện đầy thật.
+- **First-session polish**: phím đóng hội thoại (J/Space/E) không "lọt" thành chém/nhảy/mở lại thoại
+  NPC (Dialogue giữ pause 1 frame + NPC chặn mở lại 3 frame); chết → "Tu luyện lại" vào thẳng
+  gameplay, không bắt xem lại lời dẫn (cờ `intro_seen` theo phiên, ván mới từ menu vẫn xem).
 - **Driver kiểm thử tự lái** (`-s res://scripts/_verify_*.gd`): `_verify_anim.gd` (bước chân + timing
-  chém player), `_verify_mob.gd` (đòn quái/boss khớp frame), `_verify_balance.gd` (bot đo độ nặng đòn).
-  Chạy sau mỗi lần chỉnh combat/animation để bắt hồi quy.
+  chém player), `_verify_mob.gd` (đòn quái/boss khớp frame), `_verify_balance.gd` (bot đo độ nặng đòn),
+  `_verify_slice.gd` (input hội thoại + retry intro), `_cap_seal.gd`/`_cap_hud.gd` (chụp telegraph boss,
+  HUD 70%/130%). Chạy sau mỗi lần chỉnh combat/animation/UI để bắt hồi quy.
 - **Âm thanh** (tổng hợp 100% bằng code): SFX (nhảy/chạm/chém/kiếm khí/trúng/nhặt), **voice-over blip** theo nhân vật,
   **BGM 3 track** cổ tranh ngũ cung (menu/khám phá/boss, crossfade), **cue incidental** (đột phá/chiến thắng/boss/thua).
 - **UI**: HUD khung ngọc, menu/pause/gameover nút ngọc 9-slice, chỉnh âm lượng (lưu cài đặt), fade chuyển cảnh.
