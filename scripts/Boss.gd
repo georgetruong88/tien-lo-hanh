@@ -22,9 +22,11 @@ var _dir := -1
 var _player: Node2D
 var _atk_cd := 0.0
 var _special_cd := 6.0
+var _gap_cd := 0.0          # hồi chiêu lướt áp sát
 var _hurt := 0.0
 var _dead := false
 var _busy := false          # đang trong đòn (không di chuyển)
+var _dashing := false       # đang lướt — giữ vận tốc trong lúc _busy
 
 var _spr: AnimatedSprite2D
 var _atk_area: Area2D
@@ -125,12 +127,14 @@ func _physics_process(delta: float) -> void:
 
 	_atk_cd = maxf(0.0, _atk_cd - delta)
 	_special_cd = maxf(0.0, _special_cd - delta)
+	_gap_cd = maxf(0.0, _gap_cd - delta)
 	if _hurt > 0.0:
 		_hurt = maxf(0.0, _hurt - delta)
 		_spr.material.set_shader_parameter("flash", clampf(_hurt / 0.1, 0.0, 1.0) * 0.8)
 
 	if _dead or _state == "intro" or _busy:
-		velocity.x = move_toward(velocity.x, 0, 600 * delta)
+		if not _dashing:
+			velocity.x = move_toward(velocity.x, 0, 600 * delta)
 		move_and_slide()
 		return
 
@@ -144,6 +148,8 @@ func _physics_process(delta: float) -> void:
 			_do_special()
 		elif dist < 150.0 and _atk_cd <= 0.0:
 			_do_attack()
+		elif dist > 420.0 and _gap_cd <= 0.0:
+			_do_gap_close(dist)
 		elif dist > 120.0:
 			velocity.x = move_speed * _dir
 			if _spr.animation != "run": _spr.play("run")
@@ -175,6 +181,31 @@ func _do_attack() -> void:
 	_atk_area.monitoring = false
 	await get_tree().create_timer(0.25).timeout
 	_spr.speed_scale = 1.0
+	_busy = false
+
+## Lướt áp sát khi bị kite xa: thu mình báo trước 0.22s rồi phóng tới, dừng cách MC ~140px
+func _do_gap_close(dist: float) -> void:
+	_busy = true
+	_gap_cd = 4.0
+	velocity.x = 0.0
+	# telegraph: thu mình
+	var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_spr.scale = Vector2(SPRITE_SCALE * 1.15, SPRITE_SCALE * 0.85)
+	tw.tween_property(_spr, "scale", Vector2(SPRITE_SCALE, SPRITE_SCALE), 0.2)
+	await get_tree().create_timer(0.22).timeout
+	if _dead or not is_inside_tree():
+		return
+	Audio.sfx("slash", 0.7)
+	Vfx.spawn(get_parent(), "xf_gale_vortex", global_position, {"color": Color(0.8, 0.4, 1.0), "scale": 0.55, "fps": 30})
+	_dashing = true
+	var travel := maxf(0.0, dist - 140.0)
+	var dash_time := clampf(travel / 620.0, 0.15, 0.6)
+	velocity.x = (travel / dash_time) * _dir
+	await get_tree().create_timer(dash_time).timeout
+	_dashing = false
+	if _dead or not is_inside_tree():
+		return
+	velocity.x *= 0.2
 	_busy = false
 
 func _do_special() -> void:
@@ -213,7 +244,7 @@ func _ground_strike(x: float) -> void:
 		_player.take_damage(20.0)
 
 func _on_touch(b: Node) -> void:
-	if _dead: return
+	if _dead or _dashing: return   # lướt là tái định vị, không phải đòn — không cấn thân
 	if b.is_in_group("player") and b.has_method("take_damage"):
 		b.take_damage(touch_damage, _dir)
 

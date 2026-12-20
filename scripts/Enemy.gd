@@ -115,6 +115,9 @@ func _physics_process(delta: float) -> void:
 			_dir = -1 if dx < 0 else 1
 			if absf(dx) < attack_range and _atk_cd <= 0.0:
 				_attack()
+			elif absf(dx) < attack_range * 0.8:
+				# giữ thế trong tầm đánh chờ cooldown — đứng nhìn MC thay vì ủi tiếp
+				velocity.x = move_toward(velocity.x, 0.0, 1400 * delta)
 			else:
 				velocity.x = move_speed * chase_mult * _dir
 
@@ -128,11 +131,15 @@ func _physics_process(delta: float) -> void:
 
 	_spr.flip_h = _dir < 0
 	_atk_shape.position.x = 50 * _dir
-	if not _busy and _spr.sprite_frames.has_animation("run"):
-		if _spr.animation != "run":
-			_spr.play("run")
-		# nhịp chân theo tốc độ thật — đuổi nhanh thì bước nhanh, không trượt chân
-		_spr.speed_scale = clampf(absf(velocity.x) / move_speed, 0.6, 1.6)
+	if not _busy:
+		# đứng yên (giữ thế) → idle; di chuyển → run với nhịp chân theo tốc độ thật
+		var moving := absf(velocity.x) > 10.0
+		var want := "run" if moving else "idle"
+		if not _spr.sprite_frames.has_animation(want):
+			want = "run" if _spr.sprite_frames.has_animation("run") else _spr.animation
+		if _spr.animation != want:
+			_spr.play(want)
+		_spr.speed_scale = clampf(absf(velocity.x) / move_speed, 0.6, 1.6) if moving else 1.0
 	move_and_slide()
 
 func _attack() -> void:

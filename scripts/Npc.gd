@@ -53,6 +53,11 @@ func _process(delta: float) -> void:
 	if _prompt and _prompt.visible:
 		_t += delta
 		_prompt.position.y = -96 + sin(_t * 4.0) * 5.0
+	if _in_range:
+		# quay mặt về phía nhân vật chính khi ở gần
+		var ps := get_tree().get_nodes_in_group("player")
+		if ps.size() > 0:
+			_spr.flip_h = ps[0].global_position.x < global_position.x
 	if _in_range and not Dialogue.is_busy() and not Dialogue.just_closed() \
 			and Input.is_action_just_pressed("interact"):
 		_talk()
