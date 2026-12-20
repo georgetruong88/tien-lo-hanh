@@ -54,6 +54,7 @@ func _build() -> void:
 	_spr.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
 	_spr.offset = Vector2(0, -8)
 	_spr.play("idle")
+	_spr.material = Vfx.flash_material()   # flash trắng khi trúng đòn
 	add_child(_spr)
 
 	_atk_area = Area2D.new()
@@ -110,6 +111,7 @@ func _build_bar() -> void:
 func _intro() -> void:
 	Audio.cue("cue_boss_intro")
 	Audio.play_music("boss")
+	Game.flash(Color(0.85, 0.2, 0.3), 0.22, 0.7)   # chớp đỏ thẫm — ma khí trào dâng
 	_bar_cl.visible = true
 	get_tree().call_group("player", "shake", 0.6)
 	await get_tree().create_timer(1.2).timeout
@@ -125,7 +127,7 @@ func _physics_process(delta: float) -> void:
 	_special_cd = maxf(0.0, _special_cd - delta)
 	if _hurt > 0.0:
 		_hurt = maxf(0.0, _hurt - delta)
-		_spr.modulate = Color(1.5, 1.2, 1.2) if _hurt > 0.0 else Color(1, 1, 1)
+		_spr.material.set_shader_parameter("flash", clampf(_hurt / 0.1, 0.0, 1.0) * 0.8)
 
 	if _dead or _state == "intro" or _busy:
 		velocity.x = move_toward(velocity.x, 0, 600 * delta)
@@ -163,7 +165,7 @@ func _do_attack() -> void:
 	_atk_area.monitoring = true
 	get_tree().call_group("player", "shake", 0.25)
 	Vfx.spawn(get_parent(), "xf_moon_arc", global_position + Vector2(80 * _dir, -10),
-		{"color": Color(0.8, 0.4, 1.0), "scale": 0.8, "fps": 28, "anchor": "forward", "flip": _dir < 0})
+		{"color": Color(0.8, 0.4, 1.0), "scale": 0.8, "fps": 28, "anchor": "forward", "flip": _dir < 0, "add": false})
 	await get_tree().create_timer(0.08).timeout
 	if not _dead:
 		for b in _atk_area.get_overlapping_bodies():
@@ -199,7 +201,7 @@ func _ground_strike(x: float) -> void:
 	if _player and is_instance_valid(_player):
 		gy = _player.global_position.y + 36.0
 	# cảnh báo (trận ấn đỏ) — dưới nhân vật (z10), trên dư ảnh/bụi
-	Vfx.spawn(get_parent(), "xf_array_seal", Vector2(x, gy), {"color": Color(1.0, 0.4, 0.4), "scale": 0.5, "fps": 18, "anchor": "bottom", "z": 5})
+	Vfx.spawn(get_parent(), "xf_array_seal", Vector2(x, gy), {"color": Color(1.0, 0.4, 0.4), "scale": 0.5, "fps": 18, "anchor": "bottom", "z": 5, "add": false})
 	await get_tree().create_timer(0.55).timeout
 	if _dead or not is_inside_tree():
 		return

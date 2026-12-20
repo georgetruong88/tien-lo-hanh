@@ -186,6 +186,22 @@ func _save_settings() -> void:
 	cf.set_value("ui", "hud_scale", hud_scale)
 	cf.save(CFG)
 
+var _flash_rect: ColorRect
+
+## Chớp màn hình cho sự kiện LỚN hiếm (đột phá / boss / chiến thắng) — không dùng cho đòn thường
+func flash(color: Color, strength := 0.3, dur := 0.5) -> void:
+	if _flash_rect == null:
+		var cl := CanvasLayer.new()
+		cl.layer = 95
+		add_child(cl)
+		_flash_rect = ColorRect.new()
+		_flash_rect.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_flash_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		cl.add_child(_flash_rect)
+	_flash_rect.color = Color(color.r, color.g, color.b, strength)
+	var tw := create_tween()
+	tw.tween_property(_flash_rect, "color:a", 0.0, dur)
+
 func _build_fade() -> void:
 	var cl := CanvasLayer.new()
 	cl.layer = 100
@@ -257,6 +273,7 @@ func _advance_realm() -> void:
 	skill_points += POINTS_PER_BREAKTHROUGH
 	refresh_caps(true)
 	Audio.sfx("breakthrough")
+	flash(Color(1.0, 0.88, 0.5), 0.32, 0.55)   # chớp vàng kim — đột phá cảnh giới
 	realm_changed.emit()
 	skills_changed.emit()
 	stats_changed.emit()

@@ -239,9 +239,13 @@ func add_goal(pos: Vector2) -> void:
 	motes.scale_amount_max = 3.0
 	motes.color = Color(0.7, 0.95, 1.0, 0.9)
 	area.add_child(motes)
+	var glow := Vfx.point_light(Color(0.5, 0.9, 1.0), 1.1, 1.0)
+	area.add_child(glow)
 	var tw := area.create_tween().set_loops()
 	tw.tween_property(gate, "color:a", 0.75, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(glow, "energy", 1.4, 1.1).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(gate, "color:a", 0.45, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(glow, "energy", 0.8, 1.1).set_trans(Tween.TRANS_SINE)
 	area.body_entered.connect(_on_goal_reached)
 	add_child(area)
 

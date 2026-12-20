@@ -42,8 +42,9 @@ func _ready() -> void:
 		spr.scale = Vector2.ONE * 0.42
 		spr.modulate = QI
 		spr.flip_h = _dir < 0
-		spr.play("fly")
+		spr.play("fly")   # sprite giữ blend đặc — phải đọc được trên nền mây trắng; glow do PointLight
 		add_child(spr)
+	add_child(Vfx.point_light(QI, 0.55, 1.2))
 
 	monitoring = true
 	body_entered.connect(_on_body_entered)

@@ -143,6 +143,7 @@ func _spawn_afterimage(color := Color(0.6, 0.9, 1.0, 0.6)) -> void:
 	ghost.flip_h = _spr.flip_h
 	ghost.offset = _spr.offset
 	ghost.modulate = color
+	ghost.material = Vfx.add_material()   # dư ảnh phát sáng kiểu năng lượng
 	ghost.z_index = -1
 	get_parent().add_child(ghost)
 	var tw := ghost.create_tween()
@@ -282,7 +283,7 @@ func _start_attack() -> void:
 	_spawn_afterimage(Color(1, 1, 1, 0.5))
 	# vệt chém kiếm khí trước mặt
 	Vfx.spawn(get_parent(), "xf_moon_arc", global_position + Vector2(40 * facing, -8),
-		{"color": QI, "scale": 0.5, "fps": 30, "anchor": "forward", "flip": facing < 0})
+		{"color": QI, "scale": 0.5, "fps": 30, "anchor": "forward", "flip": facing < 0, "add": false})
 
 func _apply_attack_hit() -> void:
 	_dealt_hit = true

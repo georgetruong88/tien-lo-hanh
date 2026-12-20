@@ -7,6 +7,53 @@ class_name Vfx
 const FX := "res://assets/xianxia/fx/"
 static var _cache := {}   # sheet -> SpriteFrames (dựng 1 lần, tái dùng)
 
+# ── Khối "flashy" dùng chung ──
+static var _add_mat: CanvasItemMaterial
+static var _flash_shader: Shader
+static var _light_tex: GradientTexture2D
+
+## Material cộng màu (additive) — VFX năng lượng phát sáng kiểu modern platformer
+static func add_material() -> CanvasItemMaterial:
+	if _add_mat == null:
+		_add_mat = CanvasItemMaterial.new()
+		_add_mat.blend_mode = CanvasItemMaterial.BLEND_MODE_ADD
+	return _add_mat
+
+## ShaderMaterial flash trắng (mỗi node một instance, shader dùng chung)
+static func flash_material() -> ShaderMaterial:
+	if _flash_shader == null:
+		_flash_shader = Shader.new()
+		_flash_shader.code = """
+shader_type canvas_item;
+uniform float flash : hint_range(0.0, 1.0) = 0.0;
+void fragment() {
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), flash);
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = _flash_shader
+	return m
+
+## PointLight2D với texture gradient tròn (sinh 1 lần) — quầng sáng cho pickup/cổng/đạn
+static func point_light(color: Color, tex_scale := 1.0, energy := 0.8) -> PointLight2D:
+	if _light_tex == null:
+		var g := Gradient.new()
+		g.set_color(0, Color(1, 1, 1, 1))
+		g.set_color(1, Color(1, 1, 1, 0))
+		_light_tex = GradientTexture2D.new()
+		_light_tex.gradient = g
+		_light_tex.fill = GradientTexture2D.FILL_RADIAL
+		_light_tex.fill_from = Vector2(0.5, 0.5)
+		_light_tex.fill_to = Vector2(0.5, 0.0)
+		_light_tex.width = 256
+		_light_tex.height = 256
+	var l := PointLight2D.new()
+	l.texture = _light_tex
+	l.color = color
+	l.energy = energy
+	l.texture_scale = tex_scale
+	return l
+
 ## opts: color, scale, fps, flip(bool), anchor("center"/"forward"/"bottom"), z
 static func spawn(parent: Node, sheet: String, pos: Vector2, opts := {}) -> AnimatedSprite2D:
 	if parent == null or not parent.is_inside_tree():
@@ -21,6 +68,9 @@ static func spawn(parent: Node, sheet: String, pos: Vector2, opts := {}) -> Anim
 	spr.scale = Vector2.ONE * float(opts.get("scale", 1.0))
 	spr.z_index = int(opts.get("z", 20))
 	spr.flip_h = bool(opts.get("flip", false))
+	# mặc định cộng màu cho cảm giác năng lượng; dấu nguy hiểm truyền "add": false để giữ đặc
+	if bool(opts.get("add", true)):
+		spr.material = add_material()
 
 	var anchor: String = opts.get("anchor", "center")
 	match anchor:

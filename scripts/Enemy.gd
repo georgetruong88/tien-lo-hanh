@@ -57,6 +57,7 @@ func _build() -> void:
 	else:
 		_spr.play("idle")
 	_spr.animation_finished.connect(_on_anim_finished)
+	_spr.material = Vfx.flash_material()   # flash trắng khi trúng đòn
 	add_child(_spr)
 
 	# Vùng chạm gây damage cho người chơi
@@ -97,7 +98,7 @@ func _physics_process(delta: float) -> void:
 	_atk_cd = maxf(0.0, _atk_cd - delta)
 	if _hurt > 0.0:
 		_hurt = maxf(0.0, _hurt - delta)
-		_spr.modulate = Color(1.4, 1.4, 1.4) if _hurt > 0.0 else Color(1, 1, 1)
+		_spr.material.set_shader_parameter("flash", clampf(_hurt / 0.15, 0.0, 1.0) * 0.85)
 
 	if _busy:
 		velocity.x = move_toward(velocity.x, 0, 800 * delta)

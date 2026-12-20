@@ -33,6 +33,9 @@ func _ready() -> void:
 	_spr.play("loop")
 	add_child(_spr)
 
+	_glow = Vfx.point_light(_tint, 0.45, 0.8)
+	add_child(_glow)
+
 	_base_y = position.y
 	body_entered.connect(_on_body)
 
@@ -42,6 +45,8 @@ func _process(delta: float) -> void:
 	if _spr:
 		var pulse := 1.0 + sin(_t * 4.0) * 0.12
 		_spr.scale = Vector2.ONE * 0.22 * pulse
+	if _glow:
+		_glow.energy = 0.65 + sin(_t * 4.0) * 0.25
 
 func _on_body(b: Node) -> void:
 	if not b.is_in_group("player"):
