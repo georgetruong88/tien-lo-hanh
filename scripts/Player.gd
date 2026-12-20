@@ -42,6 +42,7 @@ var _dead := false
 var _trauma := 0.0
 var _was_on_floor := true
 var _after_t := 0.0
+var _look := 0.0
 
 var _spr: AnimatedSprite2D
 var _cam: Camera2D
@@ -116,8 +117,10 @@ func _process(delta: float) -> void:
 		var shake := _trauma * _trauma
 		var ox := randf_range(-1.0, 1.0) * 14.0 * shake
 		var oy := randf_range(-1.0, 1.0) * 14.0 * shake
-		var look := clampf(velocity.x / SPEED, -1.0, 1.0) * 48.0
-		_cam.offset = Vector2(look + ox, oy)
+		# lookahead làm mượt — không giật ngang khi velocity nhảy đột ngột (knockback)
+		var look_target := clampf(velocity.x / SPEED, -1.0, 1.0) * 48.0
+		_look = lerpf(_look, look_target, 1.0 - exp(-6.0 * delta))
+		_cam.offset = Vector2(_look + ox, oy)
 
 func shake(amount: float) -> void:
 	_trauma = minf(1.0, _trauma + amount)

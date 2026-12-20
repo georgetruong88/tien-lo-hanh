@@ -230,6 +230,7 @@ func _physics_process(_delta: float) -> void:
 		player.global_position = _last_safe if _last_safe != Vector2.ZERO else _spawn_point
 		player.velocity = Vector2.ZERO
 		player.invuln = maxf(player.invuln, 1.0)   # i-frame ngắn nếu respawn cạnh quái
+		player.reset_physics_interpolation()       # teleport không vẽ vệt interpolation
 		Game.take_damage(15.0)
 
 # ── Tạm dừng ──

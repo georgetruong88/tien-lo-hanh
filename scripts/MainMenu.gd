@@ -121,7 +121,7 @@ func _build_menu() -> void:
 	credit.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
 	credit.offset_top = -22
 	credit.offset_bottom = -4
-	credit.text = "Art: Xianxia Pixel Pack (CC0) • Made with Godot 4.7"
+	credit.text = "Art: Xianxia Pixel Pack (CC0) • Font: LanaPixel (eishiya, CC BY 4.0) • Made with Godot 4.7"
 	credit.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	credit.add_theme_font_size_override("font_size", 12)
 	credit.add_theme_color_override("font_color", Color(0.55, 0.58, 0.68))
