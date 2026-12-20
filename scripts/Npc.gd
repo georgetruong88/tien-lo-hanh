@@ -29,6 +29,10 @@ func _build() -> void:
 		_spr.play("idle")
 	add_child(_spr)
 
+	var shadow := Vfx.blob_shadow(0.95)
+	shadow.position = Vector2(0, 62)
+	add_child(shadow)
+
 	var area := Area2D.new()
 	var cs := CollisionShape2D.new()
 	var sh := CircleShape2D.new()

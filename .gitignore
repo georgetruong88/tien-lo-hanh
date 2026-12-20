@@ -8,3 +8,5 @@
 /build/
 _shot_*.png
 *.tmp
+
+_ref_*.jpg

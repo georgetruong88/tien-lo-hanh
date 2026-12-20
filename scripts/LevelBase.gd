@@ -203,6 +203,19 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 		t.size = Vector2(32, minf(32.0, h))
 		t.position = tl + Vector2(minf(c * 32.0, w - 32.0), 0)
 		sb.add_child(t)
+	# dải bóng mềm ngay dưới mép đường (ref Hercules) — mép hết "cắt dán"
+	var bt := GradientTexture2D.new()
+	var bg_grad := Gradient.new()
+	bg_grad.set_color(0, Color(0, 0, 0, 0.22))
+	bg_grad.set_color(1, Color(0, 0, 0, 0))
+	bt.gradient = bg_grad
+	bt.fill_from = Vector2(0.5, 0)
+	bt.fill_to = Vector2(0.5, 1)
+	var band := TextureRect.new()
+	band.texture = bt
+	band.size = Vector2(w, 18)
+	band.position = tl + Vector2(0, 30)
+	sb.add_child(band)
 	# đất sâu tối dần — khối đất có chiều sâu thay vì phẳng lặp
 	if vis_h > 80.0:
 		var gt := GradientTexture2D.new()

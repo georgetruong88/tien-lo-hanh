@@ -60,6 +60,10 @@ func _build() -> void:
 	_spr.material = Vfx.flash_material()   # flash trắng khi trúng đòn
 	add_child(_spr)
 
+	var shadow := Vfx.blob_shadow(col_size.x / 34.0)
+	shadow.position = Vector2(0, col_size.y / 2.0)
+	add_child(shadow)
+
 	# Vùng chạm gây damage cho người chơi
 	var hit := Area2D.new()
 	var hs := CollisionShape2D.new()

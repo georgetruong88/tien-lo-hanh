@@ -36,6 +36,23 @@ void fragment() {
 
 ## PointLight2D với texture gradient tròn (sinh 1 lần) — quầng sáng cho pickup/cổng/đạn
 static func point_light(color: Color, tex_scale := 1.0, energy := 0.8) -> PointLight2D:
+	var l := PointLight2D.new()
+	l.texture = _ensure_light_tex()
+	l.color = color
+	l.energy = energy
+	l.texture_scale = tex_scale
+	return l
+
+## Bóng đổ dưới chân nhân vật (mô hình Hercules — neo nhân vật xuống đất)
+static func blob_shadow(size_mult := 1.0) -> Sprite2D:
+	var s := Sprite2D.new()
+	s.texture = _ensure_light_tex()
+	s.modulate = Color(0, 0, 0, 0.28)
+	s.scale = Vector2(0.30 * size_mult, 0.085 * size_mult)
+	s.z_index = -1
+	return s
+
+static func _ensure_light_tex() -> Texture2D:
 	if _light_tex == null:
 		var g := Gradient.new()
 		g.set_color(0, Color(1, 1, 1, 1))
@@ -47,12 +64,7 @@ static func point_light(color: Color, tex_scale := 1.0, energy := 0.8) -> PointL
 		_light_tex.fill_to = Vector2(0.5, 0.0)
 		_light_tex.width = 256
 		_light_tex.height = 256
-	var l := PointLight2D.new()
-	l.texture = _light_tex
-	l.color = color
-	l.energy = energy
-	l.texture_scale = tex_scale
-	return l
+	return _light_tex
 
 ## Tia lửa va chạm — burst particle cộng màu, tự huỷ
 static func sparks(parent: Node, pos: Vector2, color: Color, n := 10, speed := 240.0) -> void:

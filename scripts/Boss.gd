@@ -59,6 +59,10 @@ func _build() -> void:
 	_spr.material = Vfx.flash_material()   # flash trắng khi trúng đòn
 	add_child(_spr)
 
+	var shadow := Vfx.blob_shadow(2.2)
+	shadow.position = Vector2(0, 70)
+	add_child(shadow)
+
 	_atk_area = Area2D.new()
 	_atk_area.monitoring = false
 	_atk_shape = CollisionShape2D.new()

@@ -45,6 +45,7 @@ var _after_t := 0.0
 var _look := 0.0
 
 var _spr: AnimatedSprite2D
+var _shadow: Sprite2D
 var _cam: Camera2D
 var _dust: CPUParticles2D
 var _attack_area: Area2D
@@ -71,6 +72,10 @@ func _build_body() -> void:
 	_spr.animation_finished.connect(_on_anim_finished)
 	_spr.frame_changed.connect(_on_frame_changed)
 	add_child(_spr)
+
+	_shadow = Vfx.blob_shadow(1.0)
+	_shadow.position = Vector2(0, 36)
+	add_child(_shadow)
 
 	_dust = _make_dust()
 	add_child(_dust)
@@ -253,6 +258,11 @@ func _update_anim() -> void:
 		next = "run"
 	# nhịp bước theo tốc độ thật — chậm lại khi tăng tốc/hãm để chân không trượt
 	_spr.speed_scale = clampf(absf(velocity.x) / SPEED, 0.5, 1.2) if next == "run" else 1.0
+	# bóng chân co nhỏ khi trên không
+	if _shadow:
+		var sk := 1.0 if is_on_floor() else 0.6
+		_shadow.scale = Vector2(0.30 * sk, 0.085 * sk)
+		_shadow.modulate.a = 0.28 if is_on_floor() else 0.16
 	if _spr.animation != next:
 		_spr.play(next)
 
