@@ -215,10 +215,21 @@ func _on_goal_reached(b: Node) -> void:
 		_show_victory()
 
 # ── Vùng rơi chết ──
+var _last_safe := Vector2.ZERO   # chỗ đứng vững gần nhất — rơi hố về đây, không về đầu màn
+var _prev_pos := Vector2.ZERO
+
 func _physics_process(_delta: float) -> void:
-	if player and is_instance_valid(player) and player.global_position.y > 1400.0:
-		player.global_position = _spawn_point
+	if player == null or not is_instance_valid(player):
+		return
+	# is_on_floor() là cache của move_and_slide trước — bỏ qua frame vừa bị dịch xa (teleport)
+	var moved := player.global_position.distance_to(_prev_pos)
+	if player.is_on_floor() and player.velocity.y >= 0.0 and moved < 40.0:
+		_last_safe = player.global_position
+	_prev_pos = player.global_position
+	if player.global_position.y > 1400.0:
+		player.global_position = _last_safe if _last_safe != Vector2.ZERO else _spawn_point
 		player.velocity = Vector2.ZERO
+		player.invuln = maxf(player.invuln, 1.0)   # i-frame ngắn nếu respawn cạnh quái
 		Game.take_damage(15.0)
 
 # ── Tạm dừng ──
