@@ -58,6 +58,30 @@ func build_depth_background(scene := "01") -> void:
 	_depth_layer(pbg, 0.58, 660.0, "ground", 1.0, 220.0,
 		["bg_near_%s_00" % scene, "bg_near_%s_02" % scene, "bg_near_%s_04" % scene, "bg_near_%s_05" % scene])
 
+	# TIỀN CẢNH (forefront DoF) — lướt NHANH hơn camera, vẽ TRƯỚC gameplay.
+	# Silhouette tối mờ, thưa và chỉ lấn mép dưới khung hình để không che hành động.
+	var fg := ParallaxBackground.new()
+	fg.layer = 4   # trên world (0), dưới HUD (10)
+	add_child(fg)
+	var fl := ParallaxLayer.new()
+	fl.motion_scale = Vector2(1.45, 1.0)
+	fg.add_child(fl)
+	var fx := 0.0
+	for r in 4:
+		for name in ["bg_near_%s_01" % scene, "bg_near_%s_04" % scene]:
+			var tex: Texture2D = load(BG + name + ".png")
+			if tex == null:
+				continue
+			var s := Sprite2D.new()
+			s.texture = tex
+			s.centered = false
+			s.scale = Vector2(1.25, 1.25)
+			s.position = Vector2(fx, 575.0)   # ngọn nhô vào ~1/4 dưới màn hình
+			s.modulate = Color(0.42, 0.4, 0.52, 0.88)   # tối + hơi mờ = "ngoài tiêu cự"
+			fl.add_child(s)
+			fx += tex.get_width() * 1.25 + 1250.0   # thưa
+	fl.motion_mirroring = Vector2(fx, 0)
+
 ## Không khí môi trường — cánh hoa / đom đóm bay trong khung hình (phủ màn hình).
 func build_ambient(color := Color(1.0, 0.75, 0.85, 0.9)) -> void:
 	var cl := CanvasLayer.new()
@@ -123,20 +147,51 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 	sb.add_child(col)
 
 	var tl := Vector2(-w / 2.0, -h / 2.0)
-	# thân đất — lặp texture
+	# thân đất — tile lặp làm nền
 	var body := TextureRect.new()
 	body.texture = load(TILE + "tr_xianxia_set_%s_ground_body_M.png" % terrain_set)
 	body.stretch_mode = TextureRect.STRETCH_TILE
 	body.size = Vector2(w, h)
 	body.position = tl
 	sb.add_child(body)
-	# viền mặt trên — lặp texture top
-	var top := TextureRect.new()
-	top.texture = load(TILE + "tr_xianxia_set_%s_ground_top_M.png" % terrain_set)
-	top.stretch_mode = TextureRect.STRETCH_TILE
-	top.size = Vector2(w, 32)
-	top.position = tl
-	sb.add_child(top)
+	# viền trái/phải — cột cap cho khối đất có cạnh hoàn chỉnh, không bị "cắt lát"
+	if h > 40.0 and w > 96.0:
+		for side in [["body_L", 0.0], ["body_R", w - 32.0]]:
+			var cap := TextureRect.new()
+			cap.texture = load(TILE + "tr_xianxia_set_%s_ground_%s.png" % [terrain_set, side[0]])
+			cap.stretch_mode = TextureRect.STRETCH_TILE
+			cap.size = Vector2(32, h - 32.0)
+			cap.position = tl + Vector2(side[1], 32.0)
+			sb.add_child(cap)
+	# hàng mặt trên — cap L/R hai đầu, giữa trộn 3 variant theo vị trí (hết lặp đều tăm tắp)
+	var cols := int(ceil(w / 32.0))
+	for c in cols:
+		var piece := "top_M"
+		if c == 0 and w > 64.0:
+			piece = "top_L"
+		elif c == cols - 1 and w > 64.0:
+			piece = "top_R"
+		else:
+			piece = ["top_M", "top_M2", "top_M3"][absi(int(x / 32.0) + c) % 3]
+		var t := TextureRect.new()
+		t.texture = load(TILE + "tr_xianxia_set_%s_ground_%s.png" % [terrain_set, piece])
+		t.size = Vector2(32, minf(32.0, h))
+		t.position = tl + Vector2(minf(c * 32.0, w - 32.0), 0)
+		sb.add_child(t)
+	# đất sâu tối dần — khối đất có chiều sâu thay vì phẳng lặp
+	if h > 80.0:
+		var gt := GradientTexture2D.new()
+		var g := Gradient.new()
+		g.set_color(0, Color(0, 0, 0, 0))
+		g.set_color(1, Color(0.05, 0.02, 0.08, 0.45))
+		gt.gradient = g
+		gt.fill_from = Vector2(0.5, 0)
+		gt.fill_to = Vector2(0.5, 1)
+		var shade := TextureRect.new()
+		shade.texture = gt
+		shade.size = Vector2(w, h - 32.0)
+		shade.position = tl + Vector2(0, 32.0)
+		sb.add_child(shade)
 	_world_root.add_child(sb)
 
 # ── Người chơi + HUD ──
