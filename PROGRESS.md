@@ -44,10 +44,14 @@ hoặc `.\run.ps1`. Trong editor: F5.
 - **First-session polish**: phím đóng hội thoại (J/Space/E) không "lọt" thành chém/nhảy/mở lại thoại
   NPC (Dialogue giữ pause 1 frame + NPC chặn mở lại 3 frame); chết → "Tu luyện lại" vào thẳng
   gameplay, không bắt xem lại lời dẫn (cờ `intro_seen` theo phiên, ván mới từ menu vẫn xem).
+- **Level design**: rơi hố respawn tại chỗ đứng vững gần nhất (+1s bất tử) thay vì về đầu màn —
+  hết cảnh rơi ở hố cuối phải đi lại 2/3 màn. Lưu ý kỹ thuật: `is_on_floor()` là cache nên vị trí
+  an toàn chỉ ghi khi không dịch chuyển đột ngột (chống teleport ghi bẩn).
 - **Driver kiểm thử tự lái** (`-s res://scripts/_verify_*.gd`): `_verify_anim.gd` (bước chân + timing
   chém player), `_verify_mob.gd` (đòn quái/boss khớp frame), `_verify_balance.gd` (bot đo độ nặng đòn),
-  `_verify_slice.gd` (input hội thoại + retry intro), `_cap_seal.gd`/`_cap_hud.gd` (chụp telegraph boss,
-  HUD 70%/130%). Chạy sau mỗi lần chỉnh combat/animation/UI để bắt hồi quy.
+  `_verify_slice.gd` (input hội thoại + retry intro), `_verify_fall.gd` (rơi hố respawn đúng mép),
+  `_cap_seal.gd`/`_cap_hud.gd` (chụp telegraph boss, HUD 70%/130%).
+  Chạy sau mỗi lần chỉnh combat/animation/UI/level để bắt hồi quy.
 - **Âm thanh** (tổng hợp 100% bằng code): SFX (nhảy/chạm/chém/kiếm khí/trúng/nhặt), **voice-over blip** theo nhân vật,
   **BGM 3 track** cổ tranh ngũ cung (menu/khám phá/boss, crossfade), **cue incidental** (đột phá/chiến thắng/boss/thua).
 - **UI**: HUD khung ngọc, menu/pause/gameover nút ngọc 9-slice, chỉnh âm lượng (lưu cài đặt), fade chuyển cảnh.
