@@ -337,7 +337,9 @@ func _physics_process(delta: float) -> void:
 			_puff(6)
 			_pop(1.18, 0.86)
 			_spawn_afterimage(Color(0.9, 0.95, 1.0, 0.4))
-		velocity.x = move_toward(velocity.x, dir * SPEED, ACCEL * delta)
+		_cdv_t = maxf(0.0, _cdv_t - delta)
+		var spd := SPEED * (1.4 if _cdv_t > 0.0 else 1.0)   # Cân Đẩu Vân
+		velocity.x = move_toward(velocity.x, dir * spd, ACCEL * delta)
 		facing = signi(int(dir))
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
@@ -852,6 +854,36 @@ func _rain_strike(pos: Vector2, delay: float) -> void:
 			if absf(d.x) < 70.0 and absf(d.y) < 120.0:
 				e.take_damage(dmg, signi(int(d.x)) if d.x != 0.0 else facing)
 
+# ════════ TAM TẠNG PHÁP QUYỂN (Tây Du Ký) — phép kích hoạt ngẫu nhiên ════════
+var _cdv_t := 0.0   # Cân Đẩu Vân: tăng tốc tạm
+
+## Địa Sát 72 phép (Ngộ Không) — gọi khi hạ địch: phân thân nổ / cân đẩu vân / tàng hình
+func _phep_kill_proc(pos: Vector2) -> void:
+	if not Game.has_artifact("dia_sat_72") or randf() > 0.18:
+		return
+	_tech_popup(Game.learn_phep("ds"))
+	match randi() % 3:
+		0:
+			# Phân Thân: bóng phân thân nổ tại xác địch — lan sát thương
+			for i in 3:
+				_spawn_afterimage(Color(1.0, 0.85, 0.4, 0.5))
+			Vfx.spawn(get_parent(), "xf_gale_vortex", pos, {"color": Color(1.0, 0.85, 0.4), "scale": 0.6, "fps": 30})
+			Vfx.glints(get_parent(), pos, Color(1.0, 0.85, 0.4), 10, 180.0)
+			for e in get_tree().get_nodes_in_group("enemy"):
+				if e is Node2D and e.has_method("take_damage") and e.global_position.distance_to(pos) < 110.0:
+					e.take_damage(16.0 * Game.sword_mult(), facing)
+		1:
+			# Cân Đẩu Vân: thân pháp như mây — tăng tốc 3 giây
+			_cdv_t = 3.0
+			Vfx.glints(get_parent(), global_position + Vector2(0, 20), Color(1.0, 0.9, 0.55), 12, 160.0)
+		2:
+			# Tàng Hình: ẩn thân thoát sát — bất tử ngắn
+			invuln = maxf(invuln, 1.3)
+			_spr.modulate.a = 0.45
+			var tw := create_tween()
+			tw.tween_interval(1.1)
+			tw.tween_property(_spr, "modulate:a", 1.0, 0.25)
+
 ## Tên chiêu thức hiện trên đầu — võ học có danh có phận (kungfu-manuscript)
 func _tech_popup(txt: String) -> void:
 	var l := Label.new()
@@ -962,6 +994,19 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 		return
 	if flying:
 		_dismount()   # trúng đòn giữa trời — rơi khỏi kiếm
+	# Thiên Cang 36 phép (Bát Giới): trúng đòn có cơ duyên hộ thể
+	if Game.has_artifact("thien_cang_36") and randf() < 0.22:
+		_tech_popup(Game.learn_phep("tc"))
+		invuln = 0.5
+		Audio.sfx("clank", 0.9)
+		Vfx.light_pulse(get_parent(), global_position + Vector2(0, -16), Color(1.0, 0.88, 0.45), 1.6, 0.3, 0.9)
+		Vfx.glints(get_parent(), global_position + Vector2(0, -16), Color(1.0, 0.88, 0.45), 12, 200.0)
+		if randi() % 2 == 0:
+			# Chấn Sơn Hám Địa: chấn lùi mọi địch quanh thân
+			for e in get_tree().get_nodes_in_group("enemy"):
+				if e is Node2D and e.has_method("take_damage") and e.global_position.distance_to(global_position) < 140.0:
+					e.take_damage(8.0, signi(int(e.global_position.x - global_position.x)))
+		return   # Hộ Thể Kim Quang — miễn thương lần này
 	# THỦ (xuống + lùi): chặn đòn từ PHÍA TRƯỚC — chỉ còn 25% sát thương, không choáng
 	if guarding and (from_dir == 0 or from_dir == -facing):
 		Game.take_damage(amount * GUARD_REDUCE)

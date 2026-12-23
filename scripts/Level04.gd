@@ -95,7 +95,7 @@ func _ready() -> void:
 		"sprite_scale": 1.5, "col_size": Vector2(70, 100),
 		"max_hp": 460.0, "attack_damage": 20.0, "touch_damage": 15.0,
 		"move_speed": 92.0,
-		"special": "shockwave",
+		"special": "shockwave", "drop_artifact": "thien_cang_36",
 		"tint": Color(0.75, 1.0, 0.72), "arc_color": Color(0.6, 0.95, 0.5),
 	})
 

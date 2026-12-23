@@ -275,6 +275,8 @@ func _die() -> void:
 	Game.absorb_cultivation(cult_reward)
 	Game.add_spirit_stones(stone_reward)
 	Game.hitstop(0.06)
+	# Địa Sát 72 phép (quyển Ngộ Không): hạ địch có cơ duyên kích phép
+	get_tree().call_group("player", "_phep_kill_proc", global_position)
 	if mechanical:
 		# máy không có hồn — nổ bánh răng + hơi xì thay cho hồn phách
 		Mech.gear_burst(get_parent(), global_position + Vector2(0, -16))

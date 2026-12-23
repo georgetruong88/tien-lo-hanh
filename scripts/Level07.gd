@@ -128,7 +128,7 @@ func _ready() -> void:
 		"sprite_scale": 1.4, "col_size": Vector2(78, 90),
 		"max_hp": 650.0, "attack_damage": 23.0, "touch_damage": 17.0,
 		"move_speed": 70.0, "mechanical": true,
-		"special": "summon", "summon_cfg": [DOLL_HUNT],
+		"special": "summon", "summon_cfg": [DOLL_HUNT], "drop_artifact": "dia_sat_72",
 		"tint": Color(0.85, 0.9, 1.1), "arc_color": Color(1.0, 0.85, 0.5),
 	})
 

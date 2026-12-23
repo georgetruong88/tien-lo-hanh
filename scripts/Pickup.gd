@@ -66,6 +66,11 @@ func _process(delta: float) -> void:
 func _on_body(b: Node) -> void:
 	if not b.is_in_group("player"):
 		return
+	# Sa Môn 18 phép (Sa Tăng): nhặt vật phẩm có cơ duyên NHÂN ĐÔI
+	if kind != Kind.PHAP_BAO and Game.has_artifact("sa_mon_18") and randf() < 0.25:
+		amount *= 2.0
+		Vfx.light_pulse(get_parent(), global_position, _tint, 1.5, 0.35, 0.8)
+		get_tree().call_group("player", "_tech_popup", Game.learn_phep("sm"))
 	match kind:
 		Kind.LINH_KHI:   Game.absorb_cultivation(amount)
 		Kind.DAN_DUOC:   Game.heal(amount)

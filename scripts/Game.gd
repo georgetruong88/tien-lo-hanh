@@ -92,7 +92,33 @@ const ARTIFACTS := {
 		"move": "Lưu Tinh Cản Nguyệt: đang LƯỚT bấm Kiếm khí — quạt 3 đạo kiếm khí xòe ra"},
 	"kiem_vu_quyet": {"name": "Kiếm Vũ Quyết", "icon": "icon_xianxia_blade_01_01",
 		"move": "Thiên Ngoại Kiếm Vũ: trên không giữ XUỐNG + Kiếm khí — mưa kiếm giáng xuống phía trước"},
+	# ── Tam Tạng Pháp Quyển (Tây Du Ký) — trường phái phép kích hoạt ngẫu nhiên ──
+	"dia_sat_72": {"name": "Địa Sát Quyển · Ngộ Không", "icon": "icon_xianxia_dark_01_02",
+		"move": "72 phép Địa Sát: HẠ ĐỊCH có cơ duyên kích phép (phân thân nổ, cân đẩu vân, tàng hình) — lĩnh ngộ đủ 72 phép"},
+	"thien_cang_36": {"name": "Thiên Cang Quyển · Bát Giới", "icon": "icon_xianxia_heavy_01_04",
+		"move": "36 phép Thiên Cang: TRÚNG ĐÒN có cơ duyên hộ thể (kim quang miễn thương / chấn địa đẩy lùi) — lĩnh ngộ đủ 36 phép"},
+	"sa_mon_18": {"name": "Sa Môn Quyển · Sa Tăng", "icon": "icon_xianxia_ranged_01_03",
+		"move": "18 phép Sa Môn: NHẶT vật phẩm có cơ duyên nhân đôi — lĩnh ngộ đủ 18 phép"},
 }
+
+# ── Phép đã lĩnh ngộ theo trường phái (ds/tc/sm -> mảng index) ──
+var phep_learned := {"ds": [], "tc": [], "sm": []}
+
+## Lĩnh ngộ một phép chưa biết (hết bộ thì ôn lại phép cũ) — trả về chuỗi hiển thị
+func learn_phep(school: String) -> String:
+	var lst: Array = Phep.list_of(school)
+	var known: Array = phep_learned.get(school, [])
+	var name: String
+	if known.size() < lst.size():
+		var i := randi() % lst.size()
+		while known.has(i):
+			i = (i + 1) % lst.size()
+		known.append(i)
+		phep_learned[school] = known
+		name = "%s·%s (%d/%d)" % [Phep.school_label(school), lst[i], known.size(), lst.size()]
+	else:
+		name = "%s·%s" % [Phep.school_label(school), lst[randi() % lst.size()]]
+	return name
 
 func has_artifact(id: String) -> bool:
 	return artifacts.get(id, false)
@@ -260,6 +286,7 @@ func save_run(force := false) -> void:
 	cf.set_value("run", "skill_points", skill_points)
 	cf.set_value("run", "skill_ranks", skill_ranks)
 	cf.set_value("run", "artifacts", artifacts)
+	cf.set_value("run", "phep_learned", phep_learned)
 	cf.save(SAVE)
 
 ## Khôi phục mốc đã lưu (hồi đầy máu/linh lực). Trả false nếu chưa có save.
@@ -275,6 +302,7 @@ func load_run() -> bool:
 	skill_points = cf.get_value("run", "skill_points", START_SKILL_POINTS)
 	skill_ranks = cf.get_value("run", "skill_ranks", {})
 	artifacts = cf.get_value("run", "artifacts", {})
+	phep_learned = cf.get_value("run", "phep_learned", {"ds": [], "tc": [], "sm": []})
 	refresh_caps(true)
 	skills_changed.emit()
 	stats_changed.emit()
@@ -490,6 +518,7 @@ func reset_run() -> void:
 	skill_ranks = {}
 	skill_points = START_SKILL_POINTS
 	artifacts = {}
+	phep_learned = {"ds": [], "tc": [], "sm": []}
 	checkpoint_level = ""
 	checkpoint_pos = Vector2.ZERO
 	refresh_caps(true)

@@ -107,7 +107,7 @@ func _ready() -> void:
 		"sprite_scale": 1.5, "col_size": Vector2(70, 90),
 		"max_hp": 360.0, "attack_damage": 17.0, "touch_damage": 13.0,
 		"move_speed": 120.0, "hover": true,
-		"special": "orb_volley",
+		"special": "orb_volley", "drop_artifact": "sa_mon_18",
 		"tint": Color(0.8, 1.0, 0.92), "arc_color": Color(0.55, 0.95, 0.8),
 	})
 

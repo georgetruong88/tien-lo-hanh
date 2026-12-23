@@ -16,6 +16,7 @@ func _initialize() -> void:
 	g.add_spirit_stones(60)
 	# mô phỏng đã nhặt pháp bảo đầu (L3/L5) + Ngự Kiếm Quyết để thử bay;
 	# Phong Lôi Châu/Lưu Tinh Phiến/Kiếm Vũ Quyết đoạt từ boss L8/L5/L9
-	g.artifacts = {"tran_nhac_an": true, "kiem_tran_do": true, "ngu_kiem_quyet": true}
+	g.artifacts = {"tran_nhac_an": true, "kiem_tran_do": true, "ngu_kiem_quyet": true,
+		"dia_sat_72": true, "thien_cang_36": true, "sa_mon_18": true}   # thử cả 3 pháp quyển
 	print("[play] vao Level%s voi canh gioi %s, %d Dao diem chua tieu" % [lv, g.REALMS[g.realm_index], g.skill_points])
 	change_scene_to_file("res://scenes/levels/Level%s.tscn" % lv)
