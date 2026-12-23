@@ -1,0 +1,90 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_attack_frames/xf_hero_monk_attack_00.png" id="1_dig2d"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_attack_frames/xf_hero_monk_attack_01.png" id="2_go8h3"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_attack_frames/xf_hero_monk_attack_02.png" id="3_4hdrk"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_attack_frames/xf_hero_monk_attack_03.png" id="4_kfyr0"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_cast_frames/xf_hero_monk_cast_00.png" id="5_uox1b"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_cast_frames/xf_hero_monk_cast_01.png" id="6_f7w3q"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_cast_frames/xf_hero_monk_cast_02.png" id="7_kd87v"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_hurt_frames/xf_hero_monk_hurt_00.png" id="8_e8vvg"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_hurt_frames/xf_hero_monk_hurt_01.png" id="9_d4ekd"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_idle_frames/xf_hero_monk_idle_00.png" id="10_uwecb"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_idle_frames/xf_hero_monk_idle_01.png" id="11_g75op"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_walk_frames/xf_hero_monk_walk_00.png" id="12_ys11m"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_walk_frames/xf_hero_monk_walk_01.png" id="13_plfvq"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_walk_frames/xf_hero_monk_walk_02.png" id="14_l75ut"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_monk_walk_frames/xf_hero_monk_walk_03.png" id="15_nup2u"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_dig2d")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_go8h3")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_4hdrk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_kfyr0")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_uox1b")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_f7w3q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_kd87v")
+}],
+"loop": 0,
+"name": &"cast",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_e8vvg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_d4ekd")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_uwecb")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_g75op")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_ys11m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_plfvq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_l75ut")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_nup2u")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 12.0
+}]

@@ -284,6 +284,173 @@ static func zodiac_charge(parent: Node, pos: Vector2, facing: int) -> void:
 	tw.chain().tween_property(root, "modulate:a", 0.0, 0.2)
 	tw.chain().tween_callback(root.queue_free)
 
+# ════════ PHẬT MÔN LINH ẢNH: Phật Đà / 18 La Hán / Kim Cang / Như Lai Thần Chưởng ════════
+const GOLD_HOLO := Color(1.1, 0.95, 0.5)
+
+## PHẬT ĐÀ hiện thân: tăng nhân toạ thiền phóng lớn + hào quang vòng — từ bi chiếu khắp
+static func buddha(parent: Node, pos: Vector2) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var frames: SpriteFrames = load("res://assets/frames/hero_monk.tres")
+	if frames == null:
+		return
+	var root := Node2D.new()
+	root.z_index = 6
+	parent.add_child(root)
+	root.global_position = pos
+	var halo := Sprite2D.new()
+	halo.texture = _ensure_light_tex()
+	halo.scale = Vector2(0.9, 0.9)
+	halo.modulate = Color(1.0, 0.9, 0.5, 0.35)
+	halo.material = add_material()
+	root.add_child(halo)
+	var ring := Line2D.new()
+	ring.width = 2.5
+	ring.default_color = Color(1.0, 0.9, 0.5, 0.8)
+	ring.material = add_material()
+	for i in 49:
+		var a := TAU * i / 48.0
+		ring.add_point(Vector2(cos(a), sin(a)) * 86.0)
+	root.add_child(ring)
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = frames
+	spr.modulate = Color(GOLD_HOLO.r, GOLD_HOLO.g, GOLD_HOLO.b, 0.6)
+	spr.material = add_material()
+	spr.scale = Vector2.ONE * 2.4
+	root.add_child(spr)
+	spr.play("idle")
+	root.scale = Vector2(0.4, 0.4)
+	root.modulate.a = 0.0
+	var tw := root.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 1.0, 0.2)
+	tw.tween_property(root, "global_position", pos + Vector2(0, -34), 1.4)
+	tw.chain().tween_property(root, "modulate:a", 0.0, 0.5)
+	tw.chain().tween_callback(root.queue_free)
+	glints(parent, pos, GOLD_HOLO, 14, 160.0)
+
+## 18 LA HÁN kết trận: vòng 18 tăng ảnh vàng toạ quanh thân — trận phòng hộ Phật môn
+static func arhat_ring(parent: Node, pos: Vector2, radius := 118.0) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var frames: SpriteFrames = load("res://assets/frames/hero_monk.tres")
+	if frames == null:
+		return
+	var root := Node2D.new()
+	root.z_index = 6
+	parent.add_child(root)
+	root.global_position = pos
+	for i in 18:
+		var a := TAU * i / 18.0 - PI / 2.0
+		var spr := AnimatedSprite2D.new()
+		spr.sprite_frames = frames
+		spr.position = Vector2(cos(a), sin(a)) * radius
+		spr.scale = Vector2.ONE * 0.62
+		spr.flip_h = cos(a) < 0.0
+		spr.modulate = Color(GOLD_HOLO.r, GOLD_HOLO.g, GOLD_HOLO.b, 0.0)
+		spr.material = add_material()
+		root.add_child(spr)
+		spr.play("idle")
+		var ti := spr.create_tween()
+		ti.tween_interval(i * 0.035)
+		ti.tween_property(spr, "modulate:a", 0.55, 0.12)
+	var tw := root.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "rotation", 0.5, 1.5)
+	tw.chain().tween_property(root, "modulate:a", 0.0, 0.4)
+	tw.chain().tween_callback(root.queue_free)
+
+## KIM CANG hộ pháp: đôi lực sĩ vàng giáp trụ hiện hai bên — trấn giữ
+static func vajra_pair(parent: Node, pos: Vector2) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var frames: SpriteFrames = load("res://assets/frames/mob_golem.tres")
+	if frames == null:
+		return
+	for side in [-1, 1]:
+		var spr := AnimatedSprite2D.new()
+		spr.sprite_frames = frames
+		spr.z_index = 6
+		spr.scale = Vector2.ONE * 0.9
+		spr.flip_h = side > 0   # pack quay trái — hai bên cùng nhìn vào giữa
+		spr.modulate = Color(GOLD_HOLO.r, GOLD_HOLO.g, GOLD_HOLO.b, 0.0)
+		spr.material = add_material()
+		parent.add_child(spr)
+		spr.global_position = pos + Vector2(78.0 * side, -8)
+		spr.play("attack")
+		var tw := spr.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(spr, "modulate:a", 0.6, 0.15)
+		tw.tween_property(spr, "global_position", spr.global_position + Vector2(0, -22), 0.9)
+		tw.chain().tween_property(spr, "modulate:a", 0.0, 0.3)
+		tw.chain().tween_callback(spr.queue_free)
+
+## NHƯ LAI THẦN CHƯỞNG: bàn tay Phật khổng lồ — giáng xuống (down=true) hoặc dội lên
+static var _palm_tex: Texture2D
+static func _ensure_palm() -> Texture2D:
+	if _palm_tex:
+		return _palm_tex
+	# bàn tay cách điệu per-pixel: lòng bàn + 5 ngón — vàng kim 3 tông
+	var img := Image.create_empty(96, 120, false, Image.FORMAT_RGBA8)
+	var hi := Color8(255, 230, 140)
+	var mid := Color8(230, 185, 85)
+	var lo := Color8(170, 125, 50)
+	# lòng bàn tay (bo tròn dưới)
+	for y in range(58, 118):
+		for x in range(14, 82):
+			var dx := absf(x - 48.0) / 34.0
+			var dy := (y - 88.0) / 30.0
+			if dx * dx + dy * dy <= 1.0 or (y < 88 and absf(x - 48.0) < 34.0):
+				img.set_pixel(x, y, mid if x > 30 else hi)
+	# 5 ngón: 4 thẳng + ngón cái chéo
+	var fingers := [[22, 20, 10], [37, 8, 11], [52, 4, 11], [67, 14, 10]]
+	for f in fingers:
+		for y in range(f[1], 62):
+			for x in range(f[0], f[0] + f[2]):
+				img.set_pixel(x, y, hi if x < f[0] + 3 else mid)
+	for i in 26:   # ngón cái
+		for w in 9:
+			var px := 80 + i / 3 + w / 2
+			var py := 92 - i
+			if px < 95:
+				img.set_pixel(px, py, lo)
+	# viền tối nhẹ quanh mép (quét lại)
+	for y in 120:
+		for x in 96:
+			if img.get_pixel(x, y).a > 0.0:
+				var edge := x == 0 or y == 0 or x == 95 or y == 119 \
+					or img.get_pixel(maxi(x - 1, 0), y).a == 0.0 or img.get_pixel(mini(x + 1, 95), y).a == 0.0 \
+					or img.get_pixel(x, maxi(y - 1, 0)).a == 0.0 or img.get_pixel(x, mini(y + 1, 119)).a == 0.0
+				if edge:
+					img.set_pixel(x, y, lo)
+	_palm_tex = ImageTexture.create_from_image(img)
+	return _palm_tex
+
+static func buddha_palm(parent: Node, pos: Vector2, descend := true) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var s := Sprite2D.new()
+	s.texture = _ensure_palm()
+	s.z_index = 21
+	s.scale = Vector2.ONE * 2.0
+	s.modulate = Color(GOLD_HOLO.r, GOLD_HOLO.g, GOLD_HOLO.b, 0.0)
+	s.material = add_material()
+	if not descend:
+		s.rotation = PI   # dội NGƯỢC lên trời
+	parent.add_child(s)
+	var from := pos + Vector2(0, -190.0 if descend else 150.0)
+	var to := pos + Vector2(0, -30.0 if descend else -120.0)
+	s.global_position = from
+	light_pulse(parent, to, GOLD_HOLO, 2.0, 0.5, 1.4)
+	var tw := s.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(s, "modulate:a", 0.85, 0.1)
+	tw.tween_property(s, "global_position", to, 0.28).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_interval(0.35)
+	tw.chain().tween_property(s, "modulate:a", 0.0, 0.3)
+	tw.chain().tween_callback(s.queue_free)
+
 ## 5 thần thú xoay vòng — hộ pháp đòn đánh xa NHẮM HƯỚNG (chéo/lên)
 static func beast_cycle(parent: Node, pos: Vector2, facing: int) -> void:
 	var kinds := ["thanh_long", "bach_ho", "chu_tuoc", "huyen_vu", "ky_lan"]

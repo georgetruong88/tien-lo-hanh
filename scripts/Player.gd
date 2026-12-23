@@ -742,9 +742,10 @@ func _land_plunge() -> void:
 		{"color": Color(1.0, 0.9, 0.6), "scale": 0.8, "fps": 34})
 	Vfx.glints(get_parent(), global_position + Vector2(0, 10), Color(1.0, 0.9, 0.6), 14, 220.0)
 	Vfx.light_pulse(get_parent(), global_position, Color(1.0, 0.88, 0.5), 1.6, 0.3, 1.0)
-	# linh ảnh BẠCH HỔ vồ xuống + vòng trận 12 con giáp dưới điểm rơi
+	# linh ảnh BẠCH HỔ vồ xuống + vòng trận 12 con giáp + NHƯ LAI THẦN CHƯỞNG giáng ấn
 	Vfx.beast(get_parent(), global_position + Vector2(-30 * facing, -50), "bach_ho", facing < 0)
 	Vfx.zodiac_ring(get_parent(), global_position + Vector2(0, 10), 65.0, Color(1.0, 0.9, 0.55), 0.8)
+	Vfx.buddha_palm(get_parent(), global_position, true)
 	get_tree().call_group("level", "weather_surge", "ho")
 	var dmg := PLUNGE_DAMAGE * Game.sword_mult()
 	for e in get_tree().get_nodes_in_group("enemy"):
@@ -768,9 +769,10 @@ func _qi_nova() -> void:
 		{"color": Color(0.7, 0.95, 1.0), "scale": 0.95, "fps": 30})
 	Vfx.glints(get_parent(), global_position + Vector2(0, -10), Color(0.75, 0.95, 1.0), 22, 280.0)
 	Vfx.light_pulse(get_parent(), global_position, QI, 1.9, 0.35, 1.2)
-	# linh ảnh HUYỀN VŨ trấn giữ + VÒNG TRẬN 12 CON GIÁP lớn — trận pháp phòng hộ
+	# linh ảnh HUYỀN VŨ + VÒNG 12 CON GIÁP + TRẬN 18 LA HÁN — tam trùng hộ pháp
 	Vfx.beast(get_parent(), global_position + Vector2(0, -56), "huyen_vu", facing < 0, Vector2(0, -24))
 	Vfx.zodiac_ring(get_parent(), global_position + Vector2(0, -16), 95.0, Color(0.6, 0.95, 1.0), 1.2)
+	Vfx.arhat_ring(get_parent(), global_position + Vector2(0, -10))
 	get_tree().call_group("level", "weather_surge", "vu")
 	var dmg := NOVA_DAMAGE * Game.qi_blast_mult()
 	for e in get_tree().get_nodes_in_group("enemy"):
@@ -906,11 +908,12 @@ func _cast_bikip(k: String) -> void:
 			Vfx.spawn(get_parent(), "xf_gale_vortex", gp, {"color": Color(0.7, 0.95, 1.0), "scale": 0.8, "fps": 30})
 			shake(0.3)
 			_aoe_dmg(gp, 110.0, 18.0 * Game.qi_blast_mult())
-		"h":   # Hồi Xuân Thuật
+		"h":   # Hồi Xuân Thuật — PHẬT ĐÀ hiện thân từ bi
 			if not Game.spend_qi(45.0): return
 			_bk_cd[k] = 16.0
 			Game.heal(Game.max_hp * 0.3)
 			Vfx.spawn(get_parent(), "xf_ascend", gp + Vector2(0, 36), {"color": Color(0.6, 1.0, 0.7), "scale": 0.5, "fps": 24, "anchor": "bottom"})
+			Vfx.buddha(get_parent(), gp + Vector2(0, -90))
 		"m":   # Mê Ảnh Phân Thân
 			if not Game.spend_qi(20.0): return
 			_bk_cd[k] = 9.0
@@ -924,16 +927,18 @@ func _cast_bikip(k: String) -> void:
 			Game.hitstop(0.05)
 			Vfx.light_pulse(get_parent(), gp, Color(1.0, 0.8, 0.5), 2.0, 0.4, 1.3)
 			_aoe_dmg(gp, 220.0, 6.0)
-		"o":   # Oanh Thiên Chưởng — dội lên trời
+		"o":   # Oanh Thiên Chưởng — NHƯ LAI THẦN CHƯỞNG dội ngược lên trời
 			if not Game.spend_qi(26.0): return
 			_bk_cd[k] = 7.0
 			var ua := Vfx.spawn(get_parent(), "xf_moon_arc", gp + Vector2(0, -70), {"color": Color(1.0, 0.9, 0.6), "scale": 0.8, "fps": 26})
 			if ua: ua.rotation = -PI / 2.0
+			Vfx.buddha_palm(get_parent(), gp, false)
 			_aoe_dmg(gp + Vector2(0, -110), 120.0, 30.0 * Game.sword_mult())
-		"n":   # Ngũ Lôi Oanh Đỉnh — 5 đạo giáng phía trước
+		"n":   # Ngũ Lôi Oanh Đỉnh — KIM CANG hộ pháp giáng lôi
 			if not Game.spend_qi(38.0): return
 			_bk_cd[k] = 12.0
 			get_tree().call_group("level", "weather_surge", "long")
+			Vfx.vajra_pair(get_parent(), gp)
 			for i in 5:
 				_rain_strike(Vector2(gp.x + (70.0 + i * 100.0) * facing, gp.y + 60.0), i * 0.1)
 		"i":   # Ẩn Nhẫn Thuật
@@ -1127,6 +1132,7 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 	if Game.has_artifact("thien_cang_36") and randf() < 0.22:
 		_tech_popup(Game.learn_phep("tc"))
 		invuln = 0.5
+		Vfx.vajra_pair(get_parent(), global_position)   # Kim Cang hiện thân đỡ đòn
 		Audio.sfx("clank", 0.9)
 		Vfx.light_pulse(get_parent(), global_position + Vector2(0, -16), Color(1.0, 0.88, 0.45), 1.6, 0.3, 0.9)
 		Vfx.glints(get_parent(), global_position + Vector2(0, -16), Color(1.0, 0.88, 0.45), 12, 200.0)
