@@ -81,6 +81,7 @@ func _ready() -> void:
 		"sprite_scale": 1.15,
 		"cult_reward": 120.0,
 		"stone_reward": 25,
+		"drop_artifact": "phong_loi_chau",   # Cơ Quan Môn tịch thu pháp bảo — hạ golem đoạt lại
 	})
 
 	add_prop("bg_xianxia_deco_01_00", Vector2(300, 560), 0.2)

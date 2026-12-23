@@ -77,6 +77,62 @@ const SKILLS := [
 var skill_points: int = START_SKILL_POINTS
 var skill_ranks: Dictionary = {}   # id -> bậc đã mở
 
+# ── PHÁP BẢO: nhặt trong thế giới → mở khoá TUYỆT KĨ (hướng + nút đánh) ──
+var artifacts: Dictionary = {}     # id -> true
+const ARTIFACTS := {
+	"tran_nhac_an": {"name": "Trấn Nhạc Ấn", "icon": "icon_xianxia_heavy_01_02",
+		"move": "Lạc Nhạn Trảm: trên không giữ XUỐNG + Chém — bổ thẳng xuống, chấn động quanh điểm rơi"},
+	"kiem_tran_do": {"name": "Kiếm Trận Đồ", "icon": "icon_xianxia_blade_01_03",
+		"move": "Vạn Kiếm Hộ Thân: giữ XUỐNG + Kiếm khí — kiếm trận nổ quanh thân, đánh bật mọi địch"},
+	"phong_loi_chau": {"name": "Phong Lôi Châu", "icon": "icon_xianxia_dark_01_04",
+		"move": "Thanh Long Thăng Thiên: giữ LÊN + Chém trên mặt đất — vọt lên trời chém xoáy"},
+}
+
+func has_artifact(id: String) -> bool:
+	return artifacts.get(id, false)
+
+func grant_artifact(id: String) -> void:
+	if artifacts.get(id, false):
+		return
+	artifacts[id] = true
+	Audio.cue("cue_discovery")
+	_artifact_toast(id)
+	save_run()
+
+## Banner "Thu được pháp bảo" + dòng hướng dẫn tuyệt kĩ — tự phai
+func _artifact_toast(id: String) -> void:
+	var meta: Dictionary = ARTIFACTS.get(id, {})
+	var cl := CanvasLayer.new()
+	cl.layer = 60
+	add_child(cl)
+	var vb := VBoxContainer.new()
+	vb.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	vb.offset_top = 86
+	vb.offset_left = -340
+	vb.offset_right = 340
+	cl.add_child(vb)
+	var t := Label.new()
+	t.text = "Thu được pháp bảo 【%s】" % meta.get("name", id)
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 30)
+	t.add_theme_color_override("font_color", Color(1.0, 0.88, 0.5))
+	t.add_theme_constant_override("outline_size", 6)
+	t.add_theme_color_override("font_outline_color", Color(0.2, 0.12, 0.05))
+	vb.add_child(t)
+	var d := Label.new()
+	d.text = meta.get("move", "")
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	d.add_theme_font_size_override("font_size", 17)
+	d.add_theme_color_override("font_color", Color(0.85, 0.95, 1.0))
+	d.add_theme_constant_override("outline_size", 4)
+	d.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.2))
+	vb.add_child(d)
+	var tw := cl.create_tween()
+	tw.tween_interval(4.2)
+	tw.tween_property(vb, "modulate:a", 0.0, 0.8)
+	tw.tween_callback(cl.queue_free)
+
 func skill_def(id: String) -> Dictionary:
 	for s in SKILLS:
 		if s.id == id:
@@ -196,6 +252,7 @@ func save_run(force := false) -> void:
 	cf.set_value("run", "spirit_stones", spirit_stones)
 	cf.set_value("run", "skill_points", skill_points)
 	cf.set_value("run", "skill_ranks", skill_ranks)
+	cf.set_value("run", "artifacts", artifacts)
 	cf.save(SAVE)
 
 ## Khôi phục mốc đã lưu (hồi đầy máu/linh lực). Trả false nếu chưa có save.
@@ -210,6 +267,7 @@ func load_run() -> bool:
 	spirit_stones = cf.get_value("run", "spirit_stones", 0)
 	skill_points = cf.get_value("run", "skill_points", START_SKILL_POINTS)
 	skill_ranks = cf.get_value("run", "skill_ranks", {})
+	artifacts = cf.get_value("run", "artifacts", {})
 	refresh_caps(true)
 	skills_changed.emit()
 	stats_changed.emit()
@@ -258,6 +316,7 @@ func _setup_input() -> void:
 	_bind("move_left",  [KEY_A, KEY_LEFT])
 	_bind("move_right", [KEY_D, KEY_RIGHT])
 	_bind("jump",       [KEY_SPACE, KEY_W, KEY_UP])
+	_bind("up",         [KEY_W, KEY_UP])   # giữ LÊN — nhắm đòn hướng lên (tách khỏi jump just_pressed)
 	_bind("down",       [KEY_S, KEY_DOWN])
 	_bind("attack",     [KEY_J, KEY_X])
 	_bind("qi_blast",   [KEY_K, KEY_C])
@@ -411,6 +470,7 @@ func reset_run() -> void:
 	cultivation_needed = 100.0
 	skill_ranks = {}
 	skill_points = START_SKILL_POINTS
+	artifacts = {}
 	refresh_caps(true)
 	skills_changed.emit()
 

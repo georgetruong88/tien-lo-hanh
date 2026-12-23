@@ -11,6 +11,7 @@ const QI := Color(0.5, 0.88, 1.0)
 const GOLD := Color(1.0, 0.85, 0.45)   # dạng Phá Thiên Nhất Kiếm (xuyên thấu)
 
 var _dir := 1
+var _vec := Vector2.RIGHT   # hướng bay (chuẩn hoá) — hỗ trợ bắn chéo/lên
 var _life := LIFETIME
 var _spr: AnimatedSprite2D
 var _tint := QI
@@ -18,6 +19,11 @@ var _trail_t := 0.0
 
 func setup(dir: int) -> void:
 	_dir = dir
+	_vec = Vector2(dir, 0)
+
+func setup_vec(v: Vector2) -> void:
+	_vec = v.normalized() if v.length() > 0.0 else Vector2.RIGHT
+	_dir = -1 if _vec.x < 0.0 else 1
 
 func _ready() -> void:
 	var col := CollisionShape2D.new()
@@ -25,7 +31,7 @@ func _ready() -> void:
 	shape.radius = 10.0
 	shape.height = 40.0
 	col.shape = shape
-	col.rotation = PI / 2.0
+	col.rotation = _vec.angle() + PI / 2.0   # capsule nằm dọc hướng bay
 	add_child(col)
 
 	# Phá Thiên Nhất Kiếm: kiếm khí vàng kim, lớn hơn
@@ -50,6 +56,9 @@ func _ready() -> void:
 		_spr.scale = Vector2.ONE * (0.52 if pierce else 0.42)
 		_spr.modulate = _tint
 		_spr.flip_h = _dir < 0
+		# bắn chéo/lên: xoay mũi kiếm theo hướng bay (flip lo chiều ngang, rotation lo góc)
+		if _vec.y != 0.0:
+			_spr.rotation = _vec.angle() if _dir > 0 else atan2(-_vec.y, -_vec.x)
 		_spr.play("fly")   # sprite giữ blend đặc — phải đọc được trên nền mây trắng; glow do PointLight
 		add_child(_spr)
 	add_child(Vfx.point_light(_tint, 0.55, 1.2))
@@ -58,7 +67,7 @@ func _ready() -> void:
 	body_entered.connect(_on_body_entered)
 
 func _process(delta: float) -> void:
-	position.x += SPEED * _dir * delta
+	position += SPEED * _vec * delta
 	_life -= delta
 	if _life <= 0.0:
 		queue_free()
@@ -74,6 +83,7 @@ func _process(delta: float) -> void:
 			g.global_position = global_position
 			g.scale = _spr.scale
 			g.flip_h = _spr.flip_h
+			g.rotation = _spr.rotation
 			g.modulate = Color(_tint.r, _tint.g, _tint.b, 0.45)
 			g.material = Vfx.add_material()
 			g.z_index = 19

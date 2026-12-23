@@ -23,6 +23,7 @@ func _run() -> void:
 		{"a": "fall",   "f": CHARS + "/xf_hero_swordsman_fall_frames",          "fps": 8.0,  "loop": false},
 		{"a": "dash",   "f": CHARS + "/xf_hero_swordsman_dash_frames",          "fps": 14.0, "loop": false},
 		{"a": "cast",   "f": CHARS + "/xf_hero_swordsman_cast_frames",          "fps": 12.0, "loop": false},
+		{"a": "block",  "f": CHARS + "/xf_hero_swordsman_block_frames",         "fps": 12.0, "loop": false},
 		{"a": "hurt",   "f": CHARS + "/xf_hero_swordsman_hurt_frames",          "fps": 8.0,  "loop": false},
 		{"a": "death",  "f": CHARS + "/xf_hero_swordsman_death_frames",         "fps": 8.0,  "loop": false},
 	])

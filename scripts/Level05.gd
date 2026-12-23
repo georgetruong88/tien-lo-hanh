@@ -27,6 +27,8 @@ func _ready() -> void:
 	spawn_pickup(Vector2(1365, 360), Pickup.Kind.LINH_THACH, 15)
 	spawn_pickup(Vector2(1700, 500), Pickup.Kind.DAN_DUOC, 50)
 	spawn_pickup(Vector2(2500, 500), Pickup.Kind.DAN_DUOC, 50)   # trước + sau thụ yêu
+	# PHÁP BẢO trong sân chùa — phần thưởng hạ thụ yêu: mở Vạn Kiếm Hộ Thân
+	spawn_artifact(Vector2(2380, 480), "kiem_tran_do")
 	spawn_pickup(Vector2(3200, 500), Pickup.Kind.LINH_KHI, 32)
 
 	spawn_enemy(Vector2(650, 500), {"frames_path": "res://assets/frames/mob_foxfire.tres", "max_health": 75.0, "attack_damage": 17.0, "sprite_scale": 0.7, "col_size": Vector2(44, 44)})

@@ -24,6 +24,7 @@ class_name Enemy
                                     # chết nổ bánh răng (máy không có hồn), thân xì hơi
 @export var face_right := false    # CẢ pack mob/boss vẽ gốc quay TRÁI (soi từng frame 12/2026)
                                     # — chỉ bật cờ này nếu sau này có sprite ngoài pack quay phải
+@export var drop_artifact := ""     # chết rơi pháp bảo (id trong Game.ARTIFACTS) — mini-boss
 
 const GRAVITY := 1900.0
 const ATTACK_WINDUP := 0.3       # telegraph trước khi hitbox bật — giữ nguyên luật cũ
@@ -247,6 +248,12 @@ func _die() -> void:
 		# hồn phách tan biến
 		Vfx.spawn(get_parent(), "xf_soul_wisp", global_position + Vector2(0, -20),
 			{"color": Color(0.7, 0.95, 1.0), "scale": 0.6, "fps": 24})
+	if drop_artifact != "" and not Game.has_artifact(drop_artifact):
+		var p := Pickup.new()
+		p.kind = Pickup.Kind.PHAP_BAO
+		p.artifact_id = drop_artifact
+		p.position = global_position + Vector2(0, -30)
+		get_parent().add_child.call_deferred(p)
 	if _spr.sprite_frames.has_animation("death"):
 		_spr.speed_scale = 1.0
 		_spr.play("death")

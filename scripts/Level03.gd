@@ -31,6 +31,8 @@ func _ready() -> void:
 	spawn_pickup(Vector2(2220, 370), Pickup.Kind.LINH_KHI, 28)
 	spawn_pickup(Vector2(2550, 500), Pickup.Kind.DAN_DUOC, 45)
 	spawn_pickup(Vector2(3350, 500), Pickup.Kind.LINH_KHI, 30)
+	# PHÁP BẢO trên nhịp cầu cao cuối — phần thưởng leo trèo: mở Lạc Nhạn Trảm
+	spawn_artifact(Vector2(2860, 385), "tran_nhac_an")
 
 	# yêu điểu bay lượn trên các nhịp cầu
 	spawn_enemy(Vector2(850, 400), {"frames_path": "res://assets/frames/mob_bat.tres", "flies": true, "max_health": 45.0, "attack_damage": 14.0, "sprite_scale": 0.7, "col_size": Vector2(40, 36), "detect_range": 340.0})

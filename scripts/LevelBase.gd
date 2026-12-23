@@ -425,6 +425,16 @@ func spawn_enemy(pos: Vector2, cfg := {}) -> void:
 		e.set(k, cfg[k])
 	_world_root.add_child(e)
 
+## Pháp bảo đặt trong màn — KHÔNG spawn lại nếu đã thu (chơi lại màn không nhặt đúp)
+func spawn_artifact(pos: Vector2, id: String) -> void:
+	if Game.has_artifact(id):
+		return
+	var p := Pickup.new()
+	p.position = pos + Vector2(0, ground_dy_at(pos.x))
+	p.kind = Pickup.Kind.PHAP_BAO
+	p.artifact_id = id
+	_world_root.add_child(p)
+
 func spawn_pickup(pos: Vector2, kind: Pickup.Kind, amount: float) -> void:
 	var p := Pickup.new()
 	p.position = pos

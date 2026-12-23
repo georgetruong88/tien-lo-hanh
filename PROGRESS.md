@@ -101,6 +101,23 @@ hoặc `.\run.ps1`. Trong editor: F5.
   Giờ `flip_h = _dir > 0` (Enemy + Boss), cờ `face_right` dự phòng sprite ngoài pack.
   Hitbox không đổi (ăn theo `_dir`, không theo hình).
 
+## Combat mở rộng + PHÁP BẢO (12/2026, yêu cầu chủ game khi playtest)
+- **Hạ bàn**: giữ XUỐNG = ngồi (hitbox thân thấp còn 52px, thế lướt frame 0); XUỐNG + LÙI = **THỦ**
+  (anim block thật của pack, chặn đòn trước mặt còn 25% dmg, tiếng clank + tia lửa xanh, không choáng).
+- **Đòn có hướng**: giữ LÊN (+trái/phải) + Chém = chém thốc lên/chéo lên (hitbox + vệt chém XOAY
+  theo hướng — trị yêu điểu); ngồi + Chém = quét thấp. Kiếm khí cũng bắn lên/chéo (QiBlast.setup_vec,
+  capsule + sprite xoay theo hướng bay). Action "up" mới (W/Up, tách khỏi jump just_pressed).
+- **TUYỆT KĨ mở bằng PHÁP BẢO** (nhặt trong thế giới, lưu save, toast banner + icon pack):
+  - 【Trấn Nhạc Ấn】(L3, nhịp cầu cao cuối) → **Lạc Nhạn Trảm**: trên không XUỐNG+Chém — bổ xuống
+    1250px/s, chấn động R110 (34 dmg), nảy nhẹ.
+  - 【Kiếm Trận Đồ】(L5, sân chùa sau thụ yêu) → **Vạn Kiếm Hộ Thân**: XUỐNG+Kiếm khí (30 linh lực)
+    — kiếm trận nổ quanh thân R120 (26 dmg), giải vây.
+  - 【Phong Lôi Châu】(L8, mini-boss Thiết Cự Linh rơi — Cơ Quan Môn tịch thu pháp bảo) →
+    **Thanh Long Thăng Thiên**: đứng đất LÊN+Chém — vọt lên chém xoáy (3 arc quạt, i-frame 0.3s).
+  Chưa có pháp bảo: tổ hợp rơi về đòn thường (chém hướng lên vẫn dùng được — đó là điều khiển gốc).
+- Spawn artifact guard: đã thu rồi thì màn không spawn lại; Enemy.drop_artifact cho mini-boss.
+- Verify sau combat mở rộng: 10 màn PASS, footstep 4/4, chém 125ms, mob/boss frame 1, slice A/B/C PASS.
+
 ## Xuất EXE
 Templates 4.7 đã cài. Xuất bằng:
 ```powershell
