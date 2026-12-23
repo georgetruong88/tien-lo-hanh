@@ -37,6 +37,15 @@ const NOVA_RADIUS := 120.0
 const RISE_VELOCITY := -880.0      # Thanh Long Thăng Thiên (Phong Lôi Châu)
 const GUARD_REDUCE := 0.25         # thủ chặn còn 25% sát thương từ phía trước
 
+# ── Khinh công + tường + ngự kiếm (chiêu thức từ C:\dev\kungfu-manuscript) ──
+const WALL_SLIDE := 130.0          # trượt tường khi ép người vào vách
+const WALL_CLIMB := -120.0         # bám vách leo lên (giữ LÊN, tốn linh lực nhẹ)
+const GLIDE_FALL := 165.0          # khinh công: giữ NHẢY khi rơi — nhẹ như lá
+const GLIDE_DRAIN := 2.5
+const FLY_SPEED := 430.0           # Ngự Kiếm Phi Hành (pháp bảo Ngự Kiếm Quyết)
+const FLY_DRAIN := 14.0
+const COMBO_WINDOW := 0.55         # chuỗi Thanh Long Xuất Thủy: chém→đâm→hất lên
+
 var facing := 1
 var crouching := false
 var guarding := false
@@ -60,6 +69,15 @@ var _was_on_floor := true
 var _after_t := 0.0
 var _look := 0.0
 var _fall_peak := 0.0   # tốc độ rơi lớn nhất — tiếp đất nặng/nhẹ phản ứng khác nhau
+var flying := false     # đang ngự kiếm
+var _fly_spr: Sprite2D  # thanh kiếm dưới chân khi bay
+var _combo := 0         # bậc chuỗi chém (0 chém, 1 đâm, 2 hất lên)
+var _combo_window := 0.0
+var _dash_strike := false          # Yến Tử Xuyên Lâm: đâm xuyên trong lúc lướt
+var _dash_hit: Array = []          # địch đã trúng trong một lần lướt-đâm
+var _glide_t := 0.0
+var _atk_mult := 1.0               # hệ số sát thương đòn hiện tại (chuỗi/quét)
+var _atk_sweep := false            # Thu Phong Tảo Diệp: quét 360 hai bên khi ngồi
 
 var _spr: AnimatedSprite2D
 var _shadow: Sprite2D
@@ -108,6 +126,21 @@ func _build_body() -> void:
 	_attack_shape.disabled = true
 	_attack_area.add_child(_attack_shape)
 	add_child(_attack_area)
+
+	# thanh phi kiếm dưới chân (Ngự Kiếm Phi Hành) — ẩn tới khi bay
+	_fly_spr = Sprite2D.new()
+	var ft: Texture2D = load("res://assets/xianxia/fx/xf_flying_sword.png")
+	if ft:
+		var at := AtlasTexture.new()
+		at.atlas = ft
+		at.region = Rect2(0, 0, ft.get_height(), ft.get_height())
+		_fly_spr.texture = at
+	_fly_spr.scale = Vector2(0.55, 0.55)
+	_fly_spr.position = Vector2(0, 30)
+	_fly_spr.modulate = Color(1.0, 0.9, 0.55)
+	_fly_spr.visible = false
+	_fly_spr.z_index = -1
+	add_child(_fly_spr)
 
 	_cam = Camera2D.new()
 	_cam.process_callback = Camera2D.CAMERA2D_PROCESS_PHYSICS  # khớp physics interpolation, khỏi warning
@@ -192,6 +225,30 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
+	# NGỰ KIẾM PHI HÀNH: cưỡi kiếm bay tự do — tốn linh lực, trúng đòn là rơi
+	if flying:
+		var fx := Input.get_axis("move_left", "move_right")
+		var fy := (-1.0 if Input.is_action_pressed("up") else 0.0) \
+			+ (1.0 if Input.is_action_pressed("down") else 0.0)
+		var want := Vector2(fx, fy)
+		want = want.normalized() * FLY_SPEED if want.length() > 0.1 else Vector2.ZERO
+		velocity = velocity.lerp(want, 0.18)
+		if fx != 0.0:
+			facing = signi(int(fx))
+		_spr.flip_h = facing < 0
+		_fly_spr.flip_h = facing < 0
+		_spr.rotation = lerpf(_spr.rotation, clampf(velocity.x / FLY_SPEED, -1, 1) * 0.12, 0.2)
+		_after_t += delta
+		if _after_t >= 0.06:
+			_after_t = 0.0
+			_spawn_afterimage(Color(1.0, 0.9, 0.6, 0.4))
+		if not Game.spend_qi(FLY_DRAIN * delta) \
+				or Input.is_action_just_pressed("dash") or Input.is_action_just_pressed("jump") \
+				or is_on_floor():
+			_dismount()
+		move_and_slide()
+		return
+
 	# Lạc Nhạn Trảm: đang bổ xuống — khoá điều khiển tới khi chạm đất
 	if plunging:
 		velocity.y = PLUNGE_SPEED
@@ -239,10 +296,42 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)
 
+	# ── TƯỜNG: ép người vào vách khi rơi → trượt chậm; giữ LÊN leo; nhảy = đạp tường ──
+	var wall := is_on_wall_only() and dir != 0.0 \
+		and signi(int(dir)) == -signi(int(get_wall_normal().x))
+	if wall and velocity.y > 0.0:
+		velocity.y = minf(velocity.y, WALL_SLIDE)
+		if up_held and Game.qi > 1.0:
+			Game.spend_qi(6.0 * delta)
+			velocity.y = WALL_CLIMB   # bám vách leo — khinh công tốn linh lực
+		_glide_t += delta
+		if _glide_t >= 0.12:
+			_glide_t = 0.0
+			_puff(2)
+	# KHINH CÔNG: giữ NHẢY khi rơi — nhẹ như lá rụng (tốn linh lực nhẹ)
+	elif not is_on_floor() and velocity.y > 0.0 and Input.is_action_pressed("jump") \
+			and Game.qi > 1.0:
+		velocity.y = minf(velocity.y, GLIDE_FALL)
+		Game.spend_qi(GLIDE_DRAIN * delta)
+		_glide_t += delta
+		if _glide_t >= 0.14:
+			_glide_t = 0.0
+			Vfx.glints(get_parent(), global_position + Vector2(0, 28), Color(0.7, 1.0, 0.9, 0.7), 2, 40.0)
+
 	if Input.is_action_just_pressed("jump"):
 		jump_buffer = JUMP_BUFFER
 	if jump_buffer > 0.0:
-		if coyote > 0.0:
+		if wall and not is_on_floor():
+			# ĐẠP TƯỜNG bật ngược — không tốn lượt nhảy
+			var wn := signi(int(get_wall_normal().x))
+			velocity = Vector2(420.0 * wn, JUMP_VELOCITY * 0.95)
+			facing = wn
+			jump_buffer = 0.0
+			_pop(0.82, 1.22)
+			_puff(8)
+			_spawn_afterimage(Color(0.8, 0.95, 1.0, 0.5))
+			Audio.sfx("jump", 1.1)
+		elif coyote > 0.0:
 			_do_jump(JUMP_VELOCITY)
 		elif jumps_left > 0:
 			_do_jump(JUMP_VELOCITY * 0.92)
@@ -265,9 +354,15 @@ func _physics_process(delta: float) -> void:
 	if Input.is_action_just_pressed("qi_blast") and Game.can_qi_blast and _anim_lock == "":
 		if is_on_floor() and down_held and Game.has_artifact("kiem_tran_do"):
 			_qi_nova()                # Vạn Kiếm Hộ Thân — đứng đất, XUỐNG + Kiếm khí
+		elif not is_on_floor() and down_held and Game.has_artifact("kiem_vu_quyet"):
+			_sword_rain()             # Thiên Ngoại Kiếm Vũ — trên không, XUỐNG + Kiếm khí
 		else:
 			_fire_qi_blast(_aim_vector(up_held, int(dir)))
 	if Input.is_action_just_pressed("dash") and Game.can_dash and dash_cd <= 0.0:
+		if not is_on_floor() and up_held and Game.has_artifact("ngu_kiem_quyet") and Game.qi > 8.0:
+			_mount_sword()            # Ngự Kiếm Phi Hành — trên không, LÊN + Lướt
+			move_and_slide()
+			return
 		_start_dash()
 
 	if is_on_floor() and absf(velocity.x) < 10.0:
@@ -313,6 +408,10 @@ func _tick_timers(delta: float) -> void:
 			_apply_attack_hit()
 		if attack_time_left <= 0.0:
 			_end_attack()
+	# cửa sổ chuỗi Thanh Long Xuất Thủy — quá nhịp thì về đòn mở
+	_combo_window = maxf(0.0, _combo_window - delta)
+	if _combo_window <= 0.0:
+		_combo = 0
 
 func _update_anim() -> void:
 	_spr.flip_h = facing < 0
@@ -391,14 +490,23 @@ func _aim_vector(up: bool, h: int) -> Vector2:
 		return Vector2.UP
 	return Vector2(facing, 0)
 
-# ── Chém (có hướng: ngang / lên / chéo lên / quét thấp khi ngồi) ──
+# ── Chém: chuỗi THANH LONG XUẤT THỦY (chém→đâm→hất lên, theo kungfu-manuscript)
+# + có hướng (lên / chéo lên / quét 360 khi ngồi) ──
 func _start_attack(up := false, h := 0) -> void:
 	attack_time_left = ATTACK_TIME
 	_dealt_hit = false
 	_atk_aim = _aim_vector(up, h)
+	_atk_mult = 1.0
+	_atk_sweep = false
+	var stage := 0
+	if is_on_floor() and not up and not crouching:
+		stage = _combo   # chỉ chuỗi với đòn ngang trên đất
 	if crouching and not up:
-		_atk_offset = Vector2(50 * facing, 16)            # quét thấp — trúng mob lùn
+		_atk_offset = Vector2(0, 16)                      # THU PHONG TẢO DIỆP — quét cả 2 bên
 		_atk_aim = Vector2(facing, 0.3).normalized()
+		_atk_sweep = true
+		_atk_mult = 0.95
+		_tech_popup("Thu Phong Tảo Diệp")
 	elif _atk_aim == Vector2.UP:
 		_atk_offset = Vector2(0, -66)                     # chém thốc lên — trị yêu điểu
 	elif _atk_aim.y < 0.0:
@@ -408,14 +516,31 @@ func _start_attack(up := false, h := 0) -> void:
 	# chồm tới theo nhát chém (đòn ngang, trên đất) — đòn đánh có trọng lượng cơ thể
 	if is_on_floor() and _atk_aim.y == 0.0:
 		velocity.x += facing * 130.0
-	_play_once("attack")
-	# ép clip (9 frame @ 20fps = 0.45s) kết thúc đúng lúc luật chém kết thúc (0.40s)
-	var clip_len := _spr.sprite_frames.get_frame_count("attack") \
-		/ _spr.sprite_frames.get_animation_speed("attack")
+	var anim := "attack"
+	if stage == 1 and _spr.sprite_frames.has_animation("combo"):
+		anim = "combo"                                    # nhịp 2: ĐÂM lao tới (Yến bước)
+		_atk_mult = 1.1
+		velocity.x += facing * 160.0
+	elif stage == 2:
+		_atk_mult = 1.35                                  # nhịp 3: HẤT LÊN kết chuỗi
+		_atk_aim = Vector2(facing, -0.45).normalized()
+		_atk_offset = Vector2(46 * facing, -34)
+		_tech_popup("Thanh Long Xuất Thủy")
+	_play_once(anim)
+	# ép clip kết thúc đúng lúc luật chém kết thúc (0.40s)
+	var clip_len := _spr.sprite_frames.get_frame_count(anim) \
+		/ _spr.sprite_frames.get_animation_speed(anim)
 	_spr.speed_scale = clip_len / ATTACK_TIME
-	Audio.sfx("slash")
+	if _atk_sweep or stage != 1:
+		Audio.sfx("slash")
+	else:
+		Audio.sfx("slash", 1.15)
 	_spawn_afterimage(Color(1, 1, 1, 0.5))
 	_strike_vfx(_atk_aim)
+	if stage == 2:
+		Vfx.glints(get_parent(), global_position + Vector2(40 * facing, -30), Color(1.0, 0.92, 0.6), 12, 200.0)
+	_combo = (stage + 1) % 3
+	_combo_window = ATTACK_TIME + COMBO_WINDOW
 
 ## Vệt chém ĐA LỚP "phép thuật" xoay theo hướng nhắm: arc đặc (giữ hình trên nền sáng)
 ## + echo năng lượng to hơn + viền VÀNG lệch góc + sao lấp lánh + loé sáng điểm
@@ -449,13 +574,15 @@ func _strike_vfx(aim: Vector2) -> void:
 func _apply_attack_hit() -> void:
 	_dealt_hit = true
 	_attack_shape.position = _atk_offset
+	if _atk_sweep:
+		_attack_shape.shape.size = Vector2(170, 60)   # quét tròn — trúng cả sau lưng
 	_attack_shape.disabled = false
 	_attack_area.monitoring = true
 	await get_tree().physics_frame
 	if not is_instance_valid(self):
 		return
 	var hit := false
-	var dmg := ATTACK_DAMAGE * Game.sword_mult()
+	var dmg := ATTACK_DAMAGE * _atk_mult * Game.sword_mult()
 	for b in _attack_area.get_overlapping_bodies():
 		if b.is_in_group("enemy") and b.has_method("take_damage"):
 			b.take_damage(dmg, facing)
@@ -473,6 +600,7 @@ func _apply_attack_hit() -> void:
 func _end_attack() -> void:
 	_attack_shape.disabled = true
 	_attack_area.monitoring = false
+	_attack_shape.shape.size = Vector2(80, 76)   # trả lại cỡ hitbox chuẩn sau đòn quét
 
 # ════════ TUYỆT KĨ (mở bằng pháp bảo) ════════
 ## Lạc Nhạn Trảm (Trấn Nhạc Ấn): bổ thẳng xuống, chấn động quanh điểm rơi
@@ -559,6 +687,69 @@ func _rising_dragon() -> void:
 			if absf(d.x) <= 70.0 and d.y <= 10.0 and d.y >= -160.0:
 				e.take_damage(dmg, facing)
 
+## Ngự Kiếm Phi Hành (Ngự Kiếm Quyết): cưỡi kiếm bay tự do — bị đánh là rơi
+func _mount_sword() -> void:
+	flying = true
+	plunging = false
+	_set_stance(false, false)
+	velocity = Vector2(facing * 160.0, -140.0)
+	_fly_spr.visible = true
+	_anim_lock = "jump"
+	_spr.speed_scale = 1.0
+	_spr.play("jump")
+	Audio.sfx("qi_blast", 1.3)
+	Vfx.glints(get_parent(), global_position + Vector2(0, 20), Color(1.0, 0.9, 0.55), 12, 180.0)
+	Vfx.light_pulse(get_parent(), global_position, Color(1.0, 0.9, 0.55), 1.4, 0.3, 0.8)
+	_tech_popup("Ngự Kiếm Phi Hành")
+
+func _dismount() -> void:
+	flying = false
+	_fly_spr.visible = false
+	_anim_lock = ""
+	_spr.rotation = 0.0
+	Vfx.glints(get_parent(), global_position + Vector2(0, 24), Color(1.0, 0.9, 0.6, 0.7), 6, 110.0)
+
+## Thiên Ngoại Kiếm Vũ (Kiếm Vũ Quyết): mưa kiếm giáng xuống phía trước — bản của NGƯỜI CHƠI
+func _sword_rain() -> void:
+	if not Game.spend_qi(35.0):
+		return
+	_tech_popup("Thiên Ngoại Kiếm Vũ")
+	Audio.sfx("qi_blast", 0.9)
+	shake(0.3)
+	var gy := global_position.y + 70.0
+	for i in 4:
+		_rain_strike(Vector2(global_position.x + (90.0 + i * 110.0) * facing, gy), i * 0.12)
+
+func _rain_strike(pos: Vector2, delay: float) -> void:
+	await get_tree().create_timer(delay).timeout
+	if not is_inside_tree():
+		return
+	Vfx.spawn(get_parent(), "xf_sword_rain", pos,
+		{"color": Color(0.6, 0.95, 1.0), "scale": 0.6, "fps": 26, "anchor": "bottom"})
+	Audio.sfx("slash", randf_range(0.9, 1.15))
+	var dmg := 22.0 * Game.qi_blast_mult()
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Node2D and e.has_method("take_damage"):
+			var d: Vector2 = e.global_position - pos
+			if absf(d.x) < 70.0 and absf(d.y) < 120.0:
+				e.take_damage(dmg, signi(int(d.x)) if d.x != 0.0 else facing)
+
+## Tên chiêu thức hiện trên đầu — võ học có danh có phận (kungfu-manuscript)
+func _tech_popup(txt: String) -> void:
+	var l := Label.new()
+	l.text = txt
+	l.add_theme_font_size_override("font_size", 19)
+	l.add_theme_color_override("font_color", Color(1.0, 0.92, 0.65))
+	l.add_theme_constant_override("outline_size", 5)
+	l.add_theme_color_override("font_outline_color", Color(0.2, 0.1, 0.05))
+	l.z_index = 40
+	l.position = global_position + Vector2(-64, -88)
+	get_parent().add_child(l)
+	var tw := l.create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y - 26.0, 0.7)
+	tw.tween_property(l, "modulate:a", 0.0, 0.7).set_delay(0.3)
+	tw.chain().tween_callback(l.queue_free)
+
 # ── Kiếm khí (bắn được chéo/lên khi giữ LÊN) ──
 func _fire_qi_blast(aim := Vector2.ZERO) -> void:
 	if not Game.spend_qi(QI_BLAST_COST):
@@ -598,6 +789,35 @@ func _start_dash() -> void:
 func _process_dash(delta: float) -> void:
 	dash_time_left -= delta
 	velocity.y = 0.0
+	# YẾN TỬ XUYÊN LÂM: bấm Chém trong lúc lướt — mũi kiếm đâm xuyên dọc đường
+	if not _dash_strike and Input.is_action_just_pressed("attack"):
+		_dash_strike = true
+		_tech_popup("Yến Tử Xuyên Lâm")
+		Audio.sfx("slash", 1.25)
+		var arc := Vfx.spawn(get_parent(), "xf_moon_arc", global_position + Vector2(40 * facing, -6),
+			{"color": Color(0.8, 1.0, 0.95), "scale": 0.5, "fps": 30, "anchor": "forward", "flip": facing < 0})
+		if arc:
+			arc.rotation = 0.0
+	if _dash_strike:
+		var dmg := ATTACK_DAMAGE * 0.9 * Game.sword_mult()
+		for e in get_tree().get_nodes_in_group("enemy"):
+			if e in _dash_hit or not (e is Node2D) or not e.has_method("take_damage"):
+				continue
+			var d: Vector2 = e.global_position - global_position
+			if absf(d.x) < 80.0 and absf(d.y) < 64.0:
+				e.take_damage(dmg, facing)
+				_dash_hit.append(e)
+				Vfx.sparks(get_parent(), e.global_position + Vector2(0, -16), Color(0.85, 1.0, 0.95), 8, 220.0)
+	# LƯU TINH CẢN NGUYỆT (pháp bảo Lưu Tinh Phiến): Kiếm khí trong lúc lướt — quạt 3 đạo
+	if Input.is_action_just_pressed("qi_blast") and Game.has_artifact("luu_tinh_phien") \
+			and Game.spend_qi(20.0):
+		_tech_popup("Lưu Tinh Cản Nguyệt")
+		Audio.sfx("qi_blast", 1.1)
+		for ang in [-0.26, 0.0, 0.26]:
+			var blast := preload("res://scripts/QiBlast.gd").new()
+			blast.setup_vec(Vector2(facing, 0).rotated(ang))
+			blast.global_position = global_position + Vector2(36 * facing, -10)
+			get_parent().add_child(blast)
 	# rải dư ảnh dọc đường lướt
 	_after_t += delta
 	if _after_t >= 0.03:
@@ -606,12 +826,16 @@ func _process_dash(delta: float) -> void:
 	if dash_time_left <= 0.0:
 		is_dashing = false
 		_anim_lock = ""
+		_dash_strike = false
+		_dash_hit.clear()
 		velocity.x *= 0.4
 
 # ── Nhận sát thương ──
 func take_damage(amount: float, from_dir: int = 0) -> void:
 	if invuln > 0.0 or _dead:
 		return
+	if flying:
+		_dismount()   # trúng đòn giữa trời — rơi khỏi kiếm
 	# THỦ (xuống + lùi): chặn đòn từ PHÍA TRƯỚC — chỉ còn 25% sát thương, không choáng
 	if guarding and (from_dir == 0 or from_dir == -facing):
 		Game.take_damage(amount * GUARD_REDUCE)

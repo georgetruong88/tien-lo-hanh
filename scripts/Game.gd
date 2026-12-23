@@ -86,6 +86,12 @@ const ARTIFACTS := {
 		"move": "Vạn Kiếm Hộ Thân: giữ XUỐNG + Kiếm khí — kiếm trận nổ quanh thân, đánh bật mọi địch"},
 	"phong_loi_chau": {"name": "Phong Lôi Châu", "icon": "icon_xianxia_dark_01_04",
 		"move": "Thanh Long Thăng Thiên: giữ LÊN + Chém trên mặt đất — vọt lên trời chém xoáy"},
+	"ngu_kiem_quyet": {"name": "Ngự Kiếm Quyết", "icon": "icon_xianxia_blade_01_05",
+		"move": "Ngự Kiếm Phi Hành: trên không giữ LÊN + Lướt — cưỡi kiếm bay tự do (tốn linh lực)"},
+	"luu_tinh_phien": {"name": "Lưu Tinh Phiến", "icon": "icon_xianxia_ranged_01_01",
+		"move": "Lưu Tinh Cản Nguyệt: đang LƯỚT bấm Kiếm khí — quạt 3 đạo kiếm khí xòe ra"},
+	"kiem_vu_quyet": {"name": "Kiếm Vũ Quyết", "icon": "icon_xianxia_blade_01_01",
+		"move": "Thiên Ngoại Kiếm Vũ: trên không giữ XUỐNG + Kiếm khí — mưa kiếm giáng xuống phía trước"},
 }
 
 func has_artifact(id: String) -> bool:
