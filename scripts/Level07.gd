@@ -1,9 +1,17 @@
 extends LevelBase
-## Màn 7 — "Thiết Phong Quan" (arc Cơ Quan Môn): tiền đồn cơ quan trên đỉnh gió lạnh.
-## Hàn Phong Lĩnh cũ bị Cơ Quan Môn chiếm — ống đồng men theo đường, bánh răng gắn vách,
-## ống xả hơi lệch pha (hazard mới), đội khôi lỗi phục kích lòng chảo.
+## Màn 7 — "Thiết Phong Quan" — CHƯƠNG ~15 phút (arc Cơ Quan Môn, redesign 12/2026).
+## Tiền đồn cơ quan trên đỉnh gió lạnh: ống đồng men đường, bánh răng gắn vách,
+## ỐNG XẢ HƠI lệch pha, đội khôi lỗi. 4 hồi: tiền tiêu → lòng chảo phục kích →
+## xưởng ngoài → cổng quan.
 
 const BR := Color(1.0, 0.87, 0.62)   # tint đồng thau cho quái cơ quan
+
+const DOLL := {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9}
+const DOLL_HUNT := {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "chase_mult": 1.4, "col_size": Vector2(40, 60), "sprite_scale": 0.9}
+const TROOP := {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 21.0, "move_speed": 85.0, "col_size": Vector2(44, 62), "sprite_scale": 0.9}
+const KITE := {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "tint": BR, "flies": true, "max_health": 75.0, "attack_damage": 20.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 380.0}
+const DECOS := [["bg_xianxia_deco_01_02", 0.4], ["bg_xianxia_deco_01_05", 0.44]]
+const PLAT := Color(0.3, 0.34, 0.46)
 
 func _ready() -> void:
 	super._ready()
@@ -12,62 +20,15 @@ func _ready() -> void:
 	build_depth_background("03")
 	build_ambient(Color(0.85, 0.92, 1.0, 0.85))   # tuyết linh khí
 	_mech_backdrop()
-
-	set_spawn(Vector2(130, 420))
 	add_hud()
+	set_spawn(Vector2(140, 420))
 
-	add_ground(0, 560, 560, 220)
-	add_ground(720, 480, 480, 300)
-	add_ground(1360, 560, 640, 220)         # lòng chảo — ổ phục kích
-	add_ground(2160, 480, 460, 300)
-	add_ground(2780, 560, 820, 220)
-
-	add_ground(590, 400, 100, 28, Color(0.3, 0.34, 0.46))
-	add_ground(1240, 400, 90, 28, Color(0.3, 0.34, 0.46))
-	add_ground(2040, 400, 90, 28, Color(0.3, 0.34, 0.46))
-	add_ground(2660, 400, 90, 28, Color(0.3, 0.34, 0.46))
-	add_ground(1560, 330, 110, 28, Color(0.3, 0.34, 0.46))
-
-	# ── Trang trí cơ quan: ống đồng men theo đường, leo vách; bánh răng ăn khớp; đồng hồ ──
-	Mech.pipe_h(_world_root, 60, 584, 430)
-	Mech.pipe_v(_world_root, 544, 562, 150)          # ống đổ xuống vách khối đầu
-	Mech.pipe_v(_world_root, 734, 486, 200)          # ống leo khối cao
-	Mech.gear(_world_root, Vector2(762, 560), 18, 9, 0.12)
-	Mech.gear(_world_root, Vector2(788, 578), 12, 7, -0.18)   # cặp bánh răng ăn khớp
-	Mech.pipe_h(_world_root, 1395, 586, 560)
-	Mech.gauge(_world_root, Vector2(1420, 536), 1.2)
-	Mech.pipe_v(_world_root, 2596, 486, 200)
-	Mech.gear(_world_root, Vector2(2574, 574), 16, 8, -0.1)
-	Mech.pipe_h(_world_root, 2820, 584, 700)
-	Mech.gauge(_world_root, Vector2(3330, 534), 1.2)
-
-	# ── Ống xả hơi — lệch pha tạo nhịp platforming; ống đầu (x430) dạy hazard trước ổ phục kích ──
-	_vent(430, 560, 2.1)
-	_vent(1480, 560, 0.0)
-	_vent(1840, 560, 1.4)
-	_vent(3080, 560, 2.8)
-
-	spawn_pickup(Vector2(350, 500), Pickup.Kind.LINH_KHI, 32)
-	spawn_pickup(Vector2(640, 340), Pickup.Kind.LINH_KHI, 32)
-	spawn_pickup(Vector2(1610, 270), Pickup.Kind.DAN_DUOC, 55)
-	spawn_pickup(Vector2(2085, 340), Pickup.Kind.LINH_THACH, 18)
-	spawn_pickup(Vector2(3100, 500), Pickup.Kind.LINH_KHI, 34)
-
-	# ổ phục kích lòng chảo: 2 khôi lỗi + 1 mộc diên bay (cân bằng giữ như bầy cũ)
-	spawn_enemy(Vector2(1500, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "chase_mult": 1.4, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(1750, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(1650, 380), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "tint": BR, "flies": true, "max_health": 75.0, "attack_damage": 20.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 380.0})
-	# cơ giáp binh đi tuần 2 đầu đèo
-	spawn_enemy(Vector2(900, 420), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 21.0, "move_speed": 85.0, "col_size": Vector2(44, 62), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(2350, 420), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 21.0, "move_speed": 85.0, "col_size": Vector2(44, 62), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(3000, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(3350, 400), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "tint": BR, "flies": true, "max_health": 75.0, "attack_damage": 20.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 380.0})
-
-	add_prop("bg_xianxia_deco_01_02", Vector2(300, 560), 0.4, true)
-	add_prop("bg_xianxia_deco_01_02", Vector2(2900, 560), 0.42)
-
-	# đệ tử chạy nạn — báo Cơ Quan Môn chiếm đèo + dạy luật đèn đỏ của ống xả
-	var scholar := spawn_npc(Vector2(300, 496), {
+	# ═══ Hồi 1 — TIỀN TIÊU: thư sinh chạy nạn, ống đầu tiên dạy luật đèn đỏ ═══
+	var r1 := cursor_x
+	var m1 := seg_run(1500)
+	decorate(r1, cursor_x, DECOS, 450.0)
+	Mech.pipe_h(_world_root, r1 + 60, 584, 1380)
+	var scholar := spawn_npc(Vector2(330, 496), {
 		"npc_name": "Thư Sinh Chạy Nạn",
 		"frames_path": "res://assets/frames/hero_fanscholar.tres",
 		"voice": "voice_hero",
@@ -78,8 +39,86 @@ func _ready() -> void:
 		"Bọn chúng bỏ tu luyện, chế khôi lỗi đồng chạy bằng linh thạch... còn khoan cả vào linh mạch của núi!",
 		"Coi chừng ống xả hơi — hễ đèn ĐỎ bật sáng là nó sắp phụt. Ta... ta đi trước đây!",
 	]
+	spawn_pickup(Vector2(520, 500), Pickup.Kind.LINH_KHI, 32)
+	_vent(m1 - 230, 1.2)
+	mob_at(m1 + 60, DOLL)
+	_vent(m1 + 330, 0.0)
+	mob_at(m1 + 560, TROOP)
+	seg_gap(160)
+	var m2 := seg_run(850)
+	Mech.pipe_h(_world_root, m2 - 365, 584, 730)
+	Mech.gauge(_world_root, Vector2(m2 - 300, 534), 1.2)
+	mob_at(m2 + 60, KITE)
+	spawn_pickup(Vector2(m2 + 280, 500), Pickup.Kind.LINH_KHI, 32)
+	add_checkpoint(cursor_x - 90)
 
-	add_goal(Vector2(3480, 460))
+	# ═══ Hồi 2 — LÒNG CHẢO PHỤC KÍCH: trận pháp khôi lỗi giữa 2 ống xả ═══
+	seg_gap(170)
+	var i1 := cursor_x
+	seg_isles(3, 300, 165)
+	mob_at(i1 + 150, KITE)
+	spawn_pickup(Vector2(cursor_x - 150, 490), Pickup.Kind.LINH_THACH, 18)
+	seg_gap(150)
+	var a1 := cursor_x
+	seg_run(1050)
+	Mech.gear(_world_root, Vector2(a1 + 90, 560), 18, 9, 0.12)
+	Mech.gear(_world_root, Vector2(a1 + 116, 578), 12, 7, -0.18)
+	_vent(a1 + 260, 0.0)
+	_vent(cursor_x - 260, 2.1)
+	add_arena(a1 + 80, cursor_x - 80, [
+		[DOLL_HUNT, DOLL_HUNT],
+		[KITE, TROOP, DOLL],
+	])
+	add_checkpoint(cursor_x - 100)
+
+	# ═══ Hồi 3 — XƯỞNG NGOÀI: đồi ống dẫn + linh tuyền + tuần tra dày ═══
+	seg_steps(3, 68, 250, true)
+	var hill := cursor_x
+	add_ground(cursor_x, 356, 820, 424)
+	cursor_x += 820
+	Mech.pipe_h(_world_root, hill + 40, 380, 740)
+	Mech.pipe_v(_world_root, hill + 60, 380, 170)
+	spawn_enemy(Vector2(hill + 260, 296), TROOP)
+	spawn_enemy(Vector2(hill + 560, 296), DOLL)
+	spawn_pickup(Vector2(hill + 410, 290), Pickup.Kind.DAN_DUOC, 55)
+	seg_steps(3, 68, 250, false)
+	var m3 := seg_run(640)
+	add_spring(m3 - 100)
+	Mech.gauge(_world_root, Vector2(m3 + 120, 534), 1.2)
+	_vent(m3 + 200, 1.4)
+	seg_gap(150)
+	seg_plats(4, 115, 130, 425, 85)
+	seg_gap(60)
+	var r3 := cursor_x
+	var m4 := seg_run(1000)
+	decorate(r3, cursor_x, DECOS, 450.0)
+	Mech.pipe_h(_world_root, r3 + 50, 584, 900)
+	mob_at(m4 - 180, TROOP)
+	mob_at(m4 + 120, KITE)
+	mob_at(m4 + 380, DOLL)
+	add_checkpoint(cursor_x - 100)
+
+	# ═══ Hồi 4 — CỔNG QUAN: trận pháp cuối giữa rừng ống xả ═══
+	seg_gap(160)
+	var a2 := cursor_x
+	seg_run(1000)
+	_vent(a2 + 200, 0.0)
+	_vent(a2 + 500, 1.4)
+	_vent(a2 + 800, 2.8)
+	add_arena(a2 + 80, cursor_x - 80, [
+		[TROOP, DOLL_HUNT],
+		[KITE, DOLL, TROOP],
+	])
+	seg_gap(150)
+	var r4 := cursor_x
+	var m5 := seg_run(1150)
+	decorate(r4, cursor_x, DECOS, 450.0)
+	Mech.pipe_h(_world_root, r4 + 50, 584, 1050)
+	mob_at(m5 - 80, DOLL)
+	mob_at(m5 + 260, KITE)
+	spawn_pickup(Vector2(m5 + 60, 500), Pickup.Kind.LINH_KHI, 34)
+
+	add_goal(Vector2(cursor_x - 130, 460))
 	set_next_scene("res://scenes/levels/Level08.tscn")
 
 	spawn_player()
@@ -87,8 +126,8 @@ func _ready() -> void:
 	title_card("Thiết Phong Quan", Color(0.95, 0.82, 0.52), Color(0.14, 0.1, 0.08))
 
 ## Ống xả cắm đúng mặt đất cong
-func _vent(x: float, top_y: float, phase: float) -> void:
-	Mech.vent(_world_root, Vector2(x, top_y + ground_dy_at(x)), phase)
+func _vent(x: float, phase: float) -> void:
+	Mech.vent(_world_root, Vector2(x, GY + ground_dy_at(x)), phase)
 
 ## Hậu cảnh tiền đồn: ống khói + bánh răng lớn quay chậm — silhouette chìm trong sương lạnh
 func _mech_backdrop() -> void:

@@ -1,11 +1,24 @@
 extends LevelBase
-## Màn 8 — "Linh Hư Cơ Xưởng" (arc Cơ Quan Môn): công xưởng hút linh mạch giữa rừng tàn.
-## Trời tím KHÔNG phải ma khí — là khí thải linh lực từ máy hút mạch (hậu cảnh).
-## Thú rừng nhiễm khí thải (tint tím) lẫn đội khôi lỗi; cuối màn mini-boss
-## THIẾT CỰ LINH (golem đồng) gác cổng. Mật độ địch cao nhất trước boss.
+## Màn 8 — "Linh Hư Cơ Xưởng" — CHƯƠNG ~15 phút (arc Cơ Quan Môn, redesign 12/2026).
+## Công xưởng hút linh mạch giữa rừng tàn — trời tím = KHÍ THẢI máy hút mạch.
+## 4 hồi: bìa rừng nhiễm độc → sân xưởng (trận) → lõi xưởng (ống xả dày nhất) →
+## cổng sau: MINI-BOSS THIẾT CỰ LINH rơi 【Phong Lôi Châu】.
 
 const MA := Color(0.85, 0.6, 1.0)      # thú nhiễm khí thải
 const BR := Color(0.95, 0.8, 0.68)     # máy — đồng thau ám khói
+
+const WOLF_MA := {"frames_path": "res://assets/frames/mob_wolf.tres", "max_health": 140.0, "attack_damage": 22.0, "chase_mult": 1.45, "tint": MA}
+const FOX_MA := {"frames_path": "res://assets/frames/mob_foxfire.tres", "max_health": 110.0, "attack_damage": 22.0, "sprite_scale": 0.7, "col_size": Vector2(44, 44), "tint": MA}
+const DOLL := {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 23.0, "move_speed": 95.0, "col_size": Vector2(40, 60), "sprite_scale": 0.95}
+const TROOP := {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "tint": BR, "max_health": 180.0, "attack_damage": 23.0, "move_speed": 80.0, "col_size": Vector2(44, 62), "sprite_scale": 0.95}
+const KITE := {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "tint": BR, "flies": true, "max_health": 85.0, "attack_damage": 22.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 400.0}
+const GOLEM := {"frames_path": "res://assets/frames/mob_golem.tres", "mechanical": true,
+	"tint": Color(1.3, 0.84, 0.5), "max_health": 420.0, "attack_damage": 26.0, "touch_damage": 16.0,
+	"move_speed": 55.0, "chase_mult": 1.15, "attack_range": 92.0, "detect_range": 360.0,
+	"patrol_range": 90.0, "col_size": Vector2(58, 66), "sprite_scale": 1.15,
+	"cult_reward": 120.0, "stone_reward": 25, "drop_artifact": "phong_loi_chau"}
+const DECOS := [["bg_xianxia_deco_01_00", 0.18], ["bg_xianxia_deco_01_02", 0.4]]
+const PLAT := Color(0.32, 0.24, 0.4)
 
 func _ready() -> void:
 	super._ready()
@@ -14,90 +27,97 @@ func _ready() -> void:
 	build_depth_background("01")
 	build_ambient(Color(0.72, 0.45, 0.9, 0.85))   # tàn tro tím — khí thải
 	_mech_backdrop()
-
-	set_spawn(Vector2(130, 420))
 	add_hud()
+	set_spawn(Vector2(140, 420))
 
-	add_ground(0, 560, 760, 220)
-	add_ground(920, 560, 700, 220)
-	add_ground(1780, 560, 760, 220)
-	add_ground(2700, 560, 900, 220)
-
-	add_ground(780, 430, 120, 28, Color(0.32, 0.24, 0.4))
-	add_ground(1640, 430, 120, 28, Color(0.32, 0.24, 0.4))
-	add_ground(2560, 430, 120, 28, Color(0.32, 0.24, 0.4))
-	add_ground(1200, 360, 130, 28, Color(0.32, 0.24, 0.4))
-
-	# ── Đường ống hút mạch chạy XUYÊN màn — nối các khối về phía máy chủ; bánh răng + đồng hồ ──
-	Mech.pipe_h(_world_root, 80, 585, 640, "copper")
-	Mech.pipe_v(_world_root, 744, 562, 150, "copper")       # ống cắm xuống linh mạch
+	# ═══ Hồi 1 — BÌA RỪNG NHIỄM ĐỘC: thú tím + đường ống hút mạch ═══
+	var r1 := cursor_x
+	var m1 := seg_run(1400)
+	decorate(r1, cursor_x, DECOS, 440.0)
+	Mech.pipe_h(_world_root, r1 + 70, 585, 1260, "copper")
 	Mech.gauge(_world_root, Vector2(500, 535), 1.2)
-	Mech.pipe_h(_world_root, 950, 585, 640, "copper")
-	Mech.gear(_world_root, Vector2(1300, 566), 20, 10, 0.08, "copper")
-	Mech.gear(_world_root, Vector2(1329, 582), 13, 7, -0.13, "copper")
-	Mech.pipe_v(_world_root, 1604, 562, 150, "copper")
-	Mech.pipe_h(_world_root, 1810, 585, 700, "copper")
-	Mech.gauge(_world_root, Vector2(2450, 535), 1.2)
-	Mech.pipe_h(_world_root, 2730, 585, 840, "copper")
-	Mech.gear(_world_root, Vector2(3050, 568), 18, 9, 0.1, "copper")
+	spawn_pickup(Vector2(420, 500), Pickup.Kind.LINH_KHI, 34)
+	mob_at(m1 - 220, WOLF_MA)
+	_vent(m1 + 40, 0.9)
+	mob_at(m1 + 300, FOX_MA)
+	spawn_pickup(Vector2(m1 + 520, 500), Pickup.Kind.LINH_KHI, 34)
+	seg_gap(160)
+	var m2 := seg_run(850)
+	Mech.pipe_v(_world_root, m2 + 300, 562, 150, "copper")   # ống cắm xuống linh mạch
+	mob_at(m2 - 100, TROOP)
+	mob_at(m2 + 200, KITE)
+	add_checkpoint(cursor_x - 90)
 
-	# ── Ống xả hơi — nhịp dày hơn màn 7 (xưởng đang chạy hết công suất) ──
-	_vent(560, 560, 0.9)
-	_vent(1160, 560, 0.0)
-	_vent(1420, 560, 2.0)
-	_vent(2100, 560, 1.1)
-	_vent(2920, 560, 2.6)
+	# ═══ Hồi 2 — SÂN XƯỞNG: trận pháp giữa bánh răng đồng đỏ ═══
+	seg_gap(150)
+	var i1 := cursor_x
+	seg_isles(3, 310, 160)
+	mob_at(i1 + 155, KITE)
+	spawn_pickup(Vector2(cursor_x - 155, 490), Pickup.Kind.LINH_THACH, 20)
+	seg_gap(150)
+	var a1 := cursor_x
+	seg_run(1050)
+	Mech.gear(_world_root, Vector2(a1 + 110, 566), 20, 10, 0.08, "copper")
+	Mech.gear(_world_root, Vector2(a1 + 139, 582), 13, 7, -0.13, "copper")
+	_vent(a1 + 320, 0.0)
+	_vent(cursor_x - 280, 2.0)
+	add_arena(a1 + 80, cursor_x - 80, [
+		[DOLL, TROOP],
+		[KITE, DOLL, WOLF_MA],
+	])
+	add_checkpoint(cursor_x - 100)
 
-	spawn_pickup(Vector2(400, 500), Pickup.Kind.LINH_KHI, 34)
-	spawn_pickup(Vector2(1255, 300), Pickup.Kind.DAN_DUOC, 60)
-	spawn_pickup(Vector2(1700, 370), Pickup.Kind.LINH_THACH, 20)
-	spawn_pickup(Vector2(2250, 500), Pickup.Kind.LINH_KHI, 36)
-	spawn_pickup(Vector2(3050, 500), Pickup.Kind.DAN_DUOC, 60)
+	# ═══ Hồi 3 — LÕI XƯỞNG: hành lang ống xả dày nhất + linh tuyền ═══
+	seg_gap(160)
+	var r3 := cursor_x
+	var m3 := seg_run(1500)
+	decorate(r3, cursor_x, DECOS, 440.0)
+	Mech.pipe_h(_world_root, r3 + 50, 585, 1400, "copper")
+	Mech.gauge(_world_root, Vector2(m3 + 260, 535), 1.2)
+	_vent(r3 + 260, 0.0)
+	_vent(r3 + 620, 1.1)
+	_vent(r3 + 980, 2.2)
+	_vent(r3 + 1340, 0.6)
+	mob_at(m3 - 420, DOLL)
+	mob_at(m3 + 180, TROOP)
+	spawn_pickup(Vector2(m3, 500), Pickup.Kind.DAN_DUOC, 60)
+	seg_gap(150)
+	seg_plats(4, 115, 130, 425, 85)
+	seg_gap(60)
+	var m4 := seg_run(680)
+	add_spring(m4 - 60)
+	mob_at(m4 + 180, FOX_MA)
+	add_checkpoint(cursor_x - 90)
 
-	# thú rừng nhiễm khí thải (tint tím — "ma khí" chính là khí thải máy)
-	spawn_enemy(Vector2(550, 500), {"frames_path": "res://assets/frames/mob_wolf.tres", "max_health": 140.0, "attack_damage": 22.0, "chase_mult": 1.45, "tint": MA})
-	spawn_enemy(Vector2(1400, 500), {"frames_path": "res://assets/frames/mob_foxfire.tres", "max_health": 110.0, "attack_damage": 22.0, "sprite_scale": 0.7, "col_size": Vector2(44, 44), "tint": MA})
-	spawn_enemy(Vector2(3250, 500), {"frames_path": "res://assets/frames/mob_wolf.tres", "max_health": 145.0, "attack_damage": 23.0, "chase_mult": 1.45, "tint": MA})
-	# đội cơ quan vận hành xưởng
-	spawn_enemy(Vector2(1100, 500), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "tint": BR, "max_health": 180.0, "attack_damage": 23.0, "move_speed": 80.0, "col_size": Vector2(44, 62), "sprite_scale": 0.95})
-	spawn_enemy(Vector2(2000, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 23.0, "move_speed": 95.0, "col_size": Vector2(40, 60), "sprite_scale": 0.95})
-	spawn_enemy(Vector2(2300, 400), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "tint": BR, "flies": true, "max_health": 85.0, "attack_damage": 22.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 400.0})
-	spawn_enemy(Vector2(2900, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 23.0, "col_size": Vector2(40, 60), "sprite_scale": 0.95})
+	# ═══ Hồi 4 — CỔNG SAU: trận chót + THIẾT CỰ LINH gác cổng ═══
+	seg_gap(160)
+	var a2 := cursor_x
+	seg_run(1000)
+	Mech.gear(_world_root, Vector2(a2 + 120, 568), 18, 9, 0.1, "copper")
+	_vent(a2 + 360, 1.4)
+	add_arena(a2 + 80, cursor_x - 80, [
+		[TROOP, DOLL, KITE],
+		[WOLF_MA, DOLL, TROOP],
+	])
+	seg_gap(150)
+	var r4 := cursor_x
+	var m5 := seg_run(1300)
+	decorate(r4, cursor_x, DECOS, 440.0)
+	Mech.pipe_h(_world_root, r4 + 50, 585, 1200, "copper")
+	mob_at(m5 - 280, WOLF_MA)
+	spawn_pickup(Vector2(m5 - 80, 500), Pickup.Kind.DAN_DUOC, 60)
+	# MINI-BOSS: Thiết Cự Linh — golem đồng gác cổng, rơi Phong Lôi Châu
+	mob_at(m5 + 330, GOLEM)
 
-	# ── MINI-BOSS: THIẾT CỰ LINH — golem đồng gác cổng linh môn ──
-	spawn_enemy(Vector2(3330, 490), {
-		"frames_path": "res://assets/frames/mob_golem.tres",
-		"mechanical": true,
-		"tint": Color(1.3, 0.84, 0.5),   # đẩy mạnh kênh đỏ+vàng — đá xám thành giáp đồng, nổi giữa nền tím
-		"max_health": 420.0,
-		"attack_damage": 26.0,
-		"touch_damage": 16.0,
-		"move_speed": 55.0,
-		"chase_mult": 1.15,
-		"attack_range": 92.0,
-		"detect_range": 360.0,
-		"patrol_range": 90.0,
-		"col_size": Vector2(58, 66),
-		"sprite_scale": 1.15,
-		"cult_reward": 120.0,
-		"stone_reward": 25,
-		"drop_artifact": "phong_loi_chau",   # Cơ Quan Môn tịch thu pháp bảo — hạ golem đoạt lại
-	})
-
-	add_prop("bg_xianxia_deco_01_00", Vector2(300, 560), 0.2)
-	add_prop("bg_xianxia_deco_01_00", Vector2(1500, 560), 0.18, true)
-	add_prop("bg_xianxia_deco_01_02", Vector2(2150, 560), 0.42)
-	add_prop("bg_xianxia_deco_01_00", Vector2(3350, 560), 0.2)
-
-	add_goal(Vector2(3480, 460))
+	add_goal(Vector2(cursor_x - 130, 460))
 	set_next_scene("res://scenes/levels/Level09.tscn")
 
 	spawn_player()
 	Audio.play_music("machine")
 	title_card("Linh Hư Cơ Xưởng", Color(0.95, 0.75, 0.9), Color(0.12, 0.04, 0.18))
 
-func _vent(x: float, top_y: float, phase: float) -> void:
-	Mech.vent(_world_root, Vector2(x, top_y + ground_dy_at(x)), phase)
+func _vent(x: float, phase: float) -> void:
+	Mech.vent(_world_root, Vector2(x, GY + ground_dy_at(x)), phase)
 
 ## Hậu cảnh: MÁY HÚT LINH MẠCH + ống khói — nguồn của "ma khí" tím
 func _mech_backdrop() -> void:
