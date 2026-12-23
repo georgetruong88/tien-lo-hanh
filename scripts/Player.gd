@@ -744,6 +744,7 @@ func _land_plunge() -> void:
 	# linh ảnh BẠCH HỔ vồ xuống + vòng trận 12 con giáp dưới điểm rơi
 	Vfx.beast(get_parent(), global_position + Vector2(-30 * facing, -50), "bach_ho", facing < 0)
 	Vfx.zodiac_ring(get_parent(), global_position + Vector2(0, 10), 65.0, Color(1.0, 0.9, 0.55), 0.8)
+	get_tree().call_group("level", "weather_surge", "ho")
 	var dmg := PLUNGE_DAMAGE * Game.sword_mult()
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Node2D and e.has_method("take_damage"):
@@ -769,6 +770,7 @@ func _qi_nova() -> void:
 	# linh ảnh HUYỀN VŨ trấn giữ + VÒNG TRẬN 12 CON GIÁP lớn — trận pháp phòng hộ
 	Vfx.beast(get_parent(), global_position + Vector2(0, -56), "huyen_vu", facing < 0, Vector2(0, -24))
 	Vfx.zodiac_ring(get_parent(), global_position + Vector2(0, -16), 95.0, Color(0.6, 0.95, 1.0), 1.2)
+	get_tree().call_group("level", "weather_surge", "vu")
 	var dmg := NOVA_DAMAGE * Game.qi_blast_mult()
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Node2D and e.has_method("take_damage"):
@@ -797,6 +799,7 @@ func _rising_dragon() -> void:
 	Vfx.light_pulse(get_parent(), global_position + Vector2(0, -30), Color(0.8, 1.0, 0.9), 1.6, 0.3, 0.9)
 	# linh ảnh THANH LONG quấn quanh người bay lên
 	Vfx.beast(get_parent(), global_position + Vector2(0, -40), "thanh_long", facing < 0, Vector2(0, -110))
+	get_tree().call_group("level", "weather_surge", "long")
 	var dmg := ATTACK_DAMAGE * 1.2 * Game.sword_mult()
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Node2D and e.has_method("take_damage"):
@@ -818,6 +821,7 @@ func _mount_sword() -> void:
 	Vfx.glints(get_parent(), global_position + Vector2(0, 20), Color(1.0, 0.9, 0.55), 12, 180.0)
 	Vfx.light_pulse(get_parent(), global_position, Color(1.0, 0.9, 0.55), 1.4, 0.3, 0.8)
 	Vfx.zodiac_ring(get_parent(), global_position + Vector2(0, 10), 70.0, Color(1.0, 0.9, 0.55), 0.9)
+	get_tree().call_group("level", "weather_surge", "long")
 	_tech_popup("Ngự Kiếm Phi Hành")
 
 func _dismount() -> void:
@@ -836,6 +840,7 @@ func _sword_rain() -> void:
 	shake(0.3)
 	# linh ảnh CHU TƯỚC xoè cánh trên đầu — mưa kiếm là lông vũ của nó
 	Vfx.beast(get_parent(), global_position + Vector2(40 * facing, -70), "chu_tuoc", facing < 0, Vector2(30 * facing, -30))
+	get_tree().call_group("level", "weather_surge", "tuoc")
 	var gy := global_position.y + 70.0
 	for i in 4:
 		_rain_strike(Vector2(global_position.x + (90.0 + i * 110.0) * facing, gy), i * 0.12)
@@ -919,6 +924,7 @@ func _fire_qi_blast(aim := Vector2.ZERO) -> void:
 		Vfx.zodiac_charge(get_parent(), global_position + Vector2(-26 * facing, -14), facing)
 	else:
 		Vfx.beast_cycle(get_parent(), global_position + Vector2(-20 * facing, -30), facing)
+	get_tree().call_group("level", "weather_surge", "gust")   # kiếm khí thường: gió nổi nhẹ
 
 # ── Lướt ──
 ## Kim Phong Thân: dư ảnh chuyển kim quang khi có skill bất tử lâu
@@ -971,6 +977,7 @@ func _process_dash(delta: float) -> void:
 		Audio.sfx("qi_blast", 1.1)
 		# linh ảnh KỲ LÂN phi nước đại theo đường lướt
 		Vfx.beast(get_parent(), global_position + Vector2(-40 * facing, -30), "ky_lan", facing < 0, Vector2(50 * facing, -16))
+		get_tree().call_group("level", "weather_surge", "lan")
 		for ang in [-0.26, 0.0, 0.26]:
 			var blast := preload("res://scripts/QiBlast.gd").new()
 			blast.setup_vec(Vector2(facing, 0).rotated(ang))

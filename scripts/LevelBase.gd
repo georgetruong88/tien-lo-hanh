@@ -15,9 +15,104 @@ var _world_root: Node2D
 var _paused_menu: Control
 
 func _ready() -> void:
+	add_to_group("level")
 	_world_root = Node2D.new()
 	_world_root.name = "World"
 	add_child(_world_root)
+	# THIÊN ĐỊA DỊ TƯỢNG: tuyệt kĩ đổi sắc trời đất — CanvasModulate nhuộm thế giới
+	# (không phải overlay toàn khung — là ánh sáng môi trường, HUD không bị ảnh hưởng)
+	_canvas_mod = CanvasModulate.new()
+	_canvas_mod.color = Color(1, 1, 1)
+	add_child(_canvas_mod)
+
+var _canvas_mod: CanvasModulate
+var _weather_tw: Tween
+var _wind_t := 0.0   # gió giật sau tuyệt kĩ — mây/sương trôi cuồn cuộn
+
+## DỊ TƯỢNG theo thần thú của tuyệt kĩ: nhuộm sáng thế giới + gió giật + hạt trời
+## ho=Bạch Hổ / vu=Huyền Vũ (mưa) / long=Thanh Long (cuồng phong) / tuoc=Chu Tước (tàn lửa)
+## / lan=Kỳ Lân (kim quang) / gust=kiếm khí thường (chỉ gió)
+func weather_surge(kind := "gust") -> void:
+	var tint := Color(0.97, 0.98, 1.03)
+	match kind:
+		"ho": tint = Color(0.9, 0.9, 1.08)
+		"vu": tint = Color(0.8, 0.88, 1.06)
+		"long": tint = Color(0.86, 1.02, 1.08)
+		"tuoc": tint = Color(1.1, 0.88, 0.8)
+		"lan": tint = Color(1.1, 1.02, 0.84)
+	if _weather_tw and _weather_tw.is_valid():
+		_weather_tw.kill()
+	_weather_tw = create_tween()
+	_weather_tw.tween_property(_canvas_mod, "color", tint, 0.3)
+	_weather_tw.tween_interval(1.5)
+	_weather_tw.tween_property(_canvas_mod, "color", Color(1, 1, 1), 1.5)
+	_wind_t = 2.2
+	if kind != "gust":
+		_sky_burst(kind)
+
+## Hạt trời tràn khung hình theo loại dị tượng — tắt sau ~1.6s rồi tự dọn
+func _sky_burst(kind: String) -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 8
+	add_child(cl)
+	var p := CPUParticles2D.new()
+	p.position = Vector2(640, -30)
+	p.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	p.emission_rect_extents = Vector2(760, 20)
+	p.amount = 70
+	p.lifetime = 1.1
+	match kind:
+		"vu":   # MƯA bất chợt — Huyền Vũ gọi nước
+			p.direction = Vector2(-0.15, 1.0)
+			p.initial_velocity_min = 700.0
+			p.initial_velocity_max = 950.0
+			p.scale_amount_min = 0.8
+			p.scale_amount_max = 1.6
+			p.color = Color(0.6, 0.8, 1.0, 0.65)
+		"tuoc": # TÀN LỬA đỏ rực — Chu Tước thiêu trời
+			p.position = Vector2(640, 750)
+			p.direction = Vector2(0.1, -1.0)
+			p.initial_velocity_min = 140.0
+			p.initial_velocity_max = 320.0
+			p.scale_amount_min = 1.5
+			p.scale_amount_max = 3.0
+			p.color = Color(1.0, 0.5, 0.25, 0.85)
+		"lan":  # KIM QUANG bay lên — Kỳ Lân giáng phúc
+			p.position = Vector2(640, 750)
+			p.direction = Vector2(0, -1.0)
+			p.initial_velocity_min = 90.0
+			p.initial_velocity_max = 220.0
+			p.scale_amount_min = 1.2
+			p.scale_amount_max = 2.4
+			p.color = Color(1.0, 0.88, 0.5, 0.8)
+		"long": # CUỒNG PHONG xanh cuốn ngang trời — Thanh Long quẫy mình
+			p.position = Vector2(-30, 360)
+			p.emission_rect_extents = Vector2(20, 380)
+			p.direction = Vector2(1.0, -0.1)
+			p.initial_velocity_min = 800.0
+			p.initial_velocity_max = 1100.0
+			p.scale_amount_min = 0.8
+			p.scale_amount_max = 1.8
+			p.color = Color(0.6, 0.95, 1.0, 0.5)
+		_:      # "ho" — BỤI TRẮNG cuộn — Bạch Hổ gầm
+			p.position = Vector2(640, 600)
+			p.direction = Vector2(-1.0, -0.25)
+			p.initial_velocity_min = 300.0
+			p.initial_velocity_max = 600.0
+			p.scale_amount_min = 1.6
+			p.scale_amount_max = 3.2
+			p.color = Color(0.95, 0.95, 1.0, 0.5)
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(1, 1, 1, 1))
+	ramp.set_color(1, Color(1, 1, 1, 0))
+	p.color_ramp = ramp
+	p.material = Vfx.add_material()
+	cl.add_child(p)
+	var tw := create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_callback(func () -> void: p.emitting = false)
+	tw.tween_interval(1.3)
+	tw.tween_callback(cl.queue_free)
 
 # ── Nền trời + núi parallax ──
 func build_sky(top: Color, bottom: Color) -> void:
@@ -1004,9 +1099,12 @@ var _last_safe := Vector2.ZERO   # chỗ đứng vững gần nhất — rơi h�
 var _prev_pos := Vector2.ZERO
 
 func _physics_process(delta: float) -> void:
-	# mây/biển mây/sương tự trôi — thế giới sống cả khi đứng yên
+	# mây/biển mây/sương tự trôi — thế giới sống cả khi đứng yên;
+	# GIÓ GIẬT sau tuyệt kĩ: trôi cuồn cuộn gấp bội rồi lặng dần
+	_wind_t = maxf(0.0, _wind_t - delta)
+	var wind := 1.0 + 5.0 * (_wind_t / 2.2)
 	for d in _drift_layers:
-		d[0].motion_offset.x -= d[1] * delta
+		d[0].motion_offset.x -= d[1] * wind * delta
 	if player == null or not is_instance_valid(player):
 		return
 	# is_on_floor() là cache của move_and_slide trước — bỏ qua frame vừa bị dịch xa (teleport)
