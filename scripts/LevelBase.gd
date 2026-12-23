@@ -79,7 +79,6 @@ func build_depth_background(scene := "01") -> void:
 	fl.motion_scale = Vector2(1.45, 1.0)
 	fg.add_child(fl)
 	var fx := 0.0
-	var fi := 0
 	for r in 4:
 		for name in [pfx + "near_%s_01" % scene, pfx + "near_%s_04" % scene]:
 			var tex: Texture2D = load(BG + name + ".png")
@@ -88,16 +87,13 @@ func build_depth_background(scene := "01") -> void:
 			var s := Sprite2D.new()
 			s.texture = tex
 			s.centered = false
-			# xen kẽ: cột CAO quét qua cả khung hình / bụi thấp lấn mép dưới
-			var tall := fi % 3 == 0
-			s.scale = Vector2.ONE * (2.1 if tall else 1.25)
-			# cột cao: chân dưới đáy khung, thân xuyên qua đỉnh; bụi thấp: lấn mép dưới
-			var py := (760.0 - tex.get_height() * 2.1) if tall else 575.0
-			s.position = Vector2(fx, py)
-			s.modulate = Color(0.22, 0.2, 0.3, 0.92)   # silhouette SẪM — khung tối ôm lấy sân khấu sáng
+			# CHỈ bụi thấp lấn mép dưới — cột cao quét cả khung đã BỎ
+			# (playtest chủ game: che mất hành động)
+			s.scale = Vector2.ONE * 1.25
+			s.position = Vector2(fx, 575.0)
+			s.modulate = Color(0.22, 0.2, 0.3, 0.85)   # silhouette SẪM — khung tối ôm sân khấu sáng
 			fl.add_child(s)
-			fx += tex.get_width() * s.scale.x + (900.0 if tall else 650.0)
-			fi += 1
+			fx += tex.get_width() * s.scale.x + 650.0
 	fl.motion_mirroring = Vector2(fx, 0)
 
 	# SƯƠNG trôi — 3 dải mềm, mỗi dải tốc độ/độ cao riêng, ôm mặt đường và đáy khung

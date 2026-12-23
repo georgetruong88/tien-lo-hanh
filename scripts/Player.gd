@@ -292,13 +292,26 @@ func _start_attack() -> void:
 	_spr.speed_scale = clip_len / ATTACK_TIME
 	Audio.sfx("slash")
 	_spawn_afterimage(Color(1, 1, 1, 0.5))
-	# vệt chém kiếm khí trước mặt
-	Vfx.spawn(get_parent(), "xf_moon_arc", global_position + Vector2(40 * facing, -8),
-		{"color": QI, "scale": 0.5, "fps": 30, "anchor": "forward", "flip": facing < 0, "add": false})
+	# ── vệt chém ĐA LỚP "phép thuật" (playtest chủ game: cần flashy hơn):
+	# arc đặc (giữ hình trên nền sáng) + echo năng lượng to hơn + viền VÀNG lệch góc
+	# + sao lấp lánh lơ lửng + loé sáng điểm — mỗi lớp lệch nhẹ góc/fps cho cảm giác sống
+	var ap := global_position + Vector2(40 * facing, -8)
+	Vfx.spawn(get_parent(), "xf_moon_arc", ap,
+		{"color": QI, "scale": 0.52, "fps": 30, "anchor": "forward", "flip": facing < 0, "add": false})
+	var echo := Vfx.spawn(get_parent(), "xf_moon_arc", ap,
+		{"color": Color(0.72, 1.0, 0.95, 0.85), "scale": 0.64, "fps": 25, "anchor": "forward", "flip": facing < 0})
+	if echo:
+		echo.rotation = -0.07 * facing
+	var rim := Vfx.spawn(get_parent(), "xf_moon_arc", ap + Vector2(6 * facing, 2),
+		{"color": Color(1.0, 0.85, 0.48, 0.7), "scale": 0.56, "fps": 21, "anchor": "forward", "flip": facing < 0})
+	if rim:
+		rim.rotation = 0.1 * facing
+	Vfx.glints(get_parent(), ap + Vector2(10 * facing, -2), Color(0.8, 1.0, 0.95), 9, 150.0)
+	Vfx.light_pulse(get_parent(), ap, QI, 1.3, 0.2, 0.7)
 	# Lợi Kiếm: lõi trắng cháy sáng chồng lên vệt chém, lớn theo rank
 	var se := Game.rank("sharp_edge")
 	if se > 0:
-		Vfx.spawn(get_parent(), "xf_moon_arc", global_position + Vector2(40 * facing, -8),
+		Vfx.spawn(get_parent(), "xf_moon_arc", ap,
 			{"color": Color(1, 1, 1, 0.85), "scale": 0.5 + 0.05 * se, "fps": 34, "anchor": "forward", "flip": facing < 0})
 
 func _apply_attack_hit() -> void:

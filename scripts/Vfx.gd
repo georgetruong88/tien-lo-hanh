@@ -142,6 +142,47 @@ static func sparks(parent: Node, pos: Vector2, color: Color, n := 10, speed := 2
 	p.global_position = pos
 	p.finished.connect(p.queue_free)
 
+## Lấp lánh phép thuật — hạt sao toé ra LƠ LỬNG rồi lịm (không rơi như tia lửa rèn)
+static func glints(parent: Node, pos: Vector2, color: Color, n := 8, speed := 130.0) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var p := CPUParticles2D.new()
+	p.one_shot = true
+	p.emitting = true
+	p.explosiveness = 1.0
+	p.amount = n
+	p.lifetime = 0.45
+	p.spread = 180.0
+	p.gravity = Vector2.ZERO
+	p.initial_velocity_min = speed * 0.3
+	p.initial_velocity_max = speed
+	p.damping_min = 170.0
+	p.damping_max = 280.0
+	p.scale_amount_min = 1.0
+	p.scale_amount_max = 2.6
+	p.color = color
+	var ramp := Gradient.new()   # loé trắng → lịm dần
+	ramp.set_color(0, Color(1, 1, 1, 1.0))
+	ramp.add_point(0.35, Color(1, 1, 1, 0.9))
+	ramp.set_color(1, Color(1, 1, 1, 0.0))
+	p.color_ramp = ramp
+	p.material = add_material()
+	p.z_index = 22
+	parent.add_child(p)
+	p.global_position = pos
+	p.finished.connect(p.queue_free)
+
+## Loé sáng điểm — PointLight2D bùng lên rồi tắt, tự huỷ (đòn đánh/va chạm lớn)
+static func light_pulse(parent: Node, pos: Vector2, color: Color, energy := 1.4, time := 0.22, size := 0.8) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var l := point_light(color, size, energy)
+	parent.add_child(l)
+	l.global_position = pos
+	var tw := l.create_tween()
+	tw.tween_property(l, "energy", 0.0, time).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(l.queue_free)
+
 ## opts: color, scale, fps, flip(bool), anchor("center"/"forward"/"bottom"), z
 static func spawn(parent: Node, sheet: String, pos: Vector2, opts := {}) -> AnimatedSprite2D:
 	if parent == null or not parent.is_inside_tree():
