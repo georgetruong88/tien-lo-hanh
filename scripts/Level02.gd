@@ -79,6 +79,9 @@ func _ready() -> void:
 	mob_at(m5 - 200, BAT)
 	mob_at(m5 + 80, SWORD)
 	mob_at(m5 + 340, FOX)
+	# YÊU QUÁI rừng tre: thiềm dư yêu (cóc) + đào yêu (tinh cây đào)
+	mob_at(m5 - 420, {"frames_path": "res://assets/frames/mob_toad.tres", "max_health": 95.0, "attack_damage": 14.0, "move_speed": 55.0, "col_size": Vector2(52, 44), "sprite_scale": 0.85})
+	mob_at(m3 + 420, {"frames_path": "res://assets/frames/mob_peachspirit.tres", "max_health": 50.0, "attack_damage": 13.0, "move_speed": 130.0, "chase_mult": 1.5, "col_size": Vector2(38, 46), "sprite_scale": 0.8})
 	add_checkpoint(cursor_x - 100)
 
 	# ═══ Hồi 4 — RA KHỎI CỐC: trận pháp cuối + nước rút ═══

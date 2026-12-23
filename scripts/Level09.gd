@@ -98,6 +98,9 @@ func _ready() -> void:
 	decorate(r4, cursor_x, DECOS, 440.0)
 	mob_at(m4 - 120, WOLF)
 	mob_at(m4 + 160, JIANG)
+	# MA QUỶ chặn thang trời: huyết quỷ (quỷ đỏ bay) + ma hồ
+	mob_at(m2 + 380, {"frames_path": "res://assets/frames/mob_ghost.tres", "flies": true, "max_health": 120.0, "attack_damage": 24.0, "sprite_scale": 0.9, "col_size": Vector2(44, 56), "detect_range": 400.0, "tint": Color(1.0, 0.45, 0.5)})
+	mob_at(m3 + 360, {"frames_path": "res://assets/frames/mob_foxdemon.tres", "max_health": 170.0, "attack_damage": 24.0, "move_speed": 140.0, "chase_mult": 1.4, "col_size": Vector2(48, 56), "sprite_scale": 0.95, "tint": Color(1.0, 0.6, 0.65)})
 	spawn_pickup(Vector2(m4 + 400, 500), Pickup.Kind.LINH_KHI, 36)
 
 	# ═══ BOSS MÀN: KIẾM LINH VƯƠNG — rơi 【Kiếm Vũ Quyết】 ═══

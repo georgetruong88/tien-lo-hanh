@@ -89,6 +89,9 @@ func _ready() -> void:
 	decorate(r4, cursor_x, DECOS, 430.0)
 	mob_at(m6 - 80, JIANG)
 	mob_at(m6 + 240, FOX)
+	# THỦY QUỶ biển mây — yokai nước lượn giữa trời
+	mob_at(m2 + 300, {"frames_path": "res://assets/frames/mob_waterghost.tres", "flies": true, "max_health": 90.0, "attack_damage": 18.0, "sprite_scale": 0.85, "col_size": Vector2(44, 52), "detect_range": 380.0})
+	mob_at(m4 + 380, {"frames_path": "res://assets/frames/mob_waterghost.tres", "flies": true, "max_health": 90.0, "attack_damage": 18.0, "sprite_scale": 0.85, "col_size": Vector2(44, 52), "detect_range": 380.0})
 	spawn_pickup(Vector2(m6 + 430, 500), Pickup.Kind.LINH_KHI, 32)
 
 	# ═══ BOSS MÀN: GIAO LONG VÂN HẢI — rơi 【Ngự Kiếm Quyết】 ═══

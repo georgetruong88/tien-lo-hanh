@@ -61,6 +61,9 @@ func _ready() -> void:
 	var m3 := seg_run(700)
 	add_spring(m3 - 120)
 	mob_at(m3 + 160, SWORD)
+	# THÂY MA vách đỏ: khô lâu binh trồi từ đất táng
+	mob_at(m2 + 420, {"frames_path": "res://assets/frames/mob_skeleton.tres", "max_health": 100.0, "attack_damage": 16.0, "move_speed": 75.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
+	mob_at(m1 - 420, {"frames_path": "res://assets/frames/mob_skeleton.tres", "max_health": 100.0, "attack_damage": 16.0, "move_speed": 75.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
 	# bệ kín đáo trên cao — linh thạch
 	add_ground(cursor_x - 380, 400, 120, 28, PLAT)
 	add_ground(cursor_x - 180, 290, 120, 28, PLAT)

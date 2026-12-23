@@ -80,6 +80,9 @@ func _ready() -> void:
 	_vent(r3 + 1340, 0.6)
 	mob_at(m3 - 420, DOLL)
 	mob_at(m3 + 180, TROOP)
+	# NHỤC KHÔI (biobot): xác cương thi + khô lâu bị Cơ Quan Môn cấy máy — thí nghiệm tà đạo
+	mob_at(m3 - 150, {"frames_path": "res://assets/frames/mob_jiangshi.tres", "mechanical": true, "max_health": 190.0, "attack_damage": 24.0, "move_speed": 76.0, "col_size": Vector2(44, 60), "sprite_scale": 0.95, "tint": Color(0.72, 1.0, 0.68)})
+	mob_at(m1 + 560, {"frames_path": "res://assets/frames/mob_skeleton.tres", "mechanical": true, "max_health": 160.0, "attack_damage": 23.0, "move_speed": 85.0, "col_size": Vector2(40, 60), "sprite_scale": 0.95, "tint": Color(0.8, 0.95, 0.75)})
 	spawn_pickup(Vector2(m3, 500), Pickup.Kind.DAN_DUOC, 60)
 	seg_gap(150)
 	seg_plats(4, 115, 130, 425, 85)

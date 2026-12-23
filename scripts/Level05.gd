@@ -32,6 +32,9 @@ func _ready() -> void:
 	var m2 := seg_run(820)
 	mob_at(m2 - 80, JIANG)
 	mob_at(m2 + 260, BAT)
+	# OÁN LINH cổ tự: quỷ tím vất vưởng + khô lâu thủ hộ mộ tháp
+	mob_at(m1 + 520, {"frames_path": "res://assets/frames/mob_ghost.tres", "flies": true, "max_health": 80.0, "attack_damage": 17.0, "sprite_scale": 0.85, "col_size": Vector2(44, 56), "detect_range": 360.0, "tint": Color(0.8, 0.6, 1.0)})
+	mob_at(m2 + 420, {"frames_path": "res://assets/frames/mob_skeleton.tres", "max_health": 115.0, "attack_damage": 17.0, "move_speed": 78.0, "col_size": Vector2(40, 60), "sprite_scale": 0.92})
 	add_checkpoint(cursor_x - 90)
 
 	# ═══ Hồi 2 — SÂN NGOÀI: Lâm Tố Tố + trận pháp giữ cổng ═══

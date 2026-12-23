@@ -1,0 +1,86 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_attack_frames/xf_mob_waterghost_attack_00.png" id="1_g6m2t"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_attack_frames/xf_mob_waterghost_attack_01.png" id="2_3vsuf"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_attack_frames/xf_mob_waterghost_attack_02.png" id="3_b45ij"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_death_frames/xf_mob_waterghost_death_00.png" id="4_8pw3m"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_death_frames/xf_mob_waterghost_death_01.png" id="5_mvqr8"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_death_frames/xf_mob_waterghost_death_02.png" id="6_0iroa"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_death_frames/xf_mob_waterghost_death_03.png" id="7_l5yjx"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_hurt_frames/xf_mob_waterghost_hurt_00.png" id="8_qanm4"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_idle_frames/xf_mob_waterghost_idle_00.png" id="9_e7ift"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_idle_frames/xf_mob_waterghost_idle_01.png" id="10_2b2u1"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_idle_frames/xf_mob_waterghost_idle_02.png" id="11_mbx1b"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_move_frames/xf_mob_waterghost_move_00.png" id="12_6ajvd"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_move_frames/xf_mob_waterghost_move_01.png" id="13_o7dg2"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_waterghost_move_frames/xf_mob_waterghost_move_02.png" id="14_oav7l"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_g6m2t")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_3vsuf")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_b45ij")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_8pw3m")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_mvqr8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_0iroa")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_l5yjx")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_qanm4")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_e7ift")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_2b2u1")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_mbx1b")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_6ajvd")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_o7dg2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_oav7l")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 9.0
+}]

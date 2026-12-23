@@ -53,7 +53,8 @@ func _run() -> void:
 	for m in ["wolf", "bat", "swordspirit", "foxfire", "treant", "jiangshi",
 			"golem", "paperdoll", "soldier", "thunderbird", "ghost",
 			"toad", "foxdemon",    # linh ảnh Huyền Vũ / Kỳ Lân (hologram)
-			"snake", "peachspirit"]:   # linh ảnh 12 con giáp: Tỵ / Mùi
+			"snake", "peachspirit",    # linh ảnh 12 con giáp: Tỵ / Mùi
+			"skeleton", "waterghost"]: # zombie Khô Lâu / yokai Thủy Quỷ (12/2026)
 		_gen_mob(m)
 
 	# ── Boss phụ (mỗi màn một boss, 12/2026): ninetail + jiaolong ──
