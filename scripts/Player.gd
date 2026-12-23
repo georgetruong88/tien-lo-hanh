@@ -406,6 +406,7 @@ func _physics_process(delta: float) -> void:
 			_sword_rain()             # Thiên Ngoại Kiếm Vũ — trên không, XUỐNG + Kiếm khí
 		else:
 			_fire_qi_blast(_aim_vector(up_held, int(dir)))
+	_tick_bikip(delta)   # bí kíp phím đạo — cả bàn phím là kho chiêu
 	if Input.is_action_just_pressed("dash") and Game.can_dash and dash_cd <= 0.0:
 		if not is_on_floor() and up_held and Game.has_artifact("ngu_kiem_quyet") and Game.qi > 8.0:
 			_mount_sword()            # Ngự Kiếm Phi Hành — trên không, LÊN + Lướt
@@ -858,6 +859,127 @@ func _rain_strike(pos: Vector2, delay: float) -> void:
 			var d: Vector2 = e.global_position - pos
 			if absf(d.x) < 70.0 and absf(d.y) < 120.0:
 				e.take_damage(dmg, signi(int(d.x)) if d.x != 0.0 else facing)
+
+# ════════ BÍ KÍP PHÍM ĐẠO — mỗi phím trống một chiêu, mở dần theo tiến trình ════════
+var _bk_cd := {}   # letter -> thời gian hồi còn lại
+
+func _tick_bikip(delta: float) -> void:
+	for k in _bk_cd.keys():
+		_bk_cd[k] = maxf(0.0, _bk_cd[k] - delta)
+	for k in Game.KEY_SKILLS:
+		if Input.is_action_just_pressed("bk_" + k) and Game.key_skills.get(k, false) \
+				and _bk_cd.get(k, 0.0) <= 0.0 and not _dead:
+			_cast_bikip(k)
+			break
+
+func _cast_bikip(k: String) -> void:
+	var meta: Dictionary = Game.KEY_SKILLS[k]
+	var gp := global_position
+	match k:
+		"r":   # Liệt Diễm Phá — bùng lửa trước mặt
+			if not Game.spend_qi(18.0): return
+			_bk_cd[k] = 6.0
+			Vfx.spawn(get_parent(), "xf_gale_vortex", gp + Vector2(90 * facing, -10), {"color": Color(1.2, 0.5, 0.3), "scale": 0.7, "fps": 32})
+			Vfx.light_pulse(get_parent(), gp + Vector2(90 * facing, -10), Color(1.2, 0.5, 0.3), 1.6, 0.3, 0.9)
+			get_tree().call_group("level", "weather_surge", "tuoc")
+			_aoe_dmg(gp + Vector2(100 * facing, 0), 130.0, 30.0 * Game.sword_mult())
+		"f":   # Phong Nhận Song Phi — kiếm khí HAI hướng
+			if not Game.spend_qi(16.0): return
+			_bk_cd[k] = 5.0
+			for d in [1, -1]:
+				var bl := preload("res://scripts/QiBlast.gd").new()
+				bl.setup(d)
+				bl.global_position = gp + Vector2(36 * d, -10)
+				get_parent().add_child(bl)
+		"g":   # Giáng Lôi — sét đánh địch gần nhất
+			if not Game.spend_qi(20.0): return
+			_bk_cd[k] = 7.0
+			var tgt := _nearest_foe(520.0)
+			if tgt:
+				Game.flash(Color(0.9, 0.95, 1.0), 0.22, 0.3)
+				Vfx.spawn(get_parent(), "xf_sword_rain", tgt.global_position + Vector2(0, 30), {"color": Color(0.8, 0.9, 1.0), "scale": 0.7, "fps": 30, "anchor": "bottom"})
+				Vfx.light_pulse(get_parent(), tgt.global_position, Color(0.85, 0.92, 1.0), 2.0, 0.3, 1.0)
+				tgt.take_damage(36.0 * Game.qi_blast_mult(), facing)
+		"b":   # Bạo Khí Trường — nổ khí quanh thân
+			if not Game.spend_qi(22.0): return
+			_bk_cd[k] = 7.0
+			Vfx.spawn(get_parent(), "xf_gale_vortex", gp, {"color": Color(0.7, 0.95, 1.0), "scale": 0.8, "fps": 30})
+			shake(0.3)
+			_aoe_dmg(gp, 110.0, 18.0 * Game.qi_blast_mult())
+		"h":   # Hồi Xuân Thuật
+			if not Game.spend_qi(45.0): return
+			_bk_cd[k] = 16.0
+			Game.heal(Game.max_hp * 0.3)
+			Vfx.spawn(get_parent(), "xf_ascend", gp + Vector2(0, 36), {"color": Color(0.6, 1.0, 0.7), "scale": 0.5, "fps": 24, "anchor": "bottom"})
+		"m":   # Mê Ảnh Phân Thân
+			if not Game.spend_qi(20.0): return
+			_bk_cd[k] = 9.0
+			invuln = maxf(invuln, 1.0)
+			for i in 4:
+				_spawn_afterimage(Color(0.7, 0.9, 1.0, 0.55))
+		"u":   # Uy Long Hống — gầm chấn lùi
+			if not Game.spend_qi(25.0): return
+			_bk_cd[k] = 9.0
+			shake(0.5)
+			Game.hitstop(0.05)
+			Vfx.light_pulse(get_parent(), gp, Color(1.0, 0.8, 0.5), 2.0, 0.4, 1.3)
+			_aoe_dmg(gp, 220.0, 6.0)
+		"o":   # Oanh Thiên Chưởng — dội lên trời
+			if not Game.spend_qi(26.0): return
+			_bk_cd[k] = 7.0
+			var ua := Vfx.spawn(get_parent(), "xf_moon_arc", gp + Vector2(0, -70), {"color": Color(1.0, 0.9, 0.6), "scale": 0.8, "fps": 26})
+			if ua: ua.rotation = -PI / 2.0
+			_aoe_dmg(gp + Vector2(0, -110), 120.0, 30.0 * Game.sword_mult())
+		"n":   # Ngũ Lôi Oanh Đỉnh — 5 đạo giáng phía trước
+			if not Game.spend_qi(38.0): return
+			_bk_cd[k] = 12.0
+			get_tree().call_group("level", "weather_surge", "long")
+			for i in 5:
+				_rain_strike(Vector2(gp.x + (70.0 + i * 100.0) * facing, gp.y + 60.0), i * 0.1)
+		"i":   # Ẩn Nhẫn Thuật
+			if not Game.spend_qi(24.0): return
+			_bk_cd[k] = 12.0
+			invuln = maxf(invuln, 2.0)
+			_spr.modulate.a = 0.4
+			var tw := create_tween()
+			tw.tween_interval(1.8)
+			tw.tween_property(_spr, "modulate:a", 1.0, 0.25)
+		"y":   # Nguyệt Hoa Chú — hút linh lực trời đất
+			_bk_cd[k] = 20.0
+			Game.restore_qi(40.0)
+			Vfx.glints(get_parent(), gp + Vector2(0, -20), Color(0.8, 0.95, 1.0), 16, 200.0)
+		"v":   # Vạn Vật Trì Hoãn — thời gian chậm
+			if not Game.spend_qi(30.0): return
+			_bk_cd[k] = 18.0
+			Engine.time_scale = 0.55
+			var tm := get_tree().create_timer(1.6, true, false, true)
+			tm.timeout.connect(func () -> void: Engine.time_scale = 1.0)
+		"z":   # Tọa Vong Hoán Nguyên — đốt khí huyết đổi linh lực
+			_bk_cd[k] = 15.0
+			Game.take_damage(Game.max_hp * 0.15)
+			Game.restore_qi(Game.max_qi)
+			Vfx.light_pulse(get_parent(), gp, Color(1.0, 0.5, 0.5), 1.4, 0.3, 0.8)
+		"q":   # Quy Tức Thuật — nhập định tức thì
+			_bk_cd[k] = 10.0
+			_idle_t = 5.0
+			resting = true
+	_tech_popup(meta.name)
+
+func _aoe_dmg(center: Vector2, radius: float, dmg: float) -> void:
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Node2D and e.has_method("take_damage") and e.global_position.distance_to(center) <= radius:
+			e.take_damage(dmg, signi(int(e.global_position.x - center.x)) if e.global_position.x != center.x else facing)
+
+func _nearest_foe(rng: float) -> Node2D:
+	var best: Node2D = null
+	var bd := rng
+	for e in get_tree().get_nodes_in_group("enemy"):
+		if e is Node2D and e.has_method("take_damage") and not e.get("_dead"):
+			var d: float = e.global_position.distance_to(global_position)
+			if d < bd:
+				bd = d
+				best = e
+	return best
 
 # ════════ TAM TẠNG PHÁP QUYỂN (Tây Du Ký) — phép kích hoạt ngẫu nhiên ════════
 var _cdv_t := 0.0   # Cân Đẩu Vân: tăng tốc tạm

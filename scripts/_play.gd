@@ -18,5 +18,7 @@ func _initialize() -> void:
 	# Phong Lôi Châu/Lưu Tinh Phiến/Kiếm Vũ Quyết đoạt từ boss L8/L5/L9
 	g.artifacts = {"tran_nhac_an": true, "kiem_tran_do": true, "ngu_kiem_quyet": true,
 		"dia_sat_72": true, "thien_cang_36": true, "sa_mon_18": true}   # thử cả 3 pháp quyển
+	for k in g.KEY_ORDER:   # mở toàn bộ bí kíp phím để thử
+		g.key_skills[k] = true
 	print("[play] vao Level%s voi canh gioi %s, %d Dao diem chua tieu" % [lv, g.REALMS[g.realm_index], g.skill_points])
 	change_scene_to_file("res://scenes/levels/Level%s.tscn" % lv)

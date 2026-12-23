@@ -453,6 +453,7 @@ func _die() -> void:
 	Audio.cue("cue_victory")
 	get_tree().call_group("player", "shake", 0.8)
 	Game.hitstop(0.12)
+	Game.grant_key_skill()   # hạ boss lĩnh ngộ thêm một bí kíp phím
 	if drop_artifact != "" and not Game.has_artifact(drop_artifact):
 		var p := Pickup.new()
 		p.kind = Pickup.Kind.PHAP_BAO

@@ -133,6 +133,7 @@ func _build_menu() -> void:
 	if Game.has_save():
 		_add_button(vb, "Tiếp tục", _on_continue)
 	_add_button(vb, "Bắt đầu tu luyện", _on_start)
+	_add_button(vb, "Cửu Cửu · 81 Nạn", _on_tribulation)
 	_add_button(vb, "Hướng dẫn", _on_howto)
 	_add_button(vb, "Thoát", _on_quit)
 
@@ -181,6 +182,13 @@ func _start_new() -> void:
 	Game.reset_run()
 	Game.intro_seen = false   # ván mới từ menu: xem lại cốt truyện mở đầu
 	Game.change_scene("res://scenes/levels/Level01.tscn")
+
+## 81 Nạn: mang theo tu vi từ save (nếu có) — tiếp tục từ nạn đã lưu
+func _on_tribulation() -> void:
+	if Game.has_save():
+		Game.load_run()
+	Game.intro_seen = true
+	Game.change_scene("res://scenes/levels/Tribulation.tscn")
 
 func _on_howto() -> void:
 	var dlg := AcceptDialog.new()

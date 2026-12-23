@@ -104,6 +104,71 @@ const ARTIFACTS := {
 # ── Phép đã lĩnh ngộ theo trường phái (ds/tc/sm -> mảng index) ──
 var phep_learned := {"ds": [], "tc": [], "sm": []}
 
+# ── Cửu Cửu 81 Nạn (Tây Du Ký) — nạn hiện tại ──
+var trib_index := 1
+
+# ── BÍ KÍP PHÍM ĐẠO: cả bàn phím là kho chiêu — mỗi phím trống một bí kíp,
+# lĩnh ngộ dần theo ĐỘT PHÁ cảnh giới + HẠ BOSS (thứ tự cố định) ──
+const KEY_SKILLS := {
+	"r": {"key": KEY_R, "name": "Liệt Diễm Phá", "desc": "bùng lửa trước mặt"},
+	"f": {"key": KEY_F, "name": "Phong Nhận Song Phi", "desc": "kiếm khí hai hướng"},
+	"g": {"key": KEY_G, "name": "Giáng Lôi Thuật", "desc": "sét đánh địch gần nhất"},
+	"b": {"key": KEY_B, "name": "Bạo Khí Trường", "desc": "nổ khí quanh thân"},
+	"h": {"key": KEY_H, "name": "Hồi Xuân Thuật", "desc": "hồi 30% khí huyết"},
+	"m": {"key": KEY_M, "name": "Mê Ảnh Phân Thân", "desc": "phân thân né đòn"},
+	"u": {"key": KEY_U, "name": "Uy Long Hống", "desc": "gầm chấn lùi mọi địch"},
+	"o": {"key": KEY_O, "name": "Oanh Thiên Chưởng", "desc": "chưởng dội lên trời"},
+	"n": {"key": KEY_N, "name": "Ngũ Lôi Oanh Đỉnh", "desc": "5 đạo lôi giáng phía trước"},
+	"i": {"key": KEY_I, "name": "Ẩn Nhẫn Thuật", "desc": "ẩn thân 2 giây"},
+	"y": {"key": KEY_Y, "name": "Nguyệt Hoa Chú", "desc": "hút linh lực trời đất"},
+	"v": {"key": KEY_V, "name": "Vạn Vật Trì Hoãn", "desc": "thời gian chậm lại"},
+	"z": {"key": KEY_Z, "name": "Tọa Vong Hoán Nguyên", "desc": "đốt khí huyết đổi linh lực"},
+	"q": {"key": KEY_Q, "name": "Quy Tức Thuật", "desc": "nhập định tức thì"},
+}
+const KEY_ORDER := ["r", "f", "g", "b", "h", "m", "u", "o", "n", "i", "y", "v", "z", "q"]
+var key_skills := {}   # letter -> true
+
+func grant_key_skill() -> void:
+	for k in KEY_ORDER:
+		if not key_skills.get(k, false):
+			key_skills[k] = true
+			var meta: Dictionary = KEY_SKILLS[k]
+			Audio.cue("cue_discovery")
+			_artifact_toast_text("Lĩnh ngộ bí kíp 【phím %s】 %s" % [k.to_upper(), meta.name], meta.desc)
+			return
+
+## Toast chữ tự do (bí kíp phím) — cùng phong cách toast pháp bảo
+func _artifact_toast_text(title: String, sub: String) -> void:
+	var cl := CanvasLayer.new()
+	cl.layer = 60
+	add_child(cl)
+	var vb := VBoxContainer.new()
+	vb.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	vb.offset_top = 86
+	vb.offset_left = -340
+	vb.offset_right = 340
+	cl.add_child(vb)
+	var t := Label.new()
+	t.text = title
+	t.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	t.add_theme_font_size_override("font_size", 26)
+	t.add_theme_color_override("font_color", Color(0.75, 1.0, 0.85))
+	t.add_theme_constant_override("outline_size", 6)
+	t.add_theme_color_override("font_outline_color", Color(0.08, 0.2, 0.12))
+	vb.add_child(t)
+	var d := Label.new()
+	d.text = sub
+	d.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	d.add_theme_font_size_override("font_size", 16)
+	d.add_theme_color_override("font_color", Color(0.85, 0.95, 1.0))
+	d.add_theme_constant_override("outline_size", 4)
+	d.add_theme_color_override("font_outline_color", Color(0.1, 0.1, 0.2))
+	vb.add_child(d)
+	var tw := cl.create_tween()
+	tw.tween_interval(3.6)
+	tw.tween_property(vb, "modulate:a", 0.0, 0.7)
+	tw.tween_callback(cl.queue_free)
+
 ## Lĩnh ngộ một phép chưa biết (hết bộ thì ôn lại phép cũ) — trả về chuỗi hiển thị
 func learn_phep(school: String) -> String:
 	var lst: Array = Phep.list_of(school)
@@ -287,6 +352,8 @@ func save_run(force := false) -> void:
 	cf.set_value("run", "skill_ranks", skill_ranks)
 	cf.set_value("run", "artifacts", artifacts)
 	cf.set_value("run", "phep_learned", phep_learned)
+	cf.set_value("run", "trib_index", trib_index)
+	cf.set_value("run", "key_skills", key_skills)
 	cf.save(SAVE)
 
 ## Khôi phục mốc đã lưu (hồi đầy máu/linh lực). Trả false nếu chưa có save.
@@ -303,6 +370,8 @@ func load_run() -> bool:
 	skill_ranks = cf.get_value("run", "skill_ranks", {})
 	artifacts = cf.get_value("run", "artifacts", {})
 	phep_learned = cf.get_value("run", "phep_learned", {"ds": [], "tc": [], "sm": []})
+	trib_index = cf.get_value("run", "trib_index", 1)
+	key_skills = cf.get_value("run", "key_skills", {})
 	refresh_caps(true)
 	skills_changed.emit()
 	stats_changed.emit()
@@ -359,6 +428,9 @@ func _setup_input() -> void:
 	_bind("interact",   [KEY_E, KEY_ENTER])
 	_bind("pause",      [KEY_ESCAPE, KEY_P])
 	_bind("skills",     [KEY_T, KEY_TAB])
+	# bí kíp phím đạo — mỗi phím trống một chiêu (mở dần)
+	for k in KEY_SKILLS:
+		_bind("bk_" + k, [KEY_SKILLS[k].key])
 
 func _bind(action: String, keys: Array) -> void:
 	if InputMap.has_action(action):
@@ -406,6 +478,7 @@ func _advance_realm() -> void:
 	cultivation_needed *= 1.65   # màn dài: thu nhập linh khí ~4× → giữ nhịp đột phá ~1 lần/màn
 	# Thăng cảnh giới → tăng tiềm lực (hồi đầy) + thưởng Đạo điểm
 	skill_points += POINTS_PER_BREAKTHROUGH
+	grant_key_skill()   # mỗi đột phá lĩnh ngộ thêm một bí kíp phím
 	refresh_caps(true)
 	Audio.sfx("breakthrough")
 	flash(Color(1.0, 0.88, 0.5), 0.32, 0.55)   # chớp vàng kim — đột phá cảnh giới
@@ -519,6 +592,8 @@ func reset_run() -> void:
 	skill_points = START_SKILL_POINTS
 	artifacts = {}
 	phep_learned = {"ds": [], "tc": [], "sm": []}
+	trib_index = 1
+	key_skills = {}
 	checkpoint_level = ""
 	checkpoint_pos = Vector2.ZERO
 	refresh_caps(true)
