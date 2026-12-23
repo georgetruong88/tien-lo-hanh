@@ -444,6 +444,12 @@ func _die() -> void:
 	_dead = true
 	_state = "dead"
 	velocity = Vector2.ZERO
+	# TẮT khối va chạm ngay — xác boss vô hình từng chặn MC kẹt trong đấu trường
+	for c in get_children():
+		if c is CollisionShape2D:
+			c.set_deferred("disabled", true)
+		elif c is Area2D:
+			c.set_deferred("monitoring", false)
 	Audio.cue("cue_victory")
 	get_tree().call_group("player", "shake", 0.8)
 	Game.hitstop(0.12)
@@ -467,7 +473,8 @@ func _die() -> void:
 	tw.tween_property(_spr, "modulate:a", 0.0, 1.0)
 	tw.tween_callback(func () -> void:
 		_bar_cl.visible = false
-		defeated.emit())
+		defeated.emit()
+		queue_free())   # dọn xác — node boss không ở lại chắn đường
 
 func _nearest_player() -> Node2D:
 	var a := get_tree().get_nodes_in_group("player")

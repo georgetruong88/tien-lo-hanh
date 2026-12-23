@@ -559,28 +559,48 @@ func _start_attack(up := false, h := 0) -> void:
 	if is_on_floor() and _atk_aim.y == 0.0:
 		velocity.x += facing * 130.0
 	var anim := "attack"
-	if stage == 1 and _spr.sprite_frames.has_animation("combo"):
-		anim = "combo"                                    # nhịp 2: ĐÂM lao tới (Yến bước)
+	if stage == 1:
+		# nhịp 2: ĐÂM lao tới (Yến bước) — đạo bào biến thể không có clip combo thì dùng thế lướt
+		anim = "combo" if _spr.sprite_frames.has_animation("combo") else \
+			("dash" if _spr.sprite_frames.has_animation("dash") else "attack")
 		_atk_mult = 1.1
-		velocity.x += facing * 160.0
+		velocity.x += facing * 260.0   # lao hẳn tới — nhịp đâm phải THẤY khác nhịp chém
 	elif stage == 2:
 		_atk_mult = 1.35                                  # nhịp 3: HẤT LÊN kết chuỗi
-		_atk_aim = Vector2(facing, -0.45).normalized()
-		_atk_offset = Vector2(46 * facing, -34)
+		_atk_aim = Vector2(facing, -0.7).normalized()
+		_atk_offset = Vector2(44 * facing, -40)
+		velocity.y = -200.0                               # nhún chân theo nhát hất
 		_tech_popup("Thanh Long Xuất Thủy")
 	_play_once(anim)
 	# ép clip kết thúc đúng lúc luật chém kết thúc (0.40s)
 	var clip_len := _spr.sprite_frames.get_frame_count(anim) \
 		/ _spr.sprite_frames.get_animation_speed(anim)
 	_spr.speed_scale = clip_len / ATTACK_TIME
-	if _atk_sweep or stage != 1:
-		Audio.sfx("slash")
-	else:
-		Audio.sfx("slash", 1.15)
+	match stage:
+		1: Audio.sfx("slash", 1.2)    # đâm — xé gió cao hơn
+		2: Audio.sfx("slash", 0.82)   # hất — nặng tay hơn
+		_: Audio.sfx("slash")
 	_spawn_afterimage(Color(1, 1, 1, 0.5))
-	_strike_vfx(_atk_aim)
-	if stage == 2:
-		Vfx.glints(get_parent(), global_position + Vector2(40 * facing, -30), Color(1.0, 0.92, 0.6), 12, 200.0)
+	if stage == 1:
+		# vệt ĐÂM: tia xuyên kéo dài (kéo giãn arc thành mũi lao) thay vì vòng cung
+		_spawn_afterimage(Color(0.8, 1.0, 0.95, 0.45))
+		var thrust := Vfx.spawn(get_parent(), "xf_moon_arc",
+			global_position + Vector2(52 * facing, -8),
+			{"color": Color(0.85, 1.0, 0.95), "scale": 0.6, "fps": 32, "anchor": "forward", "flip": facing < 0})
+		if thrust:
+			thrust.scale = Vector2(thrust.scale.x * 1.6, thrust.scale.y * 0.45)
+	elif stage == 2:
+		# vệt HẤT: vòng cung VÀNG lớn vút lên + sao toé — nhát kết chuỗi rõ ràng là đòn khác
+		var up_arc := Vfx.spawn(get_parent(), "xf_moon_arc",
+			global_position + Vector2(36 * facing, -34),
+			{"color": Color(1.0, 0.88, 0.5), "scale": 0.78, "fps": 24, "anchor": "forward", "flip": facing < 0})
+		if up_arc:
+			var ua := Vector2(facing, -0.9).normalized()
+			up_arc.rotation = ua.angle() if facing > 0 else atan2(-ua.y, -ua.x)
+		Vfx.glints(get_parent(), global_position + Vector2(40 * facing, -40), Color(1.0, 0.92, 0.6), 14, 220.0)
+		Vfx.light_pulse(get_parent(), global_position + Vector2(30 * facing, -30), Color(1.0, 0.9, 0.5), 1.4, 0.25, 0.8)
+	else:
+		_strike_vfx(_atk_aim)
 	_combo = (stage + 1) % 3
 	_combo_window = ATTACK_TIME + COMBO_WINDOW
 
