@@ -59,16 +59,15 @@ func _ready() -> void:
 	spawn_enemy(Vector2(1400, 500), {"frames_path": "res://assets/frames/mob_foxfire.tres", "max_health": 110.0, "attack_damage": 22.0, "sprite_scale": 0.7, "col_size": Vector2(44, 44), "tint": MA})
 	spawn_enemy(Vector2(3250, 500), {"frames_path": "res://assets/frames/mob_wolf.tres", "max_health": 145.0, "attack_damage": 23.0, "chase_mult": 1.45, "tint": MA})
 	# đội cơ quan vận hành xưởng
-	spawn_enemy(Vector2(1100, 500), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "face_left": true, "tint": BR, "max_health": 180.0, "attack_damage": 23.0, "move_speed": 80.0, "col_size": Vector2(44, 62), "sprite_scale": 0.95})
-	spawn_enemy(Vector2(2000, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "face_left": true, "tint": BR, "max_health": 150.0, "attack_damage": 23.0, "move_speed": 95.0, "col_size": Vector2(40, 60), "sprite_scale": 0.95})
-	spawn_enemy(Vector2(2300, 400), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "face_left": true, "tint": BR, "flies": true, "max_health": 85.0, "attack_damage": 22.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 400.0})
-	spawn_enemy(Vector2(2900, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "face_left": true, "tint": BR, "max_health": 150.0, "attack_damage": 23.0, "col_size": Vector2(40, 60), "sprite_scale": 0.95})
+	spawn_enemy(Vector2(1100, 500), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "tint": BR, "max_health": 180.0, "attack_damage": 23.0, "move_speed": 80.0, "col_size": Vector2(44, 62), "sprite_scale": 0.95})
+	spawn_enemy(Vector2(2000, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 23.0, "move_speed": 95.0, "col_size": Vector2(40, 60), "sprite_scale": 0.95})
+	spawn_enemy(Vector2(2300, 400), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "tint": BR, "flies": true, "max_health": 85.0, "attack_damage": 22.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 400.0})
+	spawn_enemy(Vector2(2900, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 23.0, "col_size": Vector2(40, 60), "sprite_scale": 0.95})
 
 	# ── MINI-BOSS: THIẾT CỰ LINH — golem đồng gác cổng linh môn ──
 	spawn_enemy(Vector2(3330, 490), {
 		"frames_path": "res://assets/frames/mob_golem.tres",
 		"mechanical": true,
-		"face_left": true,
 		"tint": Color(1.3, 0.84, 0.5),   # đẩy mạnh kênh đỏ+vàng — đá xám thành giáp đồng, nổi giữa nền tím
 		"max_health": 420.0,
 		"attack_damage": 26.0,

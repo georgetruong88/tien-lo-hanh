@@ -96,6 +96,10 @@ hoặc `.\run.ps1`. Trong editor: F5.
   biển treo ấn sáng, rèm blend thường + tấm sẫm chiều sâu (đọc trên nền mây), vòng bích ngọc xoay.
 - Driver mới `_cap_mech.gd` (LEVEL/MX env — chụp vị trí bất kỳ). Verify 12/2026: 10 màn PASS,
   mob/boss contact frame 1 PASS, footstep 4/4, slash 117ms, balance sói baseline không đổi.
+- **Fix bug cổ đại** (playtest chủ game bắt được): CẢ pack sprite mob/boss vẽ gốc quay TRÁI
+  (soi từng frame) — flip `_dir < 0` cũ ngược cho TOÀN BỘ quái từ M2: sói đuổi MC mà quay lưng.
+  Giờ `flip_h = _dir > 0` (Enemy + Boss), cờ `face_right` dự phòng sprite ngoài pack.
+  Hitbox không đổi (ăn theo `_dir`, không theo hình).
 
 ## Xuất EXE
 Templates 4.7 đã cài. Xuất bằng:

@@ -145,7 +145,7 @@ func _physics_process(delta: float) -> void:
 	_player = _nearest_player()
 	if _player:
 		_dir = -1 if _player.global_position.x < global_position.x else 1
-		_spr.flip_h = _dir < 0
+		_spr.flip_h = _dir > 0   # sprite boss gốc quay TRÁI (cả pack vậy — soi frame 12/2026)
 		_atk_shape.position.x = 80 * _dir
 		var dist := absf(_player.global_position.x - global_position.x)
 		if _special_cd <= 0.0:

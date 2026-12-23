@@ -54,14 +54,14 @@ func _ready() -> void:
 	spawn_pickup(Vector2(3100, 500), Pickup.Kind.LINH_KHI, 34)
 
 	# ổ phục kích lòng chảo: 2 khôi lỗi + 1 mộc diên bay (cân bằng giữ như bầy cũ)
-	spawn_enemy(Vector2(1500, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "face_left": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "chase_mult": 1.4, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(1750, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "face_left": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(1650, 380), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "face_left": true, "tint": BR, "flies": true, "max_health": 75.0, "attack_damage": 20.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 380.0})
+	spawn_enemy(Vector2(1500, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "chase_mult": 1.4, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
+	spawn_enemy(Vector2(1750, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
+	spawn_enemy(Vector2(1650, 380), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "tint": BR, "flies": true, "max_health": 75.0, "attack_damage": 20.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 380.0})
 	# cơ giáp binh đi tuần 2 đầu đèo
-	spawn_enemy(Vector2(900, 420), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "face_left": true, "tint": BR, "max_health": 150.0, "attack_damage": 21.0, "move_speed": 85.0, "col_size": Vector2(44, 62), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(2350, 420), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "face_left": true, "tint": BR, "max_health": 150.0, "attack_damage": 21.0, "move_speed": 85.0, "col_size": Vector2(44, 62), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(3000, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "face_left": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
-	spawn_enemy(Vector2(3350, 400), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "face_left": true, "tint": BR, "flies": true, "max_health": 75.0, "attack_damage": 20.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 380.0})
+	spawn_enemy(Vector2(900, 420), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 21.0, "move_speed": 85.0, "col_size": Vector2(44, 62), "sprite_scale": 0.9})
+	spawn_enemy(Vector2(2350, 420), {"frames_path": "res://assets/frames/mob_soldier.tres", "mechanical": true, "tint": BR, "max_health": 150.0, "attack_damage": 21.0, "move_speed": 85.0, "col_size": Vector2(44, 62), "sprite_scale": 0.9})
+	spawn_enemy(Vector2(3000, 500), {"frames_path": "res://assets/frames/mob_paperdoll.tres", "mechanical": true, "tint": BR, "max_health": 120.0, "attack_damage": 20.0, "col_size": Vector2(40, 60), "sprite_scale": 0.9})
+	spawn_enemy(Vector2(3350, 400), {"frames_path": "res://assets/frames/mob_thunderbird.tres", "mechanical": true, "tint": BR, "flies": true, "max_health": 75.0, "attack_damage": 20.0, "sprite_scale": 0.75, "col_size": Vector2(46, 38), "detect_range": 380.0})
 
 	add_prop("bg_xianxia_deco_01_02", Vector2(300, 560), 0.4, true)
 	add_prop("bg_xianxia_deco_01_02", Vector2(2900, 560), 0.42)
