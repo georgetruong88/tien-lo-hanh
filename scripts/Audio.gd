@@ -3,12 +3,14 @@ extends Node
 ## Audio.sfx("slash") • Audio.voice("voice_master") • Audio.play_music("explore"/"boss"/"menu") • Audio.cue("cue_victory")
 
 const SFX_NAMES := ["jump", "land", "slash", "qi_blast", "hit", "hurt", "pickup", "footstep",
+	"clank", "steam_hiss", "gear_break",
 	"voice_narrator", "voice_hero", "voice_heroine", "voice_master", "voice_villain",
 	"breakthrough", "cue_victory", "cue_boss_intro", "cue_discovery", "cue_gameover"]
 const MUSIC := ["menu", "explore", "boss", "stone", "cloud", "dark"]
 const VOL := {
 	"jump": -8.0, "land": -8.0, "slash": -7.0, "qi_blast": -6.0, "hit": -6.0,
 	"hurt": -5.0, "pickup": -8.0, "footstep": -16.0,
+	"clank": -7.0, "steam_hiss": -12.0, "gear_break": -5.0,
 	"voice_narrator": -12.0, "voice_hero": -13.0, "voice_heroine": -13.0,
 	"voice_master": -12.0, "voice_villain": -11.0,
 	"breakthrough": -3.0, "cue_victory": -3.0, "cue_boss_intro": -2.0,

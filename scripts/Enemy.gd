@@ -20,6 +20,8 @@ class_name Enemy
 @export var chase_mult := 1.3
 @export var flies := false          # yêu điểu: không trọng lực, bay lượn sóng sin
 @export var tint := Color(1, 1, 1)  # elite nhuộm màu
+@export var mechanical := false     # quái CƠ QUAN (arc steampunk): tia lửa + clank khi trúng,
+                                    # chết nổ bánh răng (máy không có hồn), thân xì hơi
 
 const GRAVITY := 1900.0
 const ATTACK_WINDUP := 0.3       # telegraph trước khi hitbox bật — giữ nguyên luật cũ
@@ -69,6 +71,12 @@ func _build() -> void:
 		var shadow := Vfx.blob_shadow(col_size.x / 34.0)
 		shadow.position = Vector2(0, col_size.y / 2.0)
 		add_child(shadow)
+
+	if mechanical:
+		# rò hơi từ khớp thân — dấu hiệu "máy đang chạy"
+		var leak := Mech.steam_leak(3, Vector2(0.5, -1.0))
+		leak.position = Vector2(-col_size.x * 0.2, -col_size.y * 0.25)
+		add_child(leak)
 
 	# Vùng chạm gây damage cho người chơi
 	var hit := Area2D.new()
@@ -205,12 +213,16 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 	health -= amount
 	_hurt = 0.15
 	velocity.x = 160.0 * (from_dir if from_dir != 0 else -_dir)
-	Audio.sfx("hit")
+	Audio.sfx("clank" if mechanical else "hit")
 	_popup_damage(amount)
-	# tia sáng va chạm + tia lửa bắn toé
-	Vfx.spawn(get_parent(), "xf_ink_splash", global_position + Vector2(0, -16),
-		{"color": Color(1.0, 0.95, 0.8), "scale": 0.4, "fps": 32})
-	Vfx.sparks(get_parent(), global_position + Vector2(0, -16), Color(1.0, 0.95, 0.7))
+	# tia sáng va chạm + tia lửa bắn toé (máy: tia lửa rèn đậm hơn + xì hơi, không mực)
+	if mechanical:
+		Vfx.sparks(get_parent(), global_position + Vector2(0, -16), Color(1.0, 0.8, 0.3), 14, 300.0)
+		Mech.steam_puff(get_parent(), global_position + Vector2(0, -20), Vector2.UP, 4, 50.0)
+	else:
+		Vfx.spawn(get_parent(), "xf_ink_splash", global_position + Vector2(0, -16),
+			{"color": Color(1.0, 0.95, 0.8), "scale": 0.4, "fps": 32})
+		Vfx.sparks(get_parent(), global_position + Vector2(0, -16), Color(1.0, 0.95, 0.7))
 	if health <= 0.0:
 		_die()
 	elif _spr.sprite_frames.has_animation("hurt"):
@@ -222,9 +234,14 @@ func _die() -> void:
 	Game.absorb_cultivation(cult_reward)
 	Game.add_spirit_stones(stone_reward)
 	Game.hitstop(0.06)
-	# hồn phách tan biến
-	Vfx.spawn(get_parent(), "xf_soul_wisp", global_position + Vector2(0, -20),
-		{"color": Color(0.7, 0.95, 1.0), "scale": 0.6, "fps": 24})
+	if mechanical:
+		# máy không có hồn — nổ bánh răng + hơi xì thay cho hồn phách
+		Mech.gear_burst(get_parent(), global_position + Vector2(0, -16))
+		Audio.sfx("gear_break")
+	else:
+		# hồn phách tan biến
+		Vfx.spawn(get_parent(), "xf_soul_wisp", global_position + Vector2(0, -20),
+			{"color": Color(0.7, 0.95, 1.0), "scale": 0.6, "fps": 24})
 	if _spr.sprite_frames.has_animation("death"):
 		_spr.speed_scale = 1.0
 		_spr.play("death")

@@ -32,7 +32,9 @@ func _run() -> void:
 		_gen_hero_base(h)
 
 	# ── Quái: idle/move(->run)/attack/hurt/death ──
-	for m in ["wolf", "bat", "swordspirit", "foxfire", "treant", "jiangshi"]:
+	# golem/paperdoll/soldier/thunderbird: chassis cho quái CƠ QUAN (arc steampunk L7-8)
+	for m in ["wolf", "bat", "swordspirit", "foxfire", "treant", "jiangshi",
+			"golem", "paperdoll", "soldier", "thunderbird"]:
 		_gen_mob(m)
 
 	# ── Boss: Tiên-sa-ngã ──

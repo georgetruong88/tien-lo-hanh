@@ -1,0 +1,86 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_attack_frames/xf_mob_paperdoll_attack_00.png" id="1_hggrt"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_attack_frames/xf_mob_paperdoll_attack_01.png" id="2_xj050"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_attack_frames/xf_mob_paperdoll_attack_02.png" id="3_bkd68"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_death_frames/xf_mob_paperdoll_death_00.png" id="4_vu78g"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_death_frames/xf_mob_paperdoll_death_01.png" id="5_s6v8k"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_death_frames/xf_mob_paperdoll_death_02.png" id="6_7lql6"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_death_frames/xf_mob_paperdoll_death_03.png" id="7_a2e0q"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_hurt_frames/xf_mob_paperdoll_hurt_00.png" id="8_stox7"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_idle_frames/xf_mob_paperdoll_idle_00.png" id="9_mrw4x"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_idle_frames/xf_mob_paperdoll_idle_01.png" id="10_unjck"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_idle_frames/xf_mob_paperdoll_idle_02.png" id="11_0j6ma"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_move_frames/xf_mob_paperdoll_move_00.png" id="12_dvoau"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_move_frames/xf_mob_paperdoll_move_01.png" id="13_wn7ev"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_paperdoll_move_frames/xf_mob_paperdoll_move_02.png" id="14_eavuy"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_hggrt")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_xj050")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_bkd68")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_vu78g")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_s6v8k")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_7lql6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_a2e0q")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_stox7")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_mrw4x")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_unjck")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_0j6ma")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_dvoau")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_wn7ev")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_eavuy")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 9.0
+}]

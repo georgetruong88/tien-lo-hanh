@@ -16,6 +16,8 @@ func _initialize() -> void:
 	_save("jump", _jump()); _save("land", _land()); _save("slash", _slash())
 	_save("qi_blast", _qiblast()); _save("hit", _hit()); _save("hurt", _hurt())
 	_save("pickup", _pickup()); _save("footstep", _footstep())
+	# SFX cơ quan (arc steampunk)
+	_save("clank", _clank()); _save("steam_hiss", _steam_hiss()); _save("gear_break", _gear_break())
 	# Voice blips
 	_save("voice_narrator", _blip(175.0, 0.3)); _save("voice_hero", _blip(265.0, 0.0))
 	_save("voice_heroine", _blip(330.0, 0.0)); _save("voice_master", _blip(150.0, 0.5))
@@ -189,6 +191,60 @@ func _footstep() -> PackedFloat32Array:
 	_thump(b, 110, 70, 0.25, 25.0)
 	_exp_env(b, 0.001, 38.0)
 	_normalize(b, 0.5); return b
+
+# ── SFX cơ quan (arc steampunk) ──
+func _clank() -> PackedFloat32Array:
+	# trúng máy: kim loại — bộ hoạ âm KHÔNG điều hoà (420/637/1180Hz) decay nhanh + click + thump
+	var b := _new(0.17)
+	_click(b, 0.003, 0.8)
+	_thump(b, 190, 85, 0.5, 22.0)
+	var n := b.size()
+	for pt in [[420.0, 0.34], [637.0, 0.26], [1180.0, 0.18], [1831.0, 0.09]]:
+		var ph := 0.0
+		for i in n:
+			var t := float(i) / RATE
+			ph += TAU * pt[0] / RATE
+			b[i] += sin(ph) * pt[1] * exp(-t * 17.0)
+	_exp_env(b, 0.001, 15.0)
+	_normalize(b, 0.62); return b
+
+func _steam_hiss() -> PackedFloat32Array:
+	# xì hơi: noise bandpass quét xuống, attack mềm — telegraph ống xả (pitch chỉnh lúc phát)
+	var b := _new(0.55)
+	_bp_sweep(b, 3400, 1700, 0.6, 0.8)
+	_bp_sweep(b, 900, 600, 0.5, 0.2)
+	_env(b, 0.06, 0.3)
+	_normalize(b, 0.5); return b
+
+func _gear_break() -> PackedFloat32Array:
+	# máy chết: clank to + chuỗi lạch cạch thưa dần (bánh răng văng nảy) + thump trầm
+	var b := _new(0.6)
+	_click(b, 0.004, 0.9)
+	_thump(b, 150, 55, 0.7, 14.0)
+	var n := b.size()
+	for pt in [[310.0, 0.3], [472.0, 0.26], [883.0, 0.2]]:
+		var ph := 0.0
+		for i in n:
+			var t := float(i) / RATE
+			ph += TAU * pt[0] / RATE
+			b[i] += sin(ph) * pt[1] * exp(-t * 9.0)
+	# lạch cạch nảy: click nhỏ tại nhịp giãn dần, cao độ tụt dần
+	var at := 0.12
+	var gap := 0.07
+	var k := 0
+	while at < 0.55:
+		var s0 := int(at * RATE)
+		var cn := int(0.012 * RATE)
+		var f := 640.0 * pow(0.82, k)
+		var ph2 := 0.0
+		for i in cn:
+			if s0 + i >= n: break
+			ph2 += TAU * f / RATE
+			b[s0 + i] += (sin(ph2) * 0.7 + randf_range(-0.3, 0.3)) * 0.35 * (1.0 - float(i) / cn)
+		at += gap; gap *= 1.35; k += 1
+	_bp_sweep(b, 2600, 500, 0.8, 0.12)
+	_env(b, 0.001, 0.2)
+	_normalize(b, 0.62); return b
 
 func _blip(freq: float, rasp: float) -> PackedFloat32Array:
 	var b := _new(0.07); var n := b.size(); var ph := 0.0
