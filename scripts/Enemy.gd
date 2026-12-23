@@ -22,6 +22,8 @@ class_name Enemy
 @export var tint := Color(1, 1, 1)  # elite nhuộm màu
 @export var mechanical := false     # quái CƠ QUAN (arc steampunk): tia lửa + clank khi trúng,
                                     # chết nổ bánh răng (máy không có hồn), thân xì hơi
+@export var face_left := false      # sprite GỐC quay trái (paperdoll/soldier/golem/thunderbird)
+                                    # — flip đảo ngược so với bộ cũ quay phải
 
 const GRAVITY := 1900.0
 const ATTACK_WINDUP := 0.3       # telegraph trước khi hitbox bật — giữ nguyên luật cũ
@@ -155,7 +157,7 @@ func _physics_process(delta: float) -> void:
 			_dir = 1
 		velocity.x = move_speed * _dir
 
-	_spr.flip_h = _dir < 0
+	_spr.flip_h = (_dir < 0) != face_left
 	_atk_shape.position.x = 50 * _dir
 	if not _busy:
 		# đứng yên (giữ thế) → idle; di chuyển → run với nhịp chân theo tốc độ thật
