@@ -59,6 +59,7 @@ var _trauma := 0.0
 var _was_on_floor := true
 var _after_t := 0.0
 var _look := 0.0
+var _fall_peak := 0.0   # tốc độ rơi lớn nhất — tiếp đất nặng/nhẹ phản ứng khác nhau
 
 var _spr: AnimatedSprite2D
 var _shadow: Sprite2D
@@ -205,6 +206,7 @@ func _physics_process(delta: float) -> void:
 
 	if not is_on_floor():
 		velocity.y = minf(velocity.y + GRAVITY * delta, MAX_FALL)
+		_fall_peak = maxf(_fall_peak, velocity.y)
 		coyote -= delta
 	else:
 		jumps_left = Game.max_jumps()
@@ -227,6 +229,11 @@ func _physics_process(delta: float) -> void:
 	if crouching or guarding:
 		velocity.x = move_toward(velocity.x, 0.0, FRICTION * delta)   # hạ bàn đứng tấn, không trượt
 	elif dir != 0.0:
+		# BẺ LÁI ở tốc độ cao: trượt chân — bụi + nhún + dư ảnh (phản ứng thấy ngay)
+		if is_on_floor() and signi(int(dir)) != facing and absf(velocity.x) > 220.0:
+			_puff(6)
+			_pop(1.18, 0.86)
+			_spawn_afterimage(Color(0.9, 0.95, 1.0, 0.4))
 		velocity.x = move_toward(velocity.x, dir * SPEED, ACCEL * delta)
 		facing = signi(int(dir))
 	else:
@@ -270,24 +277,30 @@ func _physics_process(delta: float) -> void:
 	_check_landing()
 	_update_anim()
 
+func _puff(n: int) -> void:
+	_dust.amount = n
+	_dust.restart()
+	_dust.emitting = true
+
 func _do_jump(v: float) -> void:
 	velocity.y = v
 	jumps_left -= 1
 	jump_buffer = 0.0
 	coyote = 0.0
 	_pop(0.82, 1.22)
-	_dust.restart()
-	_dust.emitting = true
+	_puff(10)
 	Audio.sfx("jump")
 
 func _check_landing() -> void:
 	if is_on_floor() and not _was_on_floor:
-		_pop(1.25, 0.78)
-		_dust.restart()
-		_dust.emitting = true
+		# tiếp đất NẶNG/NHẸ khác nhau — rơi càng sâu nhún càng mạnh, bụi càng dày
+		var t := clampf(_fall_peak / 1300.0, 0.0, 1.0)
+		_pop(1.12 + 0.33 * t, 0.86 - 0.24 * t)
+		_puff(int(5 + 11 * t))
 		Audio.sfx("land")
 		if velocity.y >= 0.0:
-			shake(0.18)
+			shake(0.08 + 0.27 * t)
+		_fall_peak = 0.0
 	_was_on_floor = is_on_floor()
 
 func _tick_timers(delta: float) -> void:
@@ -303,6 +316,13 @@ func _tick_timers(delta: float) -> void:
 
 func _update_anim() -> void:
 	_spr.flip_h = facing < 0
+	# NGHIÊNG NGƯỜI theo đà chạy + NHOÀI theo vận tốc rơi — thân thể phản ứng theo chuyển động
+	var lean := clampf(velocity.x / SPEED, -1.0, 1.0) * (0.055 if is_on_floor() else 0.03)
+	_spr.rotation = lerpf(_spr.rotation, lean, 0.22)
+	if not is_on_floor():
+		var st := clampf(absf(velocity.y) / 2800.0, 0.0, 0.2)
+		_spr.scale = _spr.scale.lerp(
+			Vector2(SPRITE_SCALE * (1.0 - st), SPRITE_SCALE * (1.0 + st)), 0.25)
 	if _anim_lock != "":
 		return
 	# hạ bàn: thủ = thế block; ngồi = frame đầu thế lướt (tư thế thấp) giữ đứng yên
@@ -342,6 +362,7 @@ func _on_frame_changed() -> void:
 	if _spr.animation == "run" and is_on_floor() and not _dead \
 			and _spr.frame in RUN_CONTACT_FRAMES:
 		Audio.sfx("footstep", randf_range(0.92, 1.08))
+		_puff(3)   # bụi nhỏ theo nhịp chân — mặt đất phản ứng theo bước chạy
 
 func _on_anim_finished() -> void:
 	if _spr.animation == _anim_lock:
@@ -384,6 +405,9 @@ func _start_attack(up := false, h := 0) -> void:
 		_atk_offset = Vector2(48 * facing, -48)           # chéo lên
 	else:
 		_atk_offset = Vector2(54 * facing, 0)
+	# chồm tới theo nhát chém (đòn ngang, trên đất) — đòn đánh có trọng lượng cơ thể
+	if is_on_floor() and _atk_aim.y == 0.0:
+		velocity.x += facing * 130.0
 	_play_once("attack")
 	# ép clip (9 frame @ 20fps = 0.45s) kết thúc đúng lúc luật chém kết thúc (0.40s)
 	var clip_len := _spr.sprite_frames.get_frame_count("attack") \
@@ -609,6 +633,7 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 	Game.hitstop(0.09)
 	var kb := from_dir if from_dir != 0 else -facing
 	velocity = Vector2(220.0 * kb, -360.0)
+	_spr.rotation = -0.22 * kb   # ngã người theo đòn — lean tự hồi trong _update_anim
 	if Game.hp <= 0.0:
 		_die()
 	else:

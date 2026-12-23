@@ -31,6 +31,7 @@ const ATTACK_WINDUP := 0.3       # telegraph trước khi hitbox bật — giữ
 const ATTACK_CONTACT_FRAME := 1.0  # frame vồ/cắn trong clip attack 3 frame
 
 var health := 50.0
+var _seen := false   # đã phát hiện MC lần đầu chưa — giật mình "!" một lần
 var _dir := 1
 var _origin_x := 0.0
 var _origin_y := 0.0
@@ -142,6 +143,15 @@ func _physics_process(delta: float) -> void:
 		if absf(dx) < detect_range and dy < 120.0:
 			aggro = true
 			_dir = -1 if dx < 0 else 1
+			if not _seen:
+				# GIẬT MÌNH phát hiện MC: nhảy dựng + "!" + nhún — phản ứng thấy ngay
+				_seen = true
+				if not flies and is_on_floor():
+					velocity.y = -240.0
+				_exclaim()
+				_spr.scale = Vector2(sprite_scale * 0.85, sprite_scale * 1.18)
+				var tw := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(_spr, "scale", Vector2(sprite_scale, sprite_scale), 0.25)
 			if absf(dx) < attack_range and _atk_cd <= 0.0:
 				_attack()
 			elif absf(dx) < attack_range * 0.8:
@@ -177,6 +187,11 @@ func _attack() -> void:
 	_busy = true
 	_atk_cd = 1.4
 	velocity.x = 0
+	# lấy đà (anticipation): ngả người ra sau trong telegraph rồi CHỒM tới đúng lúc ra đòn
+	var lw := create_tween()
+	lw.tween_property(_spr, "offset:x", sprite_offset.x - 7.0 * _dir, ATTACK_WINDUP * 0.8).set_trans(Tween.TRANS_SINE)
+	lw.tween_property(_spr, "offset:x", sprite_offset.x + 5.0 * _dir, 0.08)
+	lw.tween_property(_spr, "offset:x", sprite_offset.x, 0.25)
 	_spr.play("attack")
 	# kéo clip chậm lại để frame vồ trúng rơi đúng lúc hitbox bật (telegraph không đổi)
 	_spr.speed_scale = (ATTACK_CONTACT_FRAME / _spr.sprite_frames.get_animation_speed("attack")) \
@@ -199,6 +214,22 @@ func _attack() -> void:
 	if is_inside_tree():
 		_busy = false
 
+## Dấu "!" vàng bật lên trên đầu khi phát hiện MC
+func _exclaim() -> void:
+	var l := Label.new()
+	l.text = "!"
+	l.add_theme_font_size_override("font_size", 30)
+	l.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
+	l.add_theme_constant_override("outline_size", 6)
+	l.add_theme_color_override("font_outline_color", Color(0.25, 0.12, 0.05))
+	l.position = Vector2(-6, -col_size.y - 36)
+	l.z_index = 40
+	add_child(l)
+	var tw := l.create_tween().set_parallel(true)
+	tw.tween_property(l, "position:y", l.position.y - 18.0, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(l, "modulate:a", 0.0, 0.45).set_delay(0.15)
+	tw.chain().tween_callback(l.queue_free)
+
 func _nearest_player() -> Node2D:
 	var a := get_tree().get_nodes_in_group("player")
 	return a[0] if a.size() > 0 else null
@@ -218,6 +249,10 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 		return
 	health -= amount
 	_hurt = 0.15
+	# nhún bẹp theo đòn (squash) — trúng đòn có "thịt"
+	_spr.scale = Vector2(sprite_scale * 1.16, sprite_scale * 0.84)
+	var tp := create_tween().set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tp.tween_property(_spr, "scale", Vector2(sprite_scale, sprite_scale), 0.2)
 	velocity.x = 160.0 * (from_dir if from_dir != 0 else -_dir)
 	Audio.sfx("clank" if mechanical else "hit")
 	_popup_damage(amount)

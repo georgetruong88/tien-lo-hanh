@@ -118,6 +118,27 @@ hoặc `.\run.ps1`. Trong editor: F5.
 - Spawn artifact guard: đã thu rồi thì màn không spawn lại; Enemy.drop_artifact cho mini-boss.
 - Verify sau combat mở rộng: 10 màn PASS, footstep 4/4, chém 125ms, mob/boss frame 1, slice A/B/C PASS.
 
+## MÀN 15 PHÚT — chương dài (12/2026, yêu cầu chủ game)
+- Mỗi màn = CHƯƠNG 4 hồi ~12-15k px, 22-35 quái (kể cả sóng trận), ~15 phút chơi.
+- **Hạ tầng** (LevelBase): seg builder con trỏ (`seg_run/gap/isles/steps/plats`, `decorate`,
+  `mob_at`); **BIA TRẬN** checkpoint giữa màn (3/màn — chạm: hồi sinh tại đó + 35% máu + đầy
+  linh lực; theo PHIÊN, sang màn/ván mới thì xoá); **LINH TUYỀN** hồi đầy 1 lần/màn;
+  **TRẬN PHÁP VÂY ĐÁNH** (ArenaZone: tường cột ngọc 2 đầu + 2-3 sóng quái + thưởng phá trận).
+- Set piece giữ nguyên chỗ cũ theo chương: NPC, pháp bảo (L3 nhịp cầu cao / L5 sau thụ yêu /
+  L8 rơi từ Thiết Cự Linh), ống xả + ống đồng rải đều L7-8, L10 = hành hương 2/3 màn + đấu
+  trường kín (cửa trận đóng sau lưng) + bia trận NGAY trước cửa boss.
+- Cân bằng: tu vi cần 120 ×1.65/cảnh giới (thu nhập ~4×); đan dược + linh tuyền theo nhịp hồi.
+- `_verify_fall` cập nhật theo layout mới (mép hố 2570 L1). 10/10 màn PASS.
+
+## Nhân vật "sống" — reactive/dynamic (12/2026, playtest chủ game: "movements too dull")
+- **Player**: nghiêng người theo đà chạy (air nhẹ hơn), nhoài dài theo tốc độ rơi,
+  tiếp đất nặng/nhẹ khác nhau (nhún+bụi+rung theo _fall_peak), BẺ LÁI tốc độ cao = trượt
+  chân (bụi+nhún+dư ảnh), bụi theo nhịp bước chạy, CHỒM theo nhát chém ngang (+130 vel),
+  ngã người theo đòn khi trúng.
+- **Enemy**: GIẬT MÌNH khi phát hiện MC (nhảy dựng + "!" vàng + nhún, 1 lần), squash khi
+  trúng đòn, ngả người LẤY ĐÀ trong telegraph rồi chồm tới đúng lúc ra đòn (offset tween,
+  không đổi timing hitbox — verify mob/boss vẫn frame 1).
+
 ## Xuất EXE
 Templates 4.7 đã cài. Xuất bằng:
 ```powershell
