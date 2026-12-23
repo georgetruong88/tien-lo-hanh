@@ -28,7 +28,7 @@ func _run() -> void:
 	])
 
 	# ── NPC / hero phụ (dùng frame base): sư phụ staffbeggar, nữ hiệp heroine ──
-	for h in ["staffbeggar", "heroine"]:
+	for h in ["staffbeggar", "heroine", "fanscholar"]:
 		_gen_hero_base(h)
 
 	# ── Quái: idle/move(->run)/attack/hurt/death ──

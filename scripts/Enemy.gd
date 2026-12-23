@@ -73,9 +73,12 @@ func _build() -> void:
 		add_child(shadow)
 
 	if mechanical:
-		# rò hơi từ khớp thân — dấu hiệu "máy đang chạy"
-		var leak := Mech.steam_leak(3, Vector2(0.5, -1.0))
-		leak.position = Vector2(-col_size.x * 0.2, -col_size.y * 0.25)
+		# rò hơi từ khớp thân — dấu hiệu "máy đang chạy" (rõ, để nhận ra quái cơ quan từ xa)
+		var leak := Mech.steam_leak(7, Vector2(0.5, -1.0))
+		leak.initial_velocity_min = 40.0
+		leak.initial_velocity_max = 70.0
+		leak.scale_amount_max = 4.0
+		leak.position = Vector2(-col_size.x * 0.2, -col_size.y * 0.3)
 		add_child(leak)
 
 	# Vùng chạm gây damage cho người chơi
