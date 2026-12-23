@@ -495,6 +495,37 @@ func title_card(text: String, color := Color(1.0, 0.92, 0.7), outline := Color(0
 	tw.tween_property(l, "modulate:a", 0.0, 1.0)
 	tw.tween_callback(cl.queue_free)
 
+## Vòng bích ngọc (bi disc) khắc 4 khấc — tâm của Linh Môn, vẽ per-pixel 3 tông quantize
+static var _bi_tex: Texture2D
+static func _bi_ring_tex() -> Texture2D:
+	if _bi_tex:
+		return _bi_tex
+	var r := 19
+	var size := r * 2 + 2
+	var img := Image.create_empty(size, size, false, Image.FORMAT_RGBA8)
+	var c := size / 2.0
+	for y in size:
+		for x in size:
+			var dx := x - c + 0.5
+			var dy := y - c + 0.5
+			var d := sqrt(dx * dx + dy * dy)
+			if d > r or d < r * 0.58:
+				continue
+			# 4 khấc chạm khắc — quay chậm mới thấy vòng "sống"
+			if fposmod(atan2(dy, dx) / TAU * 4.0, 1.0) < 0.05:
+				continue
+			var lt := (-dx - dy) / (r * 1.5)
+			var col := Color8(111, 196, 176)
+			if lt > 0.2:
+				col = Color8(168, 232, 216)
+			elif lt < -0.28:
+				col = Color8(63, 138, 120)
+			if d > r - 1.3 or d < r * 0.58 + 1.3:
+				col = Color8(42, 94, 82)
+			img.set_pixel(x, y, col)
+	_bi_tex = ImageTexture.create_from_image(img)
+	return _bi_tex
+
 func add_goal(pos: Vector2) -> void:
 	var area := Area2D.new()
 	area.position = pos
@@ -503,42 +534,150 @@ func add_goal(pos: Vector2) -> void:
 	rect.size = Vector2(60, 160)
 	col.shape = rect
 	area.add_child(col)
-	# cổng linh môn: quầng ngoài mờ + thân cổng + hạt linh khí bay lên + nhịp thở sáng
-	var halo := Polygon2D.new()
-	halo.polygon = PackedVector2Array([
-		Vector2(-42, 84), Vector2(-42, -66), Vector2(0, -108), Vector2(42, -66), Vector2(42, 84)
-	])
-	halo.color = Color(0.5, 0.9, 1.0, 0.16)
+
+	# ── LINH MÔN — cổng phường (牌坊) ngọc bích thanh nhã:
+	# trụ mảnh + đầu trụ vàng kim, xà ngang hếch 2 đầu, biển treo, rèm sáng,
+	# vòng bích ngọc khắc xoay chậm giữa cổng, quầng thở.
+	var JADE_D := Color(0.11, 0.3, 0.27)
+	var JADE := Color(0.33, 0.62, 0.55)
+	var GOLD := Color(0.93, 0.86, 0.6)
+	var GOLD_D := Color(0.62, 0.52, 0.3)
+	var mk := func (pts: Array, c: Color) -> Polygon2D:
+		var p := Polygon2D.new()
+		p.polygon = PackedVector2Array(pts)
+		p.color = c
+		area.add_child(p)
+		return p
+
+	# quầng mềm phía sau
+	var halo := Sprite2D.new()
+	halo.texture = Vfx._ensure_light_tex()
+	halo.scale = Vector2(0.95, 1.15)
+	halo.position = Vector2(0, -12)
+	halo.modulate = Color(0.5, 0.9, 1.0, 0.13)
+	halo.material = Vfx.add_material()
 	area.add_child(halo)
-	var gate := Polygon2D.new()
-	gate.polygon = PackedVector2Array([
-		Vector2(-30, 80), Vector2(-30, -60), Vector2(0, -90), Vector2(30, -60), Vector2(30, 80)
-	])
-	gate.color = Color(0.5, 0.9, 1.0, 0.55)
-	area.add_child(gate)
+
+	# CHIỀU SÂU cổng: tấm ngọc sẫm mờ sau rèm — nhìn "vào cõi khác", đọc được cả trên nền mây
+	# sáng (additive chết trên mây trắng — bài học cũ của game)
+	var dt := GradientTexture2D.new()
+	var dg := Gradient.new()
+	dg.set_color(0, Color(0.03, 0.12, 0.14, 0.0))
+	dg.add_point(0.2, Color(0.03, 0.12, 0.14, 0.55))
+	dg.add_point(0.8, Color(0.02, 0.1, 0.12, 0.5))
+	dg.set_color(1, Color(0.03, 0.12, 0.14, 0.0))
+	dt.gradient = dg
+	dt.fill_from = Vector2(0.5, 0)
+	dt.fill_to = Vector2(0.5, 1)
+	dt.width = 52
+	dt.height = 148
+	var depth := Sprite2D.new()
+	depth.texture = dt
+	depth.position = Vector2(0, 2)
+	area.add_child(depth)
+
+	# rèm sáng giữa 2 trụ — blend THƯỜNG (giữ hình trên nền sáng), gradient trong suốt 2 đầu
+	var vt := GradientTexture2D.new()
+	var vg := Gradient.new()
+	vg.set_color(0, Color(0.55, 0.93, 1.0, 0.0))
+	vg.add_point(0.22, Color(0.55, 0.93, 1.0, 0.55))
+	vg.add_point(0.78, Color(0.45, 0.85, 0.95, 0.45))
+	vg.set_color(1, Color(0.55, 0.93, 1.0, 0.0))
+	vt.gradient = vg
+	vt.fill_from = Vector2(0.5, 0)
+	vt.fill_to = Vector2(0.5, 1)
+	vt.width = 50
+	vt.height = 146
+	var veil := Sprite2D.new()
+	veil.texture = vt
+	veil.position = Vector2(0, 2)
+	veil.modulate = Color(1, 1, 1, 0.42)
+	area.add_child(veil)
+	var veil_core := Sprite2D.new()   # lõi hẹp sáng hơn — rèm có chiều sâu
+	veil_core.texture = vt
+	veil_core.scale = Vector2(0.32, 1.0)
+	veil_core.position = Vector2(0, 2)
+	veil_core.modulate = Color(1, 1, 1, 0.28)
+	veil_core.material = Vfx.add_material()
+	area.add_child(veil_core)
+
+	# 2 trụ mảnh: đế đá + thân ngọc sẫm + chỉ sáng mặt trong + đầu trụ vàng
+	for side: float in [-1.0, 1.0]:
+		var sx := 32.0 * side
+		mk.call([Vector2(sx - 8, 80), Vector2(sx - 7, 68), Vector2(sx + 7, 68), Vector2(sx + 8, 80)], JADE_D)              # đế
+		mk.call([Vector2(sx - 8, 70), Vector2(sx + 8, 70), Vector2(sx + 8, 68), Vector2(sx - 8, 68)], GOLD_D)              # chỉ vàng đế
+		mk.call([Vector2(sx - 5, 68), Vector2(sx - 5, -64), Vector2(sx + 5, -64), Vector2(sx + 5, 68)], JADE_D)            # thân
+		mk.call([Vector2(sx - side * 4 - 0.6, 64), Vector2(sx - side * 4 - 0.6, -60),
+			Vector2(sx - side * 4 + 0.6, -60), Vector2(sx - side * 4 + 0.6, 64)], JADE)                                    # chỉ sáng mặt trong
+		mk.call([Vector2(sx - 8, -64), Vector2(sx - 7, -71), Vector2(sx + 7, -71), Vector2(sx + 8, -64)], GOLD_D)          # đầu trụ
+		mk.call([Vector2(sx - 7, -71), Vector2(sx + 7, -71), Vector2(sx + 6, -73), Vector2(sx - 6, -73)], GOLD)
+
+	# xà chính hếch 2 đầu + chỉ vàng; xà thượng nhỏ + châu đỉnh
+	mk.call([Vector2(-46, -82), Vector2(46, -82), Vector2(46, -73), Vector2(-46, -73)], JADE_D)
+	mk.call([Vector2(-46, -82), Vector2(-56, -92), Vector2(-52, -92), Vector2(-44, -76)], JADE_D)   # mép hếch trái
+	mk.call([Vector2(46, -82), Vector2(56, -92), Vector2(52, -92), Vector2(44, -76)], JADE_D)       # mép hếch phải
+	mk.call([Vector2(-46, -82), Vector2(46, -82), Vector2(46, -80.6), Vector2(-46, -80.6)], GOLD)   # chỉ vàng nóc xà
+	mk.call([Vector2(-28, -96), Vector2(28, -96), Vector2(28, -89), Vector2(-28, -89)], JADE_D)
+	mk.call([Vector2(-28, -96), Vector2(28, -96), Vector2(28, -94.6), Vector2(-28, -94.6)], GOLD)
+	mk.call([Vector2(0, -108), Vector2(5, -102), Vector2(0, -96), Vector2(-5, -102)], GOLD)         # châu đỉnh
+	var pearl := Vfx.point_light(Color(1.0, 0.92, 0.6), 0.32, 0.7)
+	pearl.position = Vector2(0, -102)
+	area.add_child(pearl)
+
+	# biển treo dưới xà chính (dây + khung vàng + nền ngọc sẫm + ấn sáng)
+	mk.call([Vector2(-7, -73), Vector2(-6.2, -73), Vector2(-6.2, -66), Vector2(-7, -66)], GOLD_D)
+	mk.call([Vector2(7, -73), Vector2(6.2, -73), Vector2(6.2, -66), Vector2(7, -66)], GOLD_D)
+	mk.call([Vector2(-11, -66), Vector2(11, -66), Vector2(11, -50), Vector2(-11, -50)], GOLD_D)
+	mk.call([Vector2(-9.6, -64.6), Vector2(9.6, -64.6), Vector2(9.6, -51.4), Vector2(-9.6, -51.4)], JADE_D)
+	var seal := Sprite2D.new()   # ấn linh khí phát sáng giữa biển
+	seal.texture = Vfx._ensure_light_tex()
+	seal.scale = Vector2(0.045, 0.045)
+	seal.position = Vector2(0, -58)
+	seal.modulate = Color(0.65, 1.0, 0.9, 0.9)
+	seal.material = Vfx.add_material()
+	area.add_child(seal)
+
+	# vòng bích ngọc khắc — xoay chậm + bồng bềnh, tâm của cổng
+	var ring := Sprite2D.new()
+	ring.texture = LevelBase._bi_ring_tex()
+	ring.position = Vector2(0, -4)
+	area.add_child(ring)
+	var rtw := ring.create_tween().set_loops()
+	rtw.tween_property(ring, "rotation", TAU, 9.0).as_relative()
+	var btw := ring.create_tween().set_loops()
+	btw.tween_property(ring, "position:y", 2.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+	btw.tween_property(ring, "position:y", -10.0, 2.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
+
+	# hạt linh khí bay lên trong rèm — thưa, chậm (thanh nhã, không ồn)
 	var motes := CPUParticles2D.new()
-	motes.amount = 14
-	motes.lifetime = 2.6
-	motes.preprocess = 2.6
+	motes.amount = 10
+	motes.lifetime = 3.4
+	motes.preprocess = 3.4
 	motes.position = Vector2(0, 70)
 	motes.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	motes.emission_rect_extents = Vector2(26, 6)
+	motes.emission_rect_extents = Vector2(20, 5)
 	motes.direction = Vector2(0, -1)
-	motes.spread = 12.0
+	motes.spread = 8.0
 	motes.gravity = Vector2.ZERO
-	motes.initial_velocity_min = 28.0
-	motes.initial_velocity_max = 58.0
-	motes.scale_amount_min = 1.5
-	motes.scale_amount_max = 3.0
-	motes.color = Color(0.7, 0.95, 1.0, 0.9)
+	motes.initial_velocity_min = 24.0
+	motes.initial_velocity_max = 42.0
+	motes.scale_amount_min = 1.0
+	motes.scale_amount_max = 2.2
+	motes.color = Color(0.7, 0.95, 1.0, 0.85)
+	motes.material = Vfx.add_material()
 	area.add_child(motes)
+
 	var glow := Vfx.point_light(Color(0.5, 0.9, 1.0), 1.1, 1.0)
+	glow.position = Vector2(0, -8)
 	area.add_child(glow)
+	# nhịp thở chung: rèm + quầng + ánh sáng
 	var tw := area.create_tween().set_loops()
-	tw.tween_property(gate, "color:a", 0.75, 1.1).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(glow, "energy", 1.4, 1.1).set_trans(Tween.TRANS_SINE)
-	tw.tween_property(gate, "color:a", 0.45, 1.1).set_trans(Tween.TRANS_SINE)
-	tw.parallel().tween_property(glow, "energy", 0.8, 1.1).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(veil, "modulate:a", 0.58, 1.3).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(glow, "energy", 1.35, 1.3).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(halo, "modulate:a", 0.19, 1.3).set_trans(Tween.TRANS_SINE)
+	tw.tween_property(veil, "modulate:a", 0.38, 1.3).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(glow, "energy", 0.85, 1.3).set_trans(Tween.TRANS_SINE)
+	tw.parallel().tween_property(halo, "modulate:a", 0.12, 1.3).set_trans(Tween.TRANS_SINE)
 	area.body_entered.connect(_on_goal_reached)
 	add_child(area)
 
