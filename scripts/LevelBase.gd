@@ -402,13 +402,250 @@ func add_ground(x: float, y: float, w: float, h: float, _color := Color(0.30, 0.
 		sb.add_child(shade)
 	_world_root.add_child(sb)
 
+# ════════ KHUNG MÀN DÀI (~15 phút/màn): ghép màn từ các ĐOẠN nối bằng con trỏ ════════
+var cursor_x := 0.0
+const GY := 560.0   # cao độ mặt đường chuẩn
+
+## Đoạn đường bằng — trả về x GIỮA đoạn (chỗ đặt quái/bia/vật phẩm)
+func seg_run(w: float, h := 220.0) -> float:
+	add_ground(cursor_x, GY, w, h)
+	var mid := cursor_x + w / 2.0
+	cursor_x += w
+	return mid
+
+## Hố (vực) — người chơi phải nhảy qua
+func seg_gap(w := 150.0) -> void:
+	cursor_x += w
+
+## Chuỗi đảo nhỏ cách hố — bài platforming nhịp cầu gãy
+func seg_isles(n: int, isle_w := 300.0, gap := 150.0, h := 220.0) -> void:
+	for i in n:
+		add_ground(cursor_x, GY, isle_w, h)
+		cursor_x += isle_w
+		if i < n - 1:
+			cursor_x += gap
+
+## Bậc thang lên/xuống — mỗi bậc một khối, mặt trên cao dần
+func seg_steps(n: int, rise := 70.0, step_w := 260.0, up := true) -> void:
+	for i in n:
+		var k := (i + 1) if up else (n - i - 1)
+		var y := GY - rise * k
+		add_ground(cursor_x, y, step_w, 780.0 - y)
+		cursor_x += step_w
+
+## Chuỗi bệ nổi so le trên vực — kết thúc bằng hố nhỏ (caller tiếp bằng seg_run)
+func seg_plats(n: int, plat_w := 110.0, gap := 125.0, base_y := 420.0, rise := 75.0) -> void:
+	for i in n:
+		var y := base_y - (i % 2) * rise
+		add_ground(cursor_x, y, plat_w, 28.0, Color(0.3, 0.34, 0.46))
+		cursor_x += plat_w + gap
+
+## Rải trang trí dọc một DẢI ĐƯỜNG LIỀN (không gọi qua hố — prop sẽ lơ lửng).
+## decos: [[tên_deco, scale], ...] — nhịp giả ngẫu nhiên nhưng deterministic.
+func decorate(x0: float, x1: float, decos: Array, step := 430.0) -> void:
+	var x := x0 + 80.0
+	var i := 0
+	while x < x1 - 80.0:
+		var d: Array = decos[i % decos.size()]
+		add_prop(d[0], Vector2(x, GY), d[1], i % 2 == 1)
+		x += step + fmod(x * 7.3, 110.0)
+		i += 1
+
+## Quái đứng TRÊN mặt đường tại x (tự bám mặt cong); trả về instance (arena dùng)
+func mob_at(x: float, cfg := {}) -> Enemy:
+	var fly: bool = cfg.get("flies", false)
+	var y := GY - (140.0 if fly else 60.0) + ground_dy_at(x)
+	return spawn_enemy(Vector2(x, y), cfg)
+
+# ── BIA TRẬN (checkpoint): chạm → hồi sinh giữa màn + hồi 35% máu, đầy linh lực ──
+func add_checkpoint(x: float) -> void:
+	var a := Area2D.new()
+	a.position = Vector2(x, GY + ground_dy_at(x))
+	var cs := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(44, 130)
+	cs.shape = rect
+	cs.position = Vector2(0, -60)
+	a.add_child(cs)
+	# bia đá khắc trận văn
+	var slab := Polygon2D.new()
+	slab.polygon = PackedVector2Array([
+		Vector2(-11, 0), Vector2(-13, -64), Vector2(0, -78), Vector2(13, -64), Vector2(11, 0)
+	])
+	slab.color = Color(0.32, 0.34, 0.44)
+	a.add_child(slab)
+	var base_p := Polygon2D.new()
+	base_p.polygon = PackedVector2Array([Vector2(-17, 0), Vector2(-15, -8), Vector2(15, -8), Vector2(17, 0)])
+	base_p.color = Color(0.22, 0.24, 0.32)
+	a.add_child(base_p)
+	var rune := Sprite2D.new()
+	rune.texture = Vfx._ensure_light_tex()
+	rune.scale = Vector2(0.075, 0.075)
+	rune.position = Vector2(0, -44)
+	rune.modulate = Color(0.4, 0.7, 0.8, 0.5)   # mờ — chưa kích hoạt
+	rune.material = Vfx.add_material()
+	a.add_child(rune)
+	var st := {"done": false}
+	a.body_entered.connect(func (b: Node) -> void:
+		if st.done or not b.is_in_group("player"):
+			return
+		st.done = true
+		Game.set_checkpoint(scene_file_path, a.global_position + Vector2(0, -40))
+		Game.heal(Game.max_hp * 0.35)
+		Game.restore_qi(Game.max_qi)
+		rune.modulate = Color(1.0, 0.9, 0.55, 1.0)   # bia sáng vàng — đã khắc
+		Vfx.glints(_world_root, a.global_position + Vector2(0, -44), Color(1.0, 0.9, 0.55), 12, 170.0)
+		Vfx.light_pulse(_world_root, a.global_position + Vector2(0, -44), Color(1.0, 0.88, 0.5), 1.5, 0.4, 0.8)
+		Audio.cue("cue_discovery"))
+	_world_root.add_child(a)
+
+# ── LINH TUYỀN: suối linh khí hồi ĐẦY máu + linh lực, một lần mỗi màn ──
+func add_spring(x: float) -> void:
+	var a := Area2D.new()
+	a.position = Vector2(x, GY + ground_dy_at(x))
+	var cs := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(70, 80)
+	cs.shape = rect
+	cs.position = Vector2(0, -36)
+	a.add_child(cs)
+	# bồn ngọc + màn nước sáng
+	var basin := Polygon2D.new()
+	basin.polygon = PackedVector2Array([
+		Vector2(-26, 0), Vector2(-20, -14), Vector2(20, -14), Vector2(26, 0)
+	])
+	basin.color = Color(0.25, 0.5, 0.46)
+	a.add_child(basin)
+	var mist := Mech.steam_leak(6, Vector2(0, -1))
+	mist.position = Vector2(0, -16)
+	mist.color = Color(0.6, 1.0, 0.9, 0.5)
+	a.add_child(mist)
+	var gl := Vfx.point_light(Color(0.5, 1.0, 0.85), 0.5, 0.9)
+	gl.position = Vector2(0, -20)
+	a.add_child(gl)
+	var st := {"used": false}
+	a.body_entered.connect(func (b: Node) -> void:
+		if st.used or not b.is_in_group("player"):
+			return
+		st.used = true
+		Game.refresh_caps(true)   # hồi đầy máu + linh lực
+		Vfx.spawn(_world_root, "xf_ascend", a.global_position,
+			{"color": Color(0.6, 1.0, 0.9), "scale": 0.5, "fps": 24, "anchor": "bottom"})
+		Audio.sfx("pickup", 0.8)
+		gl.energy = 0.15
+		mist.emitting = false)
+	_world_root.add_child(a)
+
+# ── TRẬN PHÁP VÂY ĐÁNH (arena): vào vùng → tường chắn 2 đầu, diệt hết các ĐỢT mới mở ──
+func add_arena(x0: float, x1: float, waves: Array) -> void:
+	var ar := ArenaZone.new()
+	ar.lv = self
+	ar.x0 = x0
+	ar.x1 = x1
+	ar.waves = waves
+	ar.position = Vector2((x0 + x1) / 2.0, GY - 140.0)
+	_world_root.add_child(ar)
+
+class ArenaZone extends Area2D:
+	var lv: LevelBase
+	var x0 := 0.0
+	var x1 := 0.0
+	var waves: Array = []
+	var _started := false
+	var _wave := -1
+	var _alive: Array = []
+	var _walls: Array = []
+	var _cd := 0.0
+
+	func _ready() -> void:
+		var cs := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(maxf(120.0, (x1 - x0) * 0.35), 280.0)
+		cs.shape = rect
+		add_child(cs)
+		body_entered.connect(_on_enter)
+
+	func _on_enter(b: Node) -> void:
+		if _started or not b.is_in_group("player"):
+			return
+		_started = true
+		_walls.append(_make_wall(x0))
+		_walls.append(_make_wall(x1))
+		Audio.sfx("qi_blast", 0.7)
+		lv.title_card("TRẬN PHÁP VÂY ĐÁNH!", Color(0.95, 0.75, 0.55), Color(0.2, 0.08, 0.05))
+		_next_wave()
+
+	## Tường trận: cột sáng ngọc chắn đường (StaticBody + cột phát sáng thở)
+	func _make_wall(wx: float) -> StaticBody2D:
+		var sb := StaticBody2D.new()
+		sb.position = Vector2(wx, LevelBase.GY - 110.0)
+		var cs := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(18, 260)
+		cs.shape = rect
+		sb.add_child(cs)
+		var vis := Polygon2D.new()
+		vis.polygon = PackedVector2Array([
+			Vector2(-9, 130), Vector2(-9, -130), Vector2(9, -130), Vector2(9, 130)
+		])
+		vis.color = Color(0.5, 0.9, 1.0, 0.4)
+		sb.add_child(vis)
+		var lamp := Sprite2D.new()
+		lamp.texture = Vfx._ensure_light_tex()
+		lamp.scale = Vector2(0.2, 1.1)
+		lamp.modulate = Color(0.5, 0.9, 1.0, 0.3)
+		lamp.material = Vfx.breath_material(wx * 0.01)
+		sb.add_child(lamp)
+		lv._world_root.add_child(sb)
+		return sb
+
+	func _next_wave() -> void:
+		_wave += 1
+		if _wave >= waves.size():
+			_clear_arena()
+			return
+		var wave: Array = waves[_wave]
+		for i in wave.size():
+			var cfg: Dictionary = wave[i]
+			var px := lerpf(x0 + 150.0, x1 - 150.0, (i + 0.5) / wave.size())
+			var e := lv.mob_at(px, cfg)
+			_alive.append(e)
+			Vfx.spawn(lv._world_root, "xf_soul_wisp", e.position,
+				{"color": Color(0.8, 0.95, 1.0), "scale": 0.5, "fps": 30})
+		_cd = 0.8
+
+	func _physics_process(delta: float) -> void:
+		if not _started or _wave < 0 or _wave >= waves.size():
+			return
+		_cd = maxf(0.0, _cd - delta)
+		if _cd > 0.0:
+			return
+		_alive = _alive.filter(func (e): return is_instance_valid(e) and not e._dead)
+		if _alive.is_empty():
+			_cd = 0.8
+			_next_wave()
+
+	func _clear_arena() -> void:
+		for w in _walls:
+			if is_instance_valid(w):
+				Vfx.sparks(lv._world_root, w.global_position, Color(0.6, 0.95, 1.0), 12, 240.0)
+				w.queue_free()
+		Audio.cue("cue_discovery")
+		# thưởng phá trận
+		var cx := (x0 + x1) / 2.0
+		lv.spawn_pickup(Vector2(cx - 30, LevelBase.GY - 60), Pickup.Kind.LINH_THACH, 15)
+		lv.spawn_pickup(Vector2(cx + 30, LevelBase.GY - 60), Pickup.Kind.DAN_DUOC, 50)
+		set_physics_process(false)
+
 # ── Người chơi + HUD ──
 func set_spawn(p: Vector2) -> void:
 	_spawn_point = p
 
 func spawn_player() -> void:
 	player = PlayerScene.instantiate()
-	player.global_position = _spawn_point
+	# hồi sinh tại BIA TRẬN đã khắc (nếu có, cùng màn) thay vì đầu màn
+	var cp := Game.take_checkpoint(scene_file_path)
+	player.global_position = cp if cp != Vector2.ZERO else _spawn_point
 	add_child(player)
 
 func add_hud() -> void:
@@ -418,12 +655,13 @@ func set_next_scene(path: String) -> void:
 	_next_scene = path
 
 # ── Sinh thực thể ──
-func spawn_enemy(pos: Vector2, cfg := {}) -> void:
+func spawn_enemy(pos: Vector2, cfg := {}) -> Enemy:
 	var e := Enemy.new()
 	e.position = pos
 	for k in cfg.keys():
 		e.set(k, cfg[k])
 	_world_root.add_child(e)
+	return e
 
 ## Pháp bảo đặt trong màn — KHÔNG spawn lại nếu đã thu (chơi lại màn không nhặt đúp)
 func spawn_artifact(pos: Vector2, id: String) -> void:

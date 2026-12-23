@@ -28,7 +28,7 @@ var qi: float = 100.0
 var spirit_stones: int = 0        # linh thạch (tiền tệ)
 var realm_index: int = 0
 var cultivation: float = 0.0      # linh khí đã hấp thu trong cảnh giới hiện tại
-var cultivation_needed: float = 100.0
+var cultivation_needed: float = 120.0   # màn dài 15' (12/2026): nhiều quái hơn → cần nhiều hơn mỗi cảnh giới
 
 # ── Khả năng cơ bản (mở sẵn cho cảm giác platformer mượt) ──
 var can_double_jump: bool = true
@@ -263,7 +263,7 @@ func load_run() -> bool:
 	current_level = cf.get_value("run", "level", "res://scenes/levels/Level01.tscn")
 	realm_index = cf.get_value("run", "realm_index", 0)
 	cultivation = cf.get_value("run", "cultivation", 0.0)
-	cultivation_needed = cf.get_value("run", "cultivation_needed", 100.0)
+	cultivation_needed = cf.get_value("run", "cultivation_needed", 120.0)
 	spirit_stones = cf.get_value("run", "spirit_stones", 0)
 	skill_points = cf.get_value("run", "skill_points", START_SKILL_POINTS)
 	skill_ranks = cf.get_value("run", "skill_ranks", {})
@@ -368,7 +368,7 @@ func absorb_cultivation(amount: float) -> void:
 
 func _advance_realm() -> void:
 	realm_index += 1
-	cultivation_needed *= 1.6
+	cultivation_needed *= 1.65   # màn dài: thu nhập linh khí ~4× → giữ nhịp đột phá ~1 lần/màn
 	# Thăng cảnh giới → tăng tiềm lực (hồi đầy) + thưởng Đạo điểm
 	skill_points += POINTS_PER_BREAKTHROUGH
 	refresh_caps(true)
@@ -413,6 +413,18 @@ func damage_mult() -> float:
 
 var current_level := ""
 var intro_seen := false   # đã xem lời dẫn mở đầu (phiên này) — retry không bắt xem lại
+
+# ── Bia trận (checkpoint giữa màn, theo PHIÊN): chết hồi về bia gần nhất.
+# Sang màn khác / ván mới thì xoá. Không ghi vào save — thoát game thì màn chơi lại từ đầu.
+var checkpoint_level := ""
+var checkpoint_pos := Vector2.ZERO
+
+func set_checkpoint(lv: String, pos: Vector2) -> void:
+	checkpoint_level = lv
+	checkpoint_pos = pos
+
+func take_checkpoint(lv: String) -> Vector2:
+	return checkpoint_pos if checkpoint_level == lv else Vector2.ZERO
 
 ## Màn hình thua — gọi từ Player sau animation chết.
 func game_over() -> void:
@@ -467,10 +479,12 @@ func reset_run() -> void:
 	spirit_stones = 0
 	realm_index = 0
 	cultivation = 0.0
-	cultivation_needed = 100.0
+	cultivation_needed = 120.0
 	skill_ranks = {}
 	skill_points = START_SKILL_POINTS
 	artifacts = {}
+	checkpoint_level = ""
+	checkpoint_pos = Vector2.ZERO
 	refresh_caps(true)
 	skills_changed.emit()
 
@@ -490,6 +504,9 @@ func hitstop(sec: float) -> void:
 func change_scene(path: String) -> void:
 	Engine.time_scale = 1.0
 	if path.contains("/levels/"):
+		if path != checkpoint_level:
+			checkpoint_level = ""
+			checkpoint_pos = Vector2.ZERO
 		current_level = path
 		save_run()   # autosave đầu mỗi màn
 	if _fade:
