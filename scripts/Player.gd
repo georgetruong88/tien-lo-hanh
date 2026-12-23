@@ -86,6 +86,10 @@ var _dash_hit: Array = []          # địch đã trúng trong một lần lư�
 var _glide_t := 0.0
 var _atk_mult := 1.0               # hệ số sát thương đòn hiện tại (chuỗi/quét)
 var _atk_sweep := false            # Thu Phong Tảo Diệp: quét 360 hai bên khi ngồi
+var _idle_t := 0.0                 # đứng yên bao lâu: >2.5s vào THẾ TẤN, >5s TỌA TỨC
+var resting := false               # tọa tức điều tức — hồi máu/linh lực nhanh
+var _rest_fx_t := 0.0
+var _breath_t := 0.0
 
 var _spr: AnimatedSprite2D
 var _shadow: Sprite2D
@@ -410,6 +414,29 @@ func _physics_process(delta: float) -> void:
 	if is_on_floor() and absf(velocity.x) < 10.0:
 		Game.restore_qi(8.0 * delta * Game.qi_regen_mult())
 
+	# ── Nhịp tĩnh: đứng yên → THẾ TẤN (2.5s) → TỌA TỨC điều tức (5s, hồi nhanh) ──
+	var acting := dir != 0.0 or not is_on_floor() or crouching or guarding \
+		or attack_time_left > 0.0 or _anim_lock != ""
+	if acting:
+		if resting:
+			resting = false
+		_idle_t = 0.0
+	else:
+		_idle_t += delta
+		if _idle_t >= 5.0 and not resting:
+			resting = true
+			_tech_popup("Tọa Tức Điều Tức")
+			Vfx.spawn(get_parent(), "xf_lotus", global_position + Vector2(0, 34),
+				{"color": Color(0.6, 0.95, 0.9), "scale": 0.45, "fps": 22, "anchor": "bottom"})
+	if resting:
+		Game.heal(2.5 * delta)                               # tọa tức: hồi cả máu
+		Game.restore_qi(10.0 * delta * Game.qi_regen_mult()) # + linh lực nhanh gấp đôi
+		_rest_fx_t += delta
+		if _rest_fx_t >= 0.45:
+			_rest_fx_t = 0.0
+			Vfx.glints(get_parent(), global_position + Vector2(randf_range(-26, 26), randf_range(-30, 10)),
+				Color(0.65, 1.0, 0.9, 0.8), 2, 30.0)
+
 	move_and_slide()
 	_check_landing()
 	_update_anim()
@@ -478,11 +505,29 @@ func _update_anim() -> void:
 		_spr.pause()
 		_spr.frame = 0
 		return
+	# TỌA TỨC: ngồi xếp bằng (thế thấp) bất động — linh khí xoay quanh người
+	if resting and is_on_floor():
+		if _spr.animation != "dash":
+			_spr.play("dash")
+		_spr.pause()
+		_spr.frame = 0
+		return
+	# THẾ TẤN: đứng yên một nhịp → vào thế thủ kiếm (choreography nghỉ cũng có dáng)
+	if _idle_t > 2.5 and is_on_floor() and _spr.sprite_frames.has_animation("block"):
+		if _spr.animation != "block":
+			_spr.speed_scale = 1.0
+			_spr.play("block")
+		return
 	var next := "idle"
 	if not is_on_floor():
 		next = "jump" if velocity.y < 0.0 else "fall"
 	elif absf(velocity.x) > 24.0:
 		next = "run"
+		_breath_t = 0.0
+	if next == "idle":
+		# thở: lồng ngực phập phồng rất nhẹ — đứng yên vẫn là người sống
+		_breath_t += get_physics_process_delta_time()
+		_spr.scale.y = SPRITE_SCALE * (1.0 + sin(_breath_t * 2.3) * 0.012)
 	# nhịp bước theo tốc độ thật — chậm lại khi tăng tốc/hãm để chân không trượt
 	_spr.speed_scale = clampf(absf(velocity.x) / SPEED, 0.5, 1.2) if next == "run" else 1.0
 	# bóng chân co nhỏ khi trên không
@@ -944,9 +989,19 @@ func take_damage(amount: float, from_dir: int = 0) -> void:
 func _die() -> void:
 	_dead = true
 	shake(0.8)
+	Game.hitstop(0.16)
+	_spr.rotation = 0.0
+	_spr.scale = Vector2(SPRITE_SCALE, SPRITE_SCALE)
 	_play_once("death")
+	Audio.sfx("clank", 0.65)   # kiếm tuột tay rơi xuống đá
 	Audio.play_music("menu")
-	await get_tree().create_timer(1.3).timeout
+	# hồn phách lìa thân — bay lên chậm từng sợi
+	for i in 3:
+		Vfx.spawn(get_parent(), "xf_soul_wisp",
+			global_position + Vector2(randf_range(-18, 18), -10 - i * 14),
+			{"color": Color(0.75, 0.9, 1.0, 0.9 - 0.2 * i), "scale": 0.45, "fps": 16 + i * 3})
+	Vfx.light_pulse(get_parent(), global_position + Vector2(0, -16), Color(0.8, 0.9, 1.0), 1.1, 0.8, 0.9)
+	await get_tree().create_timer(2.0).timeout
 	Game.game_over()
 
 func _on_realm_up() -> void:
