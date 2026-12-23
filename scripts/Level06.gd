@@ -1,6 +1,14 @@
 extends LevelBase
-## Màn 6 — "Vân Hải Phi Đạo": đường bay trên biển mây — đảo mây nhỏ, hố nhiều,
-## yêu điểu + hồ ly lửa quấy rối giữa không trung.
+## Màn 6 — "Vân Hải Phi Đạo" — CHƯƠNG ~15 phút (redesign 12/2026).
+## Đường bay trên biển mây: ĐẢO MÂY + BỆ NỔI là bài chính, yêu điểu dày đặc.
+## 4 hồi: bến mây → quần đảo gió → đảo lớn giữa trời (linh tuyền) → phi đạo cuối.
+
+const BAT := {"frames_path": "res://assets/frames/mob_bat.tres", "flies": true, "max_health": 72.0, "attack_damage": 18.0, "sprite_scale": 0.7, "col_size": Vector2(40, 36), "detect_range": 370.0}
+const FOX := {"frames_path": "res://assets/frames/mob_foxfire.tres", "max_health": 92.0, "attack_damage": 18.0, "sprite_scale": 0.7, "col_size": Vector2(44, 44)}
+const SWORD := {"frames_path": "res://assets/frames/mob_swordspirit.tres", "max_health": 120.0, "attack_damage": 19.0, "move_speed": 128.0, "col_size": Vector2(40, 64), "sprite_scale": 0.9}
+const JIANG := {"frames_path": "res://assets/frames/mob_jiangshi.tres", "max_health": 140.0, "attack_damage": 19.0, "move_speed": 74.0, "col_size": Vector2(44, 60), "sprite_scale": 0.92}
+const DECOS := [["bg_xianxia_deco_01_05", 0.44], ["bg_xianxia_deco_01_01", 0.15], ["bg_xianxia_deco_01_04", 0.3]]
+const PLAT := Color(0.72, 0.76, 0.85)
 
 func _ready() -> void:
 	super._ready()
@@ -8,47 +16,82 @@ func _ready() -> void:
 	build_sky(Color(0.30, 0.42, 0.62), Color(0.95, 0.88, 0.80))
 	build_depth_background("04")
 	build_ambient(Color(1.0, 1.0, 1.0, 0.75))
-
-	set_spawn(Vector2(130, 420))
 	add_hud()
+	set_spawn(Vector2(140, 420))
 
-	# đảo mây: nhịp ngắn dần, đòi hỏi nhảy chuẩn (có nhảy đôi từ đầu game)
-	add_ground(0, 560, 420, 220)
-	add_ground(580, 560, 320, 220)
-	add_ground(1060, 560, 300, 220)
-	add_ground(1540, 560, 340, 220)
-	add_ground(2060, 560, 320, 220)
-	add_ground(2560, 560, 300, 220)
-	add_ground(3020, 560, 580, 220)
+	# ═══ Hồi 1 — BẾN MÂY: đường băng mây đầu tiên ═══
+	var r1 := cursor_x
+	var m1 := seg_run(1150)
+	decorate(r1, cursor_x, DECOS, 430.0)
+	spawn_pickup(Vector2(420, 500), Pickup.Kind.LINH_KHI, 30)
+	mob_at(m1 - 120, FOX)
+	mob_at(m1 + 220, BAT)
+	seg_gap(170)
+	var i1 := cursor_x
+	seg_isles(3, 300, 175)
+	mob_at(i1 + 150, BAT)
+	spawn_pickup(Vector2(i1 + 300 + 175 + 150, 490), Pickup.Kind.LINH_KHI, 30)
+	seg_gap(160)
+	var m2 := seg_run(700)
+	mob_at(m2, SWORD)
+	add_checkpoint(cursor_x - 90)
 
-	# bệ mây lửng giữa các hố — tuyến phụ ăn linh thạch
-	add_ground(440, 430, 110, 26, Color(0.8, 0.85, 0.95))
-	add_ground(920, 420, 110, 26, Color(0.8, 0.85, 0.95))
-	add_ground(1400, 430, 110, 26, Color(0.8, 0.85, 0.95))
-	add_ground(1920, 420, 110, 26, Color(0.8, 0.85, 0.95))
-	add_ground(2420, 430, 110, 26, Color(0.8, 0.85, 0.95))
-	add_ground(2900, 420, 90, 26, Color(0.8, 0.85, 0.95))
-	add_ground(1680, 310, 120, 26, Color(0.8, 0.85, 0.95))   # bệ cao — đan dược
+	# ═══ Hồi 2 — QUẦN ĐẢO GIÓ: bệ nổi dài + trận pháp trên đảo rộng ═══
+	seg_gap(150)
+	seg_plats(5, 115, 140, 420, 90)
+	seg_gap(70)
+	var m3 := seg_run(680)
+	mob_at(m3 - 60, BAT)
+	mob_at(m3 + 180, JIANG)
+	seg_gap(180)
+	var a1 := cursor_x
+	seg_run(980)
+	add_arena(a1 + 80, cursor_x - 80, [
+		[BAT, FOX, BAT],
+		[SWORD, JIANG, BAT],
+	])
+	add_checkpoint(cursor_x - 100)
 
-	spawn_pickup(Vector2(495, 370), Pickup.Kind.LINH_KHI, 30)
-	spawn_pickup(Vector2(975, 360), Pickup.Kind.LINH_KHI, 30)
-	spawn_pickup(Vector2(1455, 370), Pickup.Kind.LINH_THACH, 16)
-	spawn_pickup(Vector2(1740, 250), Pickup.Kind.DAN_DUOC, 55)
-	spawn_pickup(Vector2(1975, 360), Pickup.Kind.LINH_KHI, 32)
-	spawn_pickup(Vector2(2945, 360), Pickup.Kind.LINH_THACH, 16)
+	# ═══ Hồi 3 — ĐẢO LỚN GIỮA TRỜI: đồi mây + linh tuyền + bí mật trên cao ═══
+	seg_gap(160)
+	seg_steps(3, 65, 245, true)
+	var hill := cursor_x
+	add_ground(cursor_x, 365, 820, 415)
+	cursor_x += 820
+	spawn_enemy(Vector2(hill + 240, 305), FOX)
+	spawn_enemy(Vector2(hill + 540, 305), SWORD)
+	spawn_pickup(Vector2(hill + 400, 300), Pickup.Kind.DAN_DUOC, 52)
+	seg_steps(3, 65, 245, false)
+	var m4 := seg_run(620)
+	add_spring(m4)
+	# thang bệ lên cao — linh thạch giữa trời
+	add_ground(cursor_x - 420, 400, 115, 28, PLAT)
+	add_ground(cursor_x - 230, 290, 115, 28, PLAT)
+	spawn_pickup(Vector2(cursor_x - 175, 250), Pickup.Kind.LINH_THACH, 18)
+	add_checkpoint(cursor_x - 70)
 
-	spawn_enemy(Vector2(750, 410), {"frames_path": "res://assets/frames/mob_bat.tres", "flies": true, "max_health": 65.0, "attack_damage": 18.0, "sprite_scale": 0.7, "col_size": Vector2(40, 36), "detect_range": 360.0})
-	spawn_enemy(Vector2(1210, 500), {"frames_path": "res://assets/frames/mob_foxfire.tres", "max_health": 90.0, "attack_damage": 18.0, "sprite_scale": 0.7, "col_size": Vector2(44, 44)})
-	spawn_enemy(Vector2(1770, 400), {"frames_path": "res://assets/frames/mob_bat.tres", "flies": true, "max_health": 65.0, "attack_damage": 18.0, "sprite_scale": 0.7, "col_size": Vector2(40, 36), "detect_range": 360.0})
-	spawn_enemy(Vector2(2210, 500), {"frames_path": "res://assets/frames/mob_foxfire.tres", "max_health": 90.0, "attack_damage": 18.0, "sprite_scale": 0.7, "col_size": Vector2(44, 44)})
-	spawn_enemy(Vector2(2700, 400), {"frames_path": "res://assets/frames/mob_bat.tres", "flies": true, "max_health": 70.0, "attack_damage": 19.0, "sprite_scale": 0.7, "col_size": Vector2(40, 36), "detect_range": 360.0})
-	spawn_enemy(Vector2(3300, 500), {"frames_path": "res://assets/frames/mob_swordspirit.tres", "max_health": 120.0, "attack_damage": 19.0, "move_speed": 130.0, "col_size": Vector2(40, 64), "sprite_scale": 0.9})
+	# ═══ Hồi 4 — PHI ĐẠO CUỐI: nhịp đảo dồn dập + trận không chiến ═══
+	seg_gap(170)
+	var i2 := cursor_x
+	seg_isles(4, 270, 180)
+	mob_at(i2 + 135, BAT)
+	mob_at(i2 + (270 + 180) * 2 + 135, BAT)
+	seg_gap(160)
+	var a2 := cursor_x
+	seg_run(960)
+	add_arena(a2 + 80, cursor_x - 80, [
+		[BAT, BAT, FOX],
+		[SWORD, BAT, JIANG],
+	])
+	seg_gap(150)
+	var r4 := cursor_x
+	var m6 := seg_run(1100)
+	decorate(r4, cursor_x, DECOS, 430.0)
+	mob_at(m6 - 80, JIANG)
+	mob_at(m6 + 240, FOX)
+	spawn_pickup(Vector2(m6 + 430, 500), Pickup.Kind.LINH_KHI, 32)
 
-	add_prop("bg_xianxia_deco_01_04", Vector2(250, 560), 0.22)
-	add_prop("bg_xianxia_deco_01_04", Vector2(1650, 560), 0.2, true)
-	add_prop("bg_xianxia_deco_01_04", Vector2(3200, 560), 0.22)
-
-	add_goal(Vector2(3480, 460))
+	add_goal(Vector2(cursor_x - 130, 460))
 	set_next_scene("res://scenes/levels/Level07.tscn")
 
 	spawn_player()
