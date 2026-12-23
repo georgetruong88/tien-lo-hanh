@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_attack_frames/xf_hero_swordsman_v_green_attack_00.png" id="1_chy8w"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_attack_frames/xf_hero_swordsman_v_green_attack_01.png" id="2_dy0ja"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_attack_frames/xf_hero_swordsman_v_green_attack_02.png" id="3_mtyle"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_attack_frames/xf_hero_swordsman_v_green_attack_03.png" id="4_sje5s"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_block_frames/xf_hero_swordsman_v_green_block_00.png" id="5_tl70e"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_block_frames/xf_hero_swordsman_v_green_block_01.png" id="6_q1xl3"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_cast_frames/xf_hero_swordsman_v_green_cast_00.png" id="7_moiit"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_cast_frames/xf_hero_swordsman_v_green_cast_01.png" id="8_xpvd2"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_cast_frames/xf_hero_swordsman_v_green_cast_02.png" id="9_inudx"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_dash_frames/xf_hero_swordsman_v_green_dash_00.png" id="10_b528e"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_dash_frames/xf_hero_swordsman_v_green_dash_01.png" id="11_ga46w"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_death_frames/xf_hero_swordsman_v_green_death_00.png" id="12_q0jab"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_death_frames/xf_hero_swordsman_v_green_death_01.png" id="13_pm4ry"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_death_frames/xf_hero_swordsman_v_green_death_02.png" id="14_0shyy"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_death_frames/xf_hero_swordsman_v_green_death_03.png" id="15_fleev"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_fall_frames/xf_hero_swordsman_v_green_fall_00.png" id="16_gui54"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_hurt_frames/xf_hero_swordsman_v_green_hurt_00.png" id="17_qni6q"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_hurt_frames/xf_hero_swordsman_v_green_hurt_01.png" id="18_7tu4e"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_idle_frames/xf_hero_swordsman_v_green_idle_00.png" id="19_2xcjl"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_idle_frames/xf_hero_swordsman_v_green_idle_01.png" id="20_pixl8"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_jump_frames/xf_hero_swordsman_v_green_jump_00.png" id="21_sdxnj"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_walk_frames/xf_hero_swordsman_v_green_walk_00.png" id="22_jt5b8"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_walk_frames/xf_hero_swordsman_v_green_walk_01.png" id="23_c50e5"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_walk_frames/xf_hero_swordsman_v_green_walk_02.png" id="24_sorqx"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_green_walk_frames/xf_hero_swordsman_v_green_walk_03.png" id="25_0d40s"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_chy8w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_dy0ja")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_mtyle")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_sje5s")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_tl70e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_q1xl3")
+}],
+"loop": 0,
+"name": &"block",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_moiit")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_xpvd2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_inudx")
+}],
+"loop": 0,
+"name": &"cast",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_b528e")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_ga46w")
+}],
+"loop": 0,
+"name": &"dash",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_q0jab")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_pm4ry")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_0shyy")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_fleev")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_gui54")
+}],
+"loop": 0,
+"name": &"fall",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_qni6q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_7tu4e")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_2xcjl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_pixl8")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("21_sdxnj")
+}],
+"loop": 0,
+"name": &"jump",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("22_jt5b8")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_c50e5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_sorqx")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_0d40s")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 14.0
+}]

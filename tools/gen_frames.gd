@@ -28,6 +28,22 @@ func _run() -> void:
 		{"a": "death",  "f": CHARS + "/xf_hero_swordsman_death_frames",         "fps": 8.0,  "loop": false},
 	])
 
+	# ── ĐẠO BÀO theo tiến trình (12/2026): 3 bộ y phục biến thể của swordsman ──
+	for v: String in ["green", "red", "black"]:
+		var vb := CHARS + "/xf_hero_swordsman_v_" + v
+		_gen("swordsman_" + v, [
+			{"a": "idle",   "f": vb + "_idle_frames",   "fps": 8.0,  "loop": true},
+			{"a": "run",    "f": vb + "_walk_frames",   "fps": 14.0, "loop": true},
+			{"a": "attack", "f": vb + "_attack_frames", "fps": 20.0, "loop": false},
+			{"a": "jump",   "f": vb + "_jump_frames",   "fps": 8.0,  "loop": false},
+			{"a": "fall",   "f": vb + "_fall_frames",   "fps": 8.0,  "loop": false},
+			{"a": "dash",   "f": vb + "_dash_frames",   "fps": 14.0, "loop": false},
+			{"a": "cast",   "f": vb + "_cast_frames",   "fps": 12.0, "loop": false},
+			{"a": "block",  "f": vb + "_block_frames",  "fps": 12.0, "loop": false},
+			{"a": "hurt",   "f": vb + "_hurt_frames",   "fps": 8.0,  "loop": false},
+			{"a": "death",  "f": vb + "_death_frames",  "fps": 8.0,  "loop": false},
+		])
+
 	# ── NPC / hero phụ (dùng frame base): sư phụ staffbeggar, nữ hiệp heroine ──
 	for h in ["staffbeggar", "heroine", "fanscholar"]:
 		_gen_hero_base(h)
@@ -35,7 +51,8 @@ func _run() -> void:
 	# ── Quái: idle/move(->run)/attack/hurt/death ──
 	# golem/paperdoll/soldier/thunderbird: chassis cho quái CƠ QUAN (arc steampunk L7-8)
 	for m in ["wolf", "bat", "swordspirit", "foxfire", "treant", "jiangshi",
-			"golem", "paperdoll", "soldier", "thunderbird", "ghost"]:
+			"golem", "paperdoll", "soldier", "thunderbird", "ghost",
+			"toad", "foxdemon"]:   # toad/foxdemon: linh ảnh Huyền Vũ / Kỳ Lân (hologram)
 		_gen_mob(m)
 
 	# ── Boss phụ (mỗi màn một boss, 12/2026): ninetail + jiaolong ──

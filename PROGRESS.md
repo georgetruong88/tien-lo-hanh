@@ -139,6 +139,30 @@ hoặc `.\run.ps1`. Trong editor: F5.
   trúng đòn, ngả người LẤY ĐÀ trong telegraph rồi chồm tới đúng lúc ra đòn (offset tween,
   không đổi timing hitbox — verify mob/boss vẫn frame 1).
 
+## KHINH CÔNG + KUNGFU + BOSS MỖI MÀN + LINH ẢNH + ĐẠO BÀO (12/2026, đêm 23-24/12)
+- **Khinh công**: trượt/leo tường (ép vách, giữ LÊN leo — tốn linh lực), đạp tường bật ngược
+  (không tốn lượt nhảy), lượn (giữ NHẢY khi rơi); **NGỰ KIẾM PHI HÀNH** (pháp bảo Ngự Kiếm Quyết,
+  rơi từ Giao Long L6): LÊN+Lướt trên không — bay tự do 8 hướng, 14 linh lực/s, trúng đòn là rơi.
+- **Kungfu** (chiêu phổ từ `C:\dev\kungfu-manuscript` — bộ bagua 24 thế): chuỗi 3 nhịp
+  **Thanh Long Xuất Thủy** (chém→đâm lao→hất lên ×1.35), **Yến Tử Xuyên Lâm** (Chém khi lướt —
+  đâm xuyên dọc đường), **Thu Phong Tảo Diệp** (ngồi+Chém quét 360 hai bên), popup tên chiêu.
+- **Tuyệt kĩ mới**: **Lưu Tinh Cản Nguyệt** (Lưu Tinh Phiến, boss L5: Kiếm khí khi lướt — quạt 3 đạo),
+  **Thiên Ngoại Kiếm Vũ** (Kiếm Vũ Quyết, boss L9: trên không XUỐNG+Kiếm khí — mưa kiếm của MC).
+- **BOSS CUỐI MỖI MÀN** (Boss.gd tổng quát + BossArena trận môn đỏ): Sói Vương Hắc Phong (triệu sói),
+  Quỷ Ảnh U Cốc (bay, loạt cầu), Điểu Vương Phong Vũ (bay, bổ nhào), Cương Thi Vương (sóng chấn),
+  Hồ Tiên Cửu Vĩ (sprite boss ninetail), Giao Long Vân Hải (sprite boss jiaolong), Thiết Vệ Nguyên
+  Soái (cơ quan, triệu khôi lỗi), Thiết Cự Linh (thăng cấp boss), Kiếm Linh Vương (mưa kiếm),
+  Ma Kiếm Tiên. **PHASE 2 cuồng nộ** <50% máu: nhanh ×1.35, hồi chiêu ×0.7, flash đỏ.
+- **LINH ẢNH hộ pháp tuyệt kĩ** (yêu cầu chủ game): vòng trận **12 CON GIÁP** (chữ địa chi
+  子丑寅卯辰巳午未申酉戌亥 — LanaPixel có chữ Hán — xếp vòng + 2 vành, xoay, cộng màu) +
+  **5 LINH THẦN THÚ** hologram (Thanh Long=jiaolong/Bạch Hổ=sói trắng/Chu Tước=thunderbird/
+  Huyền Vũ=toad/Kỳ Lân=foxdemon — bóng additive trong suốt hiện sau lưng rồi tan):
+  nova=Huyền Vũ+vòng lớn, thăng thiên=Thanh Long, bổ xuống=Bạch Hổ+vòng, mưa kiếm=Chu Tước,
+  lưu tinh=Kỳ Lân, ngự kiếm=vòng trận.
+- **ĐẠO BÀO theo tiến trình**: điểm = cảnh giới + pháp bảo + tổng bậc kĩ năng → mốc 5/10/16 đổi
+  y phục (variant pack swordsman): Lục Vân Đạo Bào (xanh) → Xích Diễm Chiến Bào (đỏ) →
+  Huyền Thiên Thánh Y (đen), có popup + trụ sáng khi thay.
+
 ## Xuất EXE
 Templates 4.7 đã cài. Xuất bằng:
 ```powershell

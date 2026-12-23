@@ -103,6 +103,7 @@ func grant_artifact(id: String) -> void:
 	artifacts[id] = true
 	Audio.cue("cue_discovery")
 	_artifact_toast(id)
+	skills_changed.emit()   # pháp bảo cộng điểm tiến trình — đạo bào MC đổi theo
 	save_run()
 
 ## Banner "Thu được pháp bảo" + dòng hướng dẫn tuyệt kĩ — tự phai

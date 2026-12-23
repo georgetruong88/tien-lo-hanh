@@ -7,6 +7,14 @@ const FRAMES := preload("res://assets/frames/swordsman.tres")
 const SPRITE_SCALE := 1.15
 const SPRITE_OFFSET := Vector2(0, -6)
 
+# ── ĐẠO BÀO theo tiến trình: tu vi + pháp bảo + kĩ năng cộng điểm → thay y phục ──
+const OUTFITS := [
+	{"tres": "res://assets/frames/swordsman.tres", "name": ""},
+	{"tres": "res://assets/frames/swordsman_green.tres", "name": "Lục Vân Đạo Bào"},
+	{"tres": "res://assets/frames/swordsman_red.tres", "name": "Xích Diễm Chiến Bào"},
+	{"tres": "res://assets/frames/swordsman_black.tres", "name": "Huyền Thiên Thánh Y"},
+]
+
 const SPEED := 340.0
 const ACCEL := 2600.0
 const FRICTION := 2800.0
@@ -86,10 +94,44 @@ var _dust: CPUParticles2D
 var _attack_area: Area2D
 var _attack_shape: CollisionShape2D
 
+var _outfit := 0
+
 func _ready() -> void:
 	add_to_group("player")
 	_build_body()
 	Game.realm_changed.connect(_on_realm_up)
+	Game.skills_changed.connect(_refresh_outfit)
+	_refresh_outfit()   # save đã có tiến trình → mặc đúng đạo bào ngay khi vào màn
+
+## Điểm tiến trình = cảnh giới + pháp bảo + tổng bậc kĩ năng — đổi y phục theo mốc
+func _outfit_tier() -> int:
+	var score := Game.realm_index + Game.artifacts.size()
+	for r in Game.skill_ranks.values():
+		score += r
+	if score >= 16:
+		return 3
+	if score >= 10:
+		return 2
+	if score >= 5:
+		return 1
+	return 0
+
+func _refresh_outfit() -> void:
+	var t := _outfit_tier()
+	if t == _outfit or _spr == null:
+		return
+	_outfit = t
+	var frames: SpriteFrames = load(OUTFITS[t].tres)
+	if frames == null:
+		return
+	var cur := _spr.animation
+	_spr.sprite_frames = frames
+	_spr.play(cur if frames.has_animation(cur) else "idle")
+	if OUTFITS[t].name != "":
+		_tech_popup("Thay đạo bào — %s" % OUTFITS[t].name)
+		Vfx.spawn(get_parent(), "xf_ascend", global_position + Vector2(0, 36),
+			{"color": Color(1.0, 0.86, 0.45), "scale": 0.6, "fps": 24, "anchor": "bottom"})
+		Vfx.glints(get_parent(), global_position + Vector2(0, -20), Color(1.0, 0.9, 0.6), 14, 180.0)
 
 func _build_body() -> void:
 	z_index = 10  # nhân vật trên dấu nguy hiểm (seal z5), dưới VFX đòn (z20)
@@ -632,6 +674,9 @@ func _land_plunge() -> void:
 		{"color": Color(1.0, 0.9, 0.6), "scale": 0.8, "fps": 34})
 	Vfx.glints(get_parent(), global_position + Vector2(0, 10), Color(1.0, 0.9, 0.6), 14, 220.0)
 	Vfx.light_pulse(get_parent(), global_position, Color(1.0, 0.88, 0.5), 1.6, 0.3, 1.0)
+	# linh ảnh BẠCH HỔ vồ xuống + vòng trận 12 con giáp dưới điểm rơi
+	Vfx.beast(get_parent(), global_position + Vector2(-30 * facing, -50), "bach_ho", facing < 0)
+	Vfx.zodiac_ring(get_parent(), global_position + Vector2(0, 10), 65.0, Color(1.0, 0.9, 0.55), 0.8)
 	var dmg := PLUNGE_DAMAGE * Game.sword_mult()
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Node2D and e.has_method("take_damage"):
@@ -654,6 +699,9 @@ func _qi_nova() -> void:
 		{"color": Color(0.7, 0.95, 1.0), "scale": 0.95, "fps": 30})
 	Vfx.glints(get_parent(), global_position + Vector2(0, -10), Color(0.75, 0.95, 1.0), 22, 280.0)
 	Vfx.light_pulse(get_parent(), global_position, QI, 1.9, 0.35, 1.2)
+	# linh ảnh HUYỀN VŨ trấn giữ + VÒNG TRẬN 12 CON GIÁP lớn — trận pháp phòng hộ
+	Vfx.beast(get_parent(), global_position + Vector2(0, -56), "huyen_vu", facing < 0, Vector2(0, -24))
+	Vfx.zodiac_ring(get_parent(), global_position + Vector2(0, -16), 95.0, Color(0.6, 0.95, 1.0), 1.2)
 	var dmg := NOVA_DAMAGE * Game.qi_blast_mult()
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Node2D and e.has_method("take_damage"):
@@ -680,6 +728,8 @@ func _rising_dragon() -> void:
 			arc.rotation = -PI / 2.0 + (i - 1) * 0.35   # quạt xoáy lên
 	Vfx.glints(get_parent(), global_position + Vector2(0, -40), Color(1.0, 0.92, 0.6), 16, 240.0)
 	Vfx.light_pulse(get_parent(), global_position + Vector2(0, -30), Color(0.8, 1.0, 0.9), 1.6, 0.3, 0.9)
+	# linh ảnh THANH LONG quấn quanh người bay lên
+	Vfx.beast(get_parent(), global_position + Vector2(0, -40), "thanh_long", facing < 0, Vector2(0, -110))
 	var dmg := ATTACK_DAMAGE * 1.2 * Game.sword_mult()
 	for e in get_tree().get_nodes_in_group("enemy"):
 		if e is Node2D and e.has_method("take_damage"):
@@ -700,6 +750,7 @@ func _mount_sword() -> void:
 	Audio.sfx("qi_blast", 1.3)
 	Vfx.glints(get_parent(), global_position + Vector2(0, 20), Color(1.0, 0.9, 0.55), 12, 180.0)
 	Vfx.light_pulse(get_parent(), global_position, Color(1.0, 0.9, 0.55), 1.4, 0.3, 0.8)
+	Vfx.zodiac_ring(get_parent(), global_position + Vector2(0, 10), 70.0, Color(1.0, 0.9, 0.55), 0.9)
 	_tech_popup("Ngự Kiếm Phi Hành")
 
 func _dismount() -> void:
@@ -716,6 +767,8 @@ func _sword_rain() -> void:
 	_tech_popup("Thiên Ngoại Kiếm Vũ")
 	Audio.sfx("qi_blast", 0.9)
 	shake(0.3)
+	# linh ảnh CHU TƯỚC xoè cánh trên đầu — mưa kiếm là lông vũ của nó
+	Vfx.beast(get_parent(), global_position + Vector2(40 * facing, -70), "chu_tuoc", facing < 0, Vector2(30 * facing, -30))
 	var gy := global_position.y + 70.0
 	for i in 4:
 		_rain_strike(Vector2(global_position.x + (90.0 + i * 110.0) * facing, gy), i * 0.12)
@@ -813,6 +866,8 @@ func _process_dash(delta: float) -> void:
 			and Game.spend_qi(20.0):
 		_tech_popup("Lưu Tinh Cản Nguyệt")
 		Audio.sfx("qi_blast", 1.1)
+		# linh ảnh KỲ LÂN phi nước đại theo đường lướt
+		Vfx.beast(get_parent(), global_position + Vector2(-40 * facing, -30), "ky_lan", facing < 0, Vector2(50 * facing, -16))
 		for ang in [-0.26, 0.0, 0.26]:
 			var blast := preload("res://scripts/QiBlast.gd").new()
 			blast.setup_vec(Vector2(facing, 0).rotated(ang))

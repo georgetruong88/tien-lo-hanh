@@ -1,0 +1,155 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_attack_frames/xf_hero_swordsman_v_red_attack_00.png" id="1_ffebw"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_attack_frames/xf_hero_swordsman_v_red_attack_01.png" id="2_odcyr"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_attack_frames/xf_hero_swordsman_v_red_attack_02.png" id="3_3qwqs"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_attack_frames/xf_hero_swordsman_v_red_attack_03.png" id="4_b7osg"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_block_frames/xf_hero_swordsman_v_red_block_00.png" id="5_0bhxr"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_block_frames/xf_hero_swordsman_v_red_block_01.png" id="6_6bjpt"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_cast_frames/xf_hero_swordsman_v_red_cast_00.png" id="7_ws3si"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_cast_frames/xf_hero_swordsman_v_red_cast_01.png" id="8_qt10r"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_cast_frames/xf_hero_swordsman_v_red_cast_02.png" id="9_qpu6r"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_dash_frames/xf_hero_swordsman_v_red_dash_00.png" id="10_oxryc"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_dash_frames/xf_hero_swordsman_v_red_dash_01.png" id="11_4pbuw"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_death_frames/xf_hero_swordsman_v_red_death_00.png" id="12_ncidw"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_death_frames/xf_hero_swordsman_v_red_death_01.png" id="13_qy0sn"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_death_frames/xf_hero_swordsman_v_red_death_02.png" id="14_hc3o5"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_death_frames/xf_hero_swordsman_v_red_death_03.png" id="15_ykljb"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_fall_frames/xf_hero_swordsman_v_red_fall_00.png" id="16_tcx0v"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_hurt_frames/xf_hero_swordsman_v_red_hurt_00.png" id="17_opbdk"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_hurt_frames/xf_hero_swordsman_v_red_hurt_01.png" id="18_tqq74"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_idle_frames/xf_hero_swordsman_v_red_idle_00.png" id="19_tp1vh"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_idle_frames/xf_hero_swordsman_v_red_idle_01.png" id="20_4ms53"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_jump_frames/xf_hero_swordsman_v_red_jump_00.png" id="21_1pkcw"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_walk_frames/xf_hero_swordsman_v_red_walk_00.png" id="22_vtm5r"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_walk_frames/xf_hero_swordsman_v_red_walk_01.png" id="23_thnpl"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_walk_frames/xf_hero_swordsman_v_red_walk_02.png" id="24_uf4l6"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_hero_swordsman_v_red_walk_frames/xf_hero_swordsman_v_red_walk_03.png" id="25_be8lq"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_ffebw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_odcyr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_3qwqs")
+}, {
+"duration": 1.0,
+"texture": ExtResource("4_b7osg")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 20.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_0bhxr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_6bjpt")
+}],
+"loop": 0,
+"name": &"block",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_ws3si")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_qt10r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_qpu6r")
+}],
+"loop": 0,
+"name": &"cast",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("10_oxryc")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_4pbuw")
+}],
+"loop": 0,
+"name": &"dash",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_ncidw")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_qy0sn")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_hc3o5")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_ykljb")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_tcx0v")
+}],
+"loop": 0,
+"name": &"fall",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("17_opbdk")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_tqq74")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("19_tp1vh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("20_4ms53")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("21_1pkcw")
+}],
+"loop": 0,
+"name": &"jump",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("22_vtm5r")
+}, {
+"duration": 1.0,
+"texture": ExtResource("23_thnpl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("24_uf4l6")
+}, {
+"duration": 1.0,
+"texture": ExtResource("25_be8lq")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 14.0
+}]

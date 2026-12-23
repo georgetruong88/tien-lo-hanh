@@ -142,6 +142,90 @@ static func sparks(parent: Node, pos: Vector2, color: Color, n := 10, speed := 2
 	p.global_position = pos
 	p.finished.connect(p.queue_free)
 
+# ════════ LINH ẢNH (hologram) hộ pháp tuyệt kĩ ════════
+## 12 CON GIÁP: chữ địa chi xếp vòng trận + 2 vành sáng, xoay chậm, bừng lên rồi tan.
+## Font LanaPixel có đủ chữ Hán — ấn trận nhìn như trận đồ thật.
+const ZODIAC := ["子", "丑", "寅", "卯", "辰", "巳", "午", "未", "申", "酉", "戌", "亥"]
+
+static func zodiac_ring(parent: Node, pos: Vector2, radius := 80.0, color := Color(1.0, 0.88, 0.5), life := 1.1) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var root := Node2D.new()
+	root.z_index = 19
+	parent.add_child(root)
+	root.global_position = pos
+	var ring := Line2D.new()
+	ring.width = 2.0
+	ring.default_color = Color(color.r, color.g, color.b, 0.8)
+	ring.material = add_material()
+	var ring2 := Line2D.new()
+	ring2.width = 1.0
+	ring2.default_color = Color(color.r, color.g, color.b, 0.45)
+	ring2.material = add_material()
+	for i in 49:
+		var a := TAU * i / 48.0
+		ring.add_point(Vector2(cos(a), sin(a)) * radius)
+		ring2.add_point(Vector2(cos(a), sin(a)) * (radius - 15.0))
+	root.add_child(ring)
+	root.add_child(ring2)
+	for i in 12:
+		var l := Label.new()
+		l.text = ZODIAC[i]
+		l.add_theme_font_size_override("font_size", 16)
+		l.add_theme_color_override("font_color", color)
+		l.material = add_material()
+		var a := TAU * i / 12.0 - PI / 2.0
+		l.position = Vector2(cos(a), sin(a)) * (radius - 7.0) - Vector2(8, 10)
+		l.rotation = a + PI / 2.0
+		root.add_child(l)
+	root.scale = Vector2(0.4, 0.4)
+	root.modulate.a = 0.0
+	var tw := root.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.22).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 0.95, 0.15)
+	tw.tween_property(root, "rotation", 0.9, life)
+	tw.chain().tween_property(root, "modulate:a", 0.0, 0.35)
+	tw.chain().tween_callback(root.queue_free)
+
+## 5 LINH THẦN THÚ: bóng linh thú trong suốt cộng màu hiện ra hộ pháp rồi tan.
+## thanh_long (Giao Long) / bach_ho (hổ trắng) / chu_tuoc (chim lửa) /
+## huyen_vu (quy xà) / ky_lan — mỗi tuyệt kĩ một thần thú.
+const BEASTS := {
+	"thanh_long": {"tres": "res://assets/frames/boss_jiaolong.tres", "anim": "run", "color": Color(0.45, 0.95, 1.0), "scale": 1.0},
+	"bach_ho": {"tres": "res://assets/frames/mob_wolf.tres", "anim": "attack", "color": Color(1.05, 1.05, 1.1), "scale": 1.5},
+	"chu_tuoc": {"tres": "res://assets/frames/mob_thunderbird.tres", "anim": "attack", "color": Color(1.1, 0.5, 0.3), "scale": 1.6},
+	"huyen_vu": {"tres": "res://assets/frames/mob_toad.tres", "anim": "idle", "color": Color(0.4, 0.6, 1.1), "scale": 1.7},
+	"ky_lan": {"tres": "res://assets/frames/mob_foxdemon.tres", "anim": "run", "color": Color(1.1, 0.85, 0.35), "scale": 1.4},
+}
+
+static func beast(parent: Node, pos: Vector2, kind: String, flip := false, drift := Vector2(0, -40)) -> void:
+	if parent == null or not parent.is_inside_tree() or not BEASTS.has(kind):
+		return
+	var meta: Dictionary = BEASTS[kind]
+	var frames: SpriteFrames = load(meta.tres)
+	if frames == null:
+		return
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = frames
+	var anim: String = meta.anim if frames.has_animation(meta.anim) else "idle"
+	spr.z_index = 7   # sau nhân vật (z10) — linh ảnh hộ pháp sau lưng
+	spr.scale = Vector2.ONE * (meta.scale * 0.5)
+	spr.flip_h = not flip   # pack vẽ gốc quay TRÁI — flip=true nghĩa là nhìn sang trái
+	spr.modulate = Color(meta.color.r, meta.color.g, meta.color.b, 0.0)
+	spr.material = add_material()
+	parent.add_child(spr)
+	spr.global_position = pos
+	spr.play(anim)
+	var tw := spr.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(spr, "scale", Vector2.ONE * meta.scale, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(spr, "modulate:a", 0.62, 0.18)
+	tw.tween_property(spr, "global_position", pos + drift, 0.95)
+	tw.chain().tween_property(spr, "modulate:a", 0.0, 0.3)
+	tw.chain().tween_callback(spr.queue_free)
+	glints(parent, pos, meta.color, 10, 160.0)
+
 ## Lấp lánh phép thuật — hạt sao toé ra LƠ LỬNG rồi lịm (không rơi như tia lửa rèn)
 static func glints(parent: Node, pos: Vector2, color: Color, n := 8, speed := 130.0) -> void:
 	if parent == null or not parent.is_inside_tree():

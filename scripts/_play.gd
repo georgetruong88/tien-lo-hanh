@@ -14,7 +14,8 @@ func _initialize() -> void:
 	g.hp = g.max_hp
 	g.qi = g.max_qi
 	g.add_spirit_stones(60)
-	# mô phỏng đã nhặt 2 pháp bảo đầu (L3/L5) — pháp bảo thứ 3 rơi từ mini-boss L8
-	g.artifacts = {"tran_nhac_an": true, "kiem_tran_do": true}
+	# mô phỏng đã nhặt pháp bảo đầu (L3/L5) + Ngự Kiếm Quyết để thử bay;
+	# Phong Lôi Châu/Lưu Tinh Phiến/Kiếm Vũ Quyết đoạt từ boss L8/L5/L9
+	g.artifacts = {"tran_nhac_an": true, "kiem_tran_do": true, "ngu_kiem_quyet": true}
 	print("[play] vao Level%s voi canh gioi %s, %d Dao diem chua tieu" % [lv, g.REALMS[g.realm_index], g.skill_points])
 	change_scene_to_file("res://scenes/levels/Level%s.tscn" % lv)
