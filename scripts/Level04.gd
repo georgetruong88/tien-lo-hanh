@@ -85,7 +85,21 @@ func _ready() -> void:
 	decorate(r4, cursor_x, DECOS, 410.0)
 	mob_at(m5, WOLF)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: CƯƠNG THI VƯƠNG ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/mob_jiangshi.tres",
+		"boss_name": "Cương Thi Vương",
+		"sprite_scale": 1.5, "col_size": Vector2(70, 100),
+		"max_hp": 460.0, "attack_damage": 20.0, "touch_damage": 15.0,
+		"move_speed": 92.0,
+		"special": "shockwave",
+		"tint": Color(0.75, 1.0, 0.72), "arc_color": Color(0.6, 0.95, 0.5),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level05.tscn")
 
 	spawn_player()

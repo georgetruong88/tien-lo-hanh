@@ -637,6 +637,72 @@ class ArenaZone extends Area2D:
 		lv.spawn_pickup(Vector2(cx + 30, LevelBase.GY - 60), Pickup.Kind.DAN_DUOC, 50)
 		set_physics_process(false)
 
+# ── ĐẤU TRƯỜNG BOSS cuối màn: vào → trận môn ĐỎ đóng 2 đầu + boss xuất hiện;
+# hạ boss → trận vỡ + thưởng + nhạc vùng trở lại ──
+func add_boss_arena(x0: float, x1: float, cfg := {}) -> void:
+	var ba := BossArena.new()
+	ba.lv = self
+	ba.x0 = x0
+	ba.x1 = x1
+	ba.cfg = cfg
+	ba.position = Vector2(x0 + 190.0, GY - 140.0)
+	_world_root.add_child(ba)
+
+class BossArena extends Area2D:
+	var lv: LevelBase
+	var x0 := 0.0
+	var x1 := 0.0
+	var cfg := {}
+	var _started := false
+	var _walls: Array = []
+	var _prev_music := ""
+
+	func _ready() -> void:
+		var cs := CollisionShape2D.new()
+		var rect := RectangleShape2D.new()
+		rect.size = Vector2(90, 280)
+		cs.shape = rect
+		add_child(cs)
+		body_entered.connect(_on_enter)
+
+	func _on_enter(b: Node) -> void:
+		if _started or not b.is_in_group("player"):
+			return
+		_started = true
+		_prev_music = Audio._cur
+		for wx in [x0, x1]:
+			var sb := StaticBody2D.new()
+			sb.position = Vector2(wx, LevelBase.GY - 130.0)
+			var cs2 := CollisionShape2D.new()
+			var r2 := RectangleShape2D.new()
+			r2.size = Vector2(20, 300)
+			cs2.shape = r2
+			sb.add_child(cs2)
+			var vis := Polygon2D.new()
+			vis.polygon = PackedVector2Array([
+				Vector2(-10, 150), Vector2(-10, -150), Vector2(10, -150), Vector2(10, 150)
+			])
+			vis.color = Color(0.9, 0.3, 0.35, 0.38)   # trận môn ĐỎ — tử chiến
+			sb.add_child(vis)
+			lv._world_root.add_child(sb)
+			_walls.append(sb)
+		var boss := Boss.new()
+		for k in cfg.keys():
+			boss.set(k, cfg[k])
+		var hov: bool = cfg.get("hover", false)
+		boss.position = Vector2(lerpf(x0, x1, 0.72), LevelBase.GY - (210.0 if hov else 90.0))
+		lv.add_child(boss)
+		boss.defeated.connect(func () -> void:
+			for w in _walls:
+				if is_instance_valid(w):
+					Vfx.sparks(lv._world_root, w.global_position, Color(1.0, 0.85, 0.5), 14, 260.0)
+					w.queue_free()
+			if _prev_music != "":
+				Audio.play_music(_prev_music)
+			var cx := (x0 + x1) / 2.0
+			lv.spawn_pickup(Vector2(cx, LevelBase.GY - 60), Pickup.Kind.LINH_THACH, 25)
+			lv.spawn_pickup(Vector2(cx + 70, LevelBase.GY - 60), Pickup.Kind.DAN_DUOC, 60))
+
 # ── Người chơi + HUD ──
 func set_spawn(p: Vector2) -> void:
 	_spawn_point = p

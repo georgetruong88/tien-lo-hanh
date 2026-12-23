@@ -118,7 +118,21 @@ func _ready() -> void:
 	mob_at(m5 + 260, KITE)
 	spawn_pickup(Vector2(m5 + 60, 500), Pickup.Kind.LINH_KHI, 34)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: THIẾT VỆ NGUYÊN SOÁI — golem sắt chỉ huy tiền đồn ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/mob_golem.tres",
+		"boss_name": "Thiết Vệ Nguyên Soái",
+		"sprite_scale": 1.4, "col_size": Vector2(78, 90),
+		"max_hp": 650.0, "attack_damage": 23.0, "touch_damage": 17.0,
+		"move_speed": 70.0, "mechanical": true,
+		"special": "summon", "summon_cfg": [DOLL_HUNT],
+		"tint": Color(0.85, 0.9, 1.1), "arc_color": Color(1.0, 0.85, 0.5),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level08.tscn")
 
 	spawn_player()

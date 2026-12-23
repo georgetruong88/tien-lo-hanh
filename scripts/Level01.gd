@@ -120,7 +120,21 @@ func _ready() -> void:
 	mob_at(m7 + 200, WOLF)
 	spawn_pickup(Vector2(m7 + 450, 500), Pickup.Kind.LINH_KHI, 30)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: SÓI VƯƠNG HẮC PHONG ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/mob_wolf.tres",
+		"boss_name": "Sói Vương Hắc Phong",
+		"sprite_scale": 1.5, "col_size": Vector2(92, 70),
+		"max_hp": 320.0, "attack_damage": 16.0, "touch_damage": 12.0,
+		"move_speed": 150.0, "atk_range": 125.0,
+		"special": "summon", "summon_cfg": [WOLF],
+		"tint": Color(0.7, 0.75, 0.95), "arc_color": Color(0.75, 0.82, 1.0),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level02.tscn")
 
 	spawn_player()

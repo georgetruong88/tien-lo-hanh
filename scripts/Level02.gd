@@ -97,7 +97,21 @@ func _ready() -> void:
 	mob_at(m6 + 180, SWORD)
 	spawn_pickup(Vector2(m6 + 420, 500), Pickup.Kind.LINH_KHI, 26)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: QUỶ ẢNH U CỐC ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/mob_ghost.tres",
+		"boss_name": "Quỷ Ảnh U Cốc",
+		"sprite_scale": 1.5, "col_size": Vector2(70, 90),
+		"max_hp": 360.0, "attack_damage": 17.0, "touch_damage": 13.0,
+		"move_speed": 120.0, "hover": true,
+		"special": "orb_volley",
+		"tint": Color(0.8, 1.0, 0.92), "arc_color": Color(0.55, 0.95, 0.8),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level03.tscn")
 
 	spawn_player()

@@ -92,7 +92,21 @@ func _ready() -> void:
 	mob_at(m6 + 160, WOLF)
 	spawn_pickup(Vector2(m6 + 60, 500), Pickup.Kind.DAN_DUOC, 45)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: ĐIỂU VƯƠNG PHONG VŨ ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/mob_thunderbird.tres",
+		"boss_name": "Điểu Vương Phong Vũ",
+		"sprite_scale": 1.35, "col_size": Vector2(100, 70),
+		"max_hp": 400.0, "attack_damage": 18.0, "touch_damage": 14.0,
+		"move_speed": 150.0, "hover": true,
+		"special": "dive",
+		"tint": Color(0.85, 0.8, 1.1), "arc_color": Color(0.8, 0.7, 1.0),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level04.tscn")
 
 	spawn_player()

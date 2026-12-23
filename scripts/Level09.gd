@@ -100,7 +100,21 @@ func _ready() -> void:
 	mob_at(m4 + 160, JIANG)
 	spawn_pickup(Vector2(m4 + 400, 500), Pickup.Kind.LINH_KHI, 36)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: KIẾM LINH VƯƠNG — rơi 【Kiếm Vũ Quyết】 ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/mob_swordspirit.tres",
+		"boss_name": "Kiếm Linh Vương",
+		"sprite_scale": 1.5, "col_size": Vector2(60, 96),
+		"max_hp": 760.0, "attack_damage": 25.0, "touch_damage": 18.0,
+		"move_speed": 160.0,
+		"special": "seal_rain", "drop_artifact": "kiem_vu_quyet",
+		"tint": Color(1.2, 1.05, 0.5), "arc_color": Color(1.0, 0.9, 0.5),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level10.tscn")
 
 	spawn_player()

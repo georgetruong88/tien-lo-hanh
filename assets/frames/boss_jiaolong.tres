@@ -1,0 +1,112 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_attack_a_frames/xf_boss_jiaolong_attack_a_00.png" id="1_vbw6y"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_attack_a_frames/xf_boss_jiaolong_attack_a_01.png" id="2_u8u5w"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_attack_a_frames/xf_boss_jiaolong_attack_a_02.png" id="3_b8o2d"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_attack_b_frames/xf_boss_jiaolong_attack_b_00.png" id="4_0boys"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_attack_b_frames/xf_boss_jiaolong_attack_b_01.png" id="5_qxfli"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_attack_b_frames/xf_boss_jiaolong_attack_b_02.png" id="6_gjm24"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_death_frames/xf_boss_jiaolong_death_00.png" id="7_6j68k"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_death_frames/xf_boss_jiaolong_death_01.png" id="8_ulc62"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_death_frames/xf_boss_jiaolong_death_02.png" id="9_82kyj"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_death_frames/xf_boss_jiaolong_death_03.png" id="10_5o2y4"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_hurt_frames/xf_boss_jiaolong_hurt_00.png" id="11_tc4gt"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_idle_frames/xf_boss_jiaolong_idle_00.png" id="12_k0d1c"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_idle_frames/xf_boss_jiaolong_idle_01.png" id="13_wiyxm"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_move_frames/xf_boss_jiaolong_move_00.png" id="14_d48tr"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_move_frames/xf_boss_jiaolong_move_01.png" id="15_cmnbv"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_special_frames/xf_boss_jiaolong_special_00.png" id="16_viksg"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_special_frames/xf_boss_jiaolong_special_01.png" id="17_o8s0q"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_boss_jiaolong_special_frames/xf_boss_jiaolong_special_02.png" id="18_wr3pw"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_vbw6y")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_u8u5w")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_b8o2d")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_0boys")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_qxfli")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_gjm24")
+}],
+"loop": 0,
+"name": &"attack_b",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_6j68k")
+}, {
+"duration": 1.0,
+"texture": ExtResource("8_ulc62")
+}, {
+"duration": 1.0,
+"texture": ExtResource("9_82kyj")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_5o2y4")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("11_tc4gt")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_k0d1c")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_wiyxm")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("14_d48tr")
+}, {
+"duration": 1.0,
+"texture": ExtResource("15_cmnbv")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("16_viksg")
+}, {
+"duration": 1.0,
+"texture": ExtResource("17_o8s0q")
+}, {
+"duration": 1.0,
+"texture": ExtResource("18_wr3pw")
+}],
+"loop": 0,
+"name": &"special",
+"speed": 10.0
+}]

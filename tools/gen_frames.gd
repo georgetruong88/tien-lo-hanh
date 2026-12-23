@@ -35,8 +35,20 @@ func _run() -> void:
 	# ── Quái: idle/move(->run)/attack/hurt/death ──
 	# golem/paperdoll/soldier/thunderbird: chassis cho quái CƠ QUAN (arc steampunk L7-8)
 	for m in ["wolf", "bat", "swordspirit", "foxfire", "treant", "jiangshi",
-			"golem", "paperdoll", "soldier", "thunderbird"]:
+			"golem", "paperdoll", "soldier", "thunderbird", "ghost"]:
 		_gen_mob(m)
+
+	# ── Boss phụ (mỗi màn một boss, 12/2026): ninetail + jiaolong ──
+	for b in ["ninetail", "jiaolong"]:
+		_gen("boss_" + b, [
+			{"a": "idle",     "f": CHARS + "/xf_boss_%s_idle_frames" % b,     "fps": 6.0,  "loop": true},
+			{"a": "run",      "f": CHARS + "/xf_boss_%s_move_frames" % b,     "fps": 8.0,  "loop": true},
+			{"a": "attack",   "f": CHARS + "/xf_boss_%s_attack_a_frames" % b, "fps": 10.0, "loop": false},
+			{"a": "attack_b", "f": CHARS + "/xf_boss_%s_attack_b_frames" % b, "fps": 10.0, "loop": false},
+			{"a": "special",  "f": CHARS + "/xf_boss_%s_special_frames" % b,  "fps": 10.0, "loop": false},
+			{"a": "hurt",     "f": CHARS + "/xf_boss_%s_hurt_frames" % b,     "fps": 8.0,  "loop": false},
+			{"a": "death",    "f": CHARS + "/xf_boss_%s_death_frames" % b,    "fps": 7.0,  "loop": false},
+		])
 
 	# ── Boss: Tiên-sa-ngã ──
 	_gen("boss_fallenimmortal", [

@@ -95,7 +95,21 @@ func _ready() -> void:
 	mob_at(m6 + 220, BAT)
 	spawn_pickup(Vector2(m6 + 420, 500), Pickup.Kind.LINH_KHI, 30)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: HỒ TIÊN CỬU VĨ — rơi 【Lưu Tinh Phiến】 ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/boss_ninetail.tres",
+		"boss_name": "Hồ Tiên Cửu Vĩ",
+		"sprite_scale": 1.0, "col_size": Vector2(84, 120),
+		"max_hp": 520.0, "attack_damage": 20.0, "touch_damage": 15.0,
+		"move_speed": 130.0,
+		"special": "orb_volley", "drop_artifact": "luu_tinh_phien",
+		"arc_color": Color(1.0, 0.6, 0.4),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level06.tscn")
 
 	spawn_player()

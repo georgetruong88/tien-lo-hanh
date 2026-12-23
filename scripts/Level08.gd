@@ -106,10 +106,22 @@ func _ready() -> void:
 	Mech.pipe_h(_world_root, r4 + 50, 585, 1200, "copper")
 	mob_at(m5 - 280, WOLF_MA)
 	spawn_pickup(Vector2(m5 - 80, 500), Pickup.Kind.DAN_DUOC, 60)
-	# MINI-BOSS: Thiết Cự Linh — golem đồng gác cổng, rơi Phong Lôi Châu
-	mob_at(m5 + 330, GOLEM)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: THIẾT CỰ LINH (thăng cấp từ mini-boss) — rơi 【Phong Lôi Châu】 ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/mob_golem.tres",
+		"boss_name": "Thiết Cự Linh",
+		"sprite_scale": 1.5, "col_size": Vector2(84, 96),
+		"max_hp": 700.0, "attack_damage": 25.0, "touch_damage": 18.0,
+		"move_speed": 62.0, "mechanical": true,
+		"special": "shockwave", "drop_artifact": "phong_loi_chau",
+		"tint": Color(1.3, 0.84, 0.5), "arc_color": Color(1.0, 0.8, 0.4),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level09.tscn")
 
 	spawn_player()

@@ -91,7 +91,21 @@ func _ready() -> void:
 	mob_at(m6 + 240, FOX)
 	spawn_pickup(Vector2(m6 + 430, 500), Pickup.Kind.LINH_KHI, 32)
 
-	add_goal(Vector2(cursor_x - 130, 460))
+	# ═══ BOSS MÀN: GIAO LONG VÂN HẢI — rơi 【Ngự Kiếm Quyết】 ═══
+	seg_gap(150)
+	var bx := cursor_x
+	seg_run(1500)
+	add_boss_arena(bx + 60, cursor_x - 240, {
+		"frames_path": "res://assets/frames/boss_jiaolong.tres",
+		"boss_name": "Giao Long Vân Hải",
+		"sprite_scale": 1.0, "col_size": Vector2(110, 110),
+		"max_hp": 600.0, "attack_damage": 22.0, "touch_damage": 16.0,
+		"move_speed": 150.0, "hover": true,
+		"special": "dive", "drop_artifact": "ngu_kiem_quyet",
+		"arc_color": Color(0.5, 0.9, 1.0),
+	})
+
+	add_goal(Vector2(cursor_x - 110, 460))
 	set_next_scene("res://scenes/levels/Level07.tscn")
 
 	spawn_player()
