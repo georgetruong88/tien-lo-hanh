@@ -83,7 +83,7 @@ func _ready() -> void:
 	set_next_scene("res://scenes/levels/Level08.tscn")
 
 	spawn_player()
-	Audio.play_music("stone")
+	Audio.play_music("machine")
 	title_card("Thiết Phong Quan", Color(0.95, 0.82, 0.52), Color(0.14, 0.1, 0.08))
 
 ## Ống xả cắm đúng mặt đất cong

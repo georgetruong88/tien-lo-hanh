@@ -1,6 +1,6 @@
 # Tiến độ — Tiên Lộ Hành (autorun 2026-11-27)
 
-## Trạng thái: chơi được end-to-end, 10 MÀN, polished
+## Trạng thái: chơi được end-to-end, 10 MÀN, polished + ARC STEAMPUNK (12/2026)
 Menu → cốt truyện → 10 màn: Thanh Vân Sơn Lộ (tutorial) → Trúc Lâm U Cốc → Thạch Kiều Vạn Trượng
 (yêu điểu bay) → Hồng Nhai Đạo (cương thi, bậc thang) → Cổ Tự Hoang Phế (elite thụ yêu + Lâm Tố Tố)
 → Vân Hải Phi Đạo (đảo mây) → Hàn Phong Lĩnh (phục kích) → Ma Khí Sâm Lâm (elite tím) → Thiên Thê
@@ -80,6 +80,22 @@ hoặc `.\run.ps1`. Trong editor: F5.
 - **Âm thanh** (tổng hợp 100% bằng code): SFX (nhảy/chạm/chém/kiếm khí/trúng/nhặt), **voice-over blip** theo nhân vật,
   **BGM 3 track** cổ tranh ngũ cung (menu/khám phá/boss, crossfade), **cue incidental** (đột phá/chiến thắng/boss/thua).
 - **UI**: HUD khung ngọc, menu/pause/gameover nút ngọc 9-slice, chỉnh âm lượng (lưu cài đặt), fade chuyển cảnh.
+
+## Arc Cơ Quan Môn — steampunk tiên hiệp (12/2026, xem STEAMPUNK_ARC.md)
+- **L7 "Thiết Phong Quan"** (cũ: Hàn Phong Lĩnh) + **L8 "Linh Hư Cơ Xưởng"** (cũ: Ma Khí Sâm Lâm) —
+  Cơ Quan Môn chiếm đèo, hút linh mạch; "ma khí" tím retcon = khí thải máy. Các màn khác giữ cổ trang.
+- **Mech.gd**: kit procedural per-pixel (bánh răng quay/ống đồng+khoen/đồng hồ áp suất kim dao động/
+  hơi nước/ống khói + máy hút mạch silhouette hậu cảnh). Pack ngoài (vendor/steampunk) QUÁ thô → bỏ.
+- **Hazard mới SteamVent**: rò → telegraph đèn ĐỎ 0.7s + hiss → phụt 0.9s (12 dmg + hất lên), lệch pha.
+- **Quái cơ quan** `Enemy.mechanical`: chassis paperdoll(Khôi Lỗi)/soldier(Cơ Giáp Binh)/
+  thunderbird(Mộc Diên, bay)/golem(**mini-boss Thiết Cự Linh** L8, HP 420 gác cổng) — trúng đòn
+  tia lửa+clank, chết nổ bánh răng (không hồn phách), thân xì hơi. NPC thư sinh chạy nạn dạy luật đèn đỏ.
+- **Audio**: SFX clank/steam_hiss/gear_break (hoạ âm không điều hoà); BGM **machine** (bpm 92,
+  tick-tock kim loại + chuff hơi làm bộ gõ, ngũ cung thứ) cho L7+L8.
+- **Linh Môn redesign** (yêu cầu chủ game): cổng phường ngọc bích — trụ mảnh đầu vàng, xà hếch,
+  biển treo ấn sáng, rèm blend thường + tấm sẫm chiều sâu (đọc trên nền mây), vòng bích ngọc xoay.
+- Driver mới `_cap_mech.gd` (LEVEL/MX env — chụp vị trí bất kỳ). Verify 12/2026: 10 màn PASS,
+  mob/boss contact frame 1 PASS, footstep 4/4, slash 117ms, balance sói baseline không đổi.
 
 ## Xuất EXE
 Templates 4.7 đã cài. Xuất bằng:

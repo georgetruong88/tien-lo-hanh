@@ -29,6 +29,7 @@ func _initialize() -> void:
 	_save_music("music_stone", _music_stone())
 	_save_music("music_cloud", _music_cloud())
 	_save_music("music_dark", _music_dark())
+	_save_music("music_machine", _music_machine())
 	# Cue incidental (one-shot)
 	_save("breakthrough", _cue_breakthrough())
 	_save("cue_victory", _cue_victory())
@@ -371,6 +372,60 @@ func _music_dark() -> PackedFloat32Array:
 	for k in 8:
 		_pluck(b, k * 4.0 * spb, PENTA_MIN[0] * 0.5, spb * 3.0, 0.16, 1.8)
 	_normalize(b, 0.55); return b
+
+func _music_machine() -> PackedFloat32Array:
+	# Cơ Quan Môn (L7-8): NHỊP MÁY làm bộ gõ — tick-tock kim loại + chuff hơi nước,
+	# giai điệu ngũ cung thứ thưa phía trên (cổ tranh vẫn chủ đạo), drone trầm lệch tần. bpm 92
+	var sec := 60.0 / 92.0 * 48.0
+	var b := _new(sec)
+	var spb := 60.0 / 92.0
+	var bi := 0
+	while bi < 48:
+		_metal_tick(b, bi * spb, 980.0, 0.10)
+		_metal_tick(b, (bi + 1) * spb, 740.0, 0.07)
+		_metal_tick(b, (bi + 2) * spb, 980.0, 0.10)
+		_metal_tick(b, (bi + 3) * spb, 560.0, 0.13)
+		_chuff(b, (bi + 1) * spb, 0.09)
+		_chuff(b, (bi + 3) * spb, 0.12)
+		bi += 4
+	var mel := [
+		[0, 4, 2], [3, 3, 1], [4, 2, 2], [8, 4, 2], [11, 6, 1], [12, 4, 3],
+		[16, 2, 2], [19, 1, 1], [20, 2, 2], [24, 4, 2], [27, 6, 1], [28, 7, 3],
+		[32, 6, 2], [35, 4, 1], [36, 3, 2], [40, 2, 2], [43, 1, 1], [44, 0, 3],
+	]
+	_render(b, PENTA_MIN, mel, 92, 0.26, "pluck")
+	_pad(b, 0.0, PENTA_MIN[0] * 0.5, sec, 0.11)
+	_pad(b, 0.0, PENTA_MIN[0] * 0.5 * 1.004, sec, 0.06)   # lệch tần — rung tối công nghiệp
+	_normalize(b, 0.55); return b
+
+## Gõ kim loại ngắn: 3 hoạ âm KHÔNG điều hoà decay siêu nhanh — tick của đồng hồ máy
+func _metal_tick(buf: PackedFloat32Array, start: float, f: float, amp: float) -> void:
+	var s0 := int(start * RATE)
+	var n := int(0.07 * RATE)
+	for partial in [[1.0, 1.0], [1.51, 0.6], [2.76, 0.35]]:
+		var ph := 0.0
+		for i in n:
+			if s0 + i >= buf.size():
+				break
+			var t := float(i) / RATE
+			ph += TAU * f * partial[0] / RATE
+			buf[s0 + i] += sin(ph) * amp * partial[1] * exp(-t * 55.0)
+
+## Chuff hơi nước ngắn: noise bandpass thấp decay nhanh — nhịp thở của máy
+func _chuff(buf: PackedFloat32Array, start: float, amp: float) -> void:
+	var s0 := int(start * RATE)
+	var n := int(0.12 * RATE)
+	var lp := 0.0
+	var bp := 0.0
+	for i in n:
+		if s0 + i >= buf.size():
+			break
+		var f := 2.0 * sin(PI * lerpf(900.0, 500.0, float(i) / n) / RATE)
+		var x := randf_range(-1.0, 1.0)
+		var hp := x - lp - 0.8 * bp
+		bp += f * hp
+		lp += f * bp
+		buf[s0 + i] += bp * amp * exp(-float(i) / RATE * 30.0)
 
 # ════════ Cue incidental (one-shot) ════════
 func _cue_breakthrough() -> PackedFloat32Array:

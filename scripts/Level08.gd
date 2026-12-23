@@ -92,7 +92,7 @@ func _ready() -> void:
 	set_next_scene("res://scenes/levels/Level09.tscn")
 
 	spawn_player()
-	Audio.play_music("dark")
+	Audio.play_music("machine")
 	title_card("Linh Hư Cơ Xưởng", Color(0.95, 0.75, 0.9), Color(0.12, 0.04, 0.18))
 
 func _vent(x: float, top_y: float, phase: float) -> void:
