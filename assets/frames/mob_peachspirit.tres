@@ -1,0 +1,86 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_attack_frames/xf_mob_peachspirit_attack_00.png" id="1_dnrff"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_attack_frames/xf_mob_peachspirit_attack_01.png" id="2_y3gnl"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_attack_frames/xf_mob_peachspirit_attack_02.png" id="3_dnt6c"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_death_frames/xf_mob_peachspirit_death_00.png" id="4_1t8ld"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_death_frames/xf_mob_peachspirit_death_01.png" id="5_wnevm"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_death_frames/xf_mob_peachspirit_death_02.png" id="6_wm0ka"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_death_frames/xf_mob_peachspirit_death_03.png" id="7_6dbka"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_hurt_frames/xf_mob_peachspirit_hurt_00.png" id="8_xguym"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_idle_frames/xf_mob_peachspirit_idle_00.png" id="9_jrhbi"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_idle_frames/xf_mob_peachspirit_idle_01.png" id="10_ov8qq"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_idle_frames/xf_mob_peachspirit_idle_02.png" id="11_x6dfl"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_move_frames/xf_mob_peachspirit_move_00.png" id="12_lpkfh"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_move_frames/xf_mob_peachspirit_move_01.png" id="13_q1tc2"]
+[ext_resource type="Texture2D" path="res://assets/xianxia/characters/xf_mob_peachspirit_move_frames/xf_mob_peachspirit_move_02.png" id="14_rwgh0"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_dnrff")
+}, {
+"duration": 1.0,
+"texture": ExtResource("2_y3gnl")
+}, {
+"duration": 1.0,
+"texture": ExtResource("3_dnt6c")
+}],
+"loop": 0,
+"name": &"attack",
+"speed": 11.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_1t8ld")
+}, {
+"duration": 1.0,
+"texture": ExtResource("5_wnevm")
+}, {
+"duration": 1.0,
+"texture": ExtResource("6_wm0ka")
+}, {
+"duration": 1.0,
+"texture": ExtResource("7_6dbka")
+}],
+"loop": 0,
+"name": &"death",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("8_xguym")
+}],
+"loop": 0,
+"name": &"hurt",
+"speed": 8.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("9_jrhbi")
+}, {
+"duration": 1.0,
+"texture": ExtResource("10_ov8qq")
+}, {
+"duration": 1.0,
+"texture": ExtResource("11_x6dfl")
+}],
+"loop": 1,
+"name": &"idle",
+"speed": 7.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("12_lpkfh")
+}, {
+"duration": 1.0,
+"texture": ExtResource("13_q1tc2")
+}, {
+"duration": 1.0,
+"texture": ExtResource("14_rwgh0")
+}],
+"loop": 1,
+"name": &"run",
+"speed": 9.0
+}]

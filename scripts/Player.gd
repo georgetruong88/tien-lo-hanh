@@ -881,6 +881,12 @@ func _fire_qi_blast(aim := Vector2.ZERO) -> void:
 	blast.setup_vec(aim)
 	blast.global_position = global_position + aim * 40.0 + Vector2(0, -10)
 	get_parent().add_child(blast)
+	# linh ảnh hộ pháp đòn xa: bắn ngang = 12 CON GIÁP lao theo (xoay vòng chi);
+	# bắn chéo/lên = 5 THẦN THÚ thay nhau hiện
+	if aim.y == 0.0:
+		Vfx.zodiac_charge(get_parent(), global_position + Vector2(-26 * facing, -14), facing)
+	else:
+		Vfx.beast_cycle(get_parent(), global_position + Vector2(-20 * facing, -30), facing)
 
 # ── Lướt ──
 ## Kim Phong Thân: dư ảnh chuyển kim quang khi có skill bất tử lâu

@@ -52,7 +52,8 @@ func _run() -> void:
 	# golem/paperdoll/soldier/thunderbird: chassis cho quái CƠ QUAN (arc steampunk L7-8)
 	for m in ["wolf", "bat", "swordspirit", "foxfire", "treant", "jiangshi",
 			"golem", "paperdoll", "soldier", "thunderbird", "ghost",
-			"toad", "foxdemon"]:   # toad/foxdemon: linh ảnh Huyền Vũ / Kỳ Lân (hologram)
+			"toad", "foxdemon",    # linh ảnh Huyền Vũ / Kỳ Lân (hologram)
+			"snake", "peachspirit"]:   # linh ảnh 12 con giáp: Tỵ / Mùi
 		_gen_mob(m)
 
 	# ── Boss phụ (mỗi màn một boss, 12/2026): ninetail + jiaolong ──

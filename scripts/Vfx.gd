@@ -226,6 +226,70 @@ static func beast(parent: Node, pos: Vector2, kind: String, flip := false, drift
 	tw.chain().tween_callback(spr.queue_free)
 	glints(parent, pos, meta.color, 10, 160.0)
 
+## 12 CON GIÁP — mỗi con một LINH ẢNH THÚ riêng (sprite đại diện + tint + chữ địa chi),
+## LAO TỚI theo đòn đánh xa (kiếm khí), xoay vòng 12 con theo thứ tự chi.
+const ZODIAC_BEASTS := [
+	{"glyph": "子", "tres": "res://assets/frames/mob_bat.tres", "anim": "run", "color": Color(0.75, 0.75, 0.85), "scale": 0.8},     # Tý — chuột
+	{"glyph": "丑", "tres": "res://assets/frames/mob_golem.tres", "anim": "run", "color": Color(0.8, 0.62, 0.45), "scale": 0.9},    # Sửu — trâu
+	{"glyph": "寅", "tres": "res://assets/frames/mob_wolf.tres", "anim": "attack", "color": Color(1.1, 0.65, 0.3), "scale": 1.0},   # Dần — hổ
+	{"glyph": "卯", "tres": "res://assets/frames/mob_foxdemon.tres", "anim": "run", "color": Color(0.75, 0.8, 1.0), "scale": 0.85}, # Mão — mèo
+	{"glyph": "辰", "tres": "res://assets/frames/boss_jiaolong.tres", "anim": "run", "color": Color(0.45, 0.95, 1.0), "scale": 0.7},# Thìn — rồng
+	{"glyph": "巳", "tres": "res://assets/frames/mob_snake.tres", "anim": "run", "color": Color(0.55, 1.0, 0.6), "scale": 0.95},    # Tỵ — rắn
+	{"glyph": "午", "tres": "res://assets/frames/mob_foxdemon.tres", "anim": "run", "color": Color(1.05, 0.75, 0.45), "scale": 1.05},# Ngọ — ngựa
+	{"glyph": "未", "tres": "res://assets/frames/mob_peachspirit.tres", "anim": "run", "color": Color(1.0, 0.97, 0.85), "scale": 0.9},# Mùi — dê
+	{"glyph": "申", "tres": "res://assets/frames/mob_paperdoll.tres", "anim": "run", "color": Color(0.85, 0.7, 0.5), "scale": 0.85},# Thân — khỉ
+	{"glyph": "酉", "tres": "res://assets/frames/mob_thunderbird.tres", "anim": "attack", "color": Color(1.1, 0.55, 0.3), "scale": 0.8},# Dậu — gà
+	{"glyph": "戌", "tres": "res://assets/frames/mob_wolf.tres", "anim": "run", "color": Color(0.95, 0.85, 0.65), "scale": 0.9},    # Tuất — chó
+	{"glyph": "亥", "tres": "res://assets/frames/mob_toad.tres", "anim": "run", "color": Color(1.05, 0.72, 0.78), "scale": 0.9},    # Hợi — lợn
+]
+static var _zodiac_i := 0
+static var _beast_i := 0
+
+## Linh ảnh con giáp LAO theo đòn đánh xa: thú + chữ chi trên đầu, phóng tới rồi tan
+static func zodiac_charge(parent: Node, pos: Vector2, facing: int) -> void:
+	if parent == null or not parent.is_inside_tree():
+		return
+	var meta: Dictionary = ZODIAC_BEASTS[_zodiac_i]
+	_zodiac_i = (_zodiac_i + 1) % 12
+	var frames: SpriteFrames = load(meta.tres)
+	if frames == null:
+		return
+	var root := Node2D.new()
+	root.z_index = 7
+	parent.add_child(root)
+	root.global_position = pos
+	var spr := AnimatedSprite2D.new()
+	spr.sprite_frames = frames
+	var anim: String = meta.anim if frames.has_animation(meta.anim) else "idle"
+	spr.flip_h = facing > 0   # pack vẽ gốc quay TRÁI
+	spr.modulate = Color(meta.color.r, meta.color.g, meta.color.b, 0.6)
+	spr.material = add_material()
+	spr.scale = Vector2.ONE * meta.scale
+	root.add_child(spr)
+	spr.play(anim)
+	var g := Label.new()
+	g.text = meta.glyph
+	g.add_theme_font_size_override("font_size", 15)
+	g.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55))
+	g.material = add_material()
+	g.position = Vector2(-8, -58)
+	root.add_child(g)
+	root.scale = Vector2(0.5, 0.5)
+	root.modulate.a = 0.0
+	var tw := root.create_tween()
+	tw.set_parallel(true)
+	tw.tween_property(root, "scale", Vector2.ONE, 0.16).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_property(root, "modulate:a", 1.0, 0.12)
+	tw.tween_property(root, "global_position", pos + Vector2(260.0 * facing, 0), 0.55).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	tw.chain().tween_property(root, "modulate:a", 0.0, 0.2)
+	tw.chain().tween_callback(root.queue_free)
+
+## 5 thần thú xoay vòng — hộ pháp đòn đánh xa NHẮM HƯỚNG (chéo/lên)
+static func beast_cycle(parent: Node, pos: Vector2, facing: int) -> void:
+	var kinds := ["thanh_long", "bach_ho", "chu_tuoc", "huyen_vu", "ky_lan"]
+	beast(parent, pos, kinds[_beast_i], facing < 0, Vector2(150.0 * facing, -30.0))
+	_beast_i = (_beast_i + 1) % 5
+
 ## Lấp lánh phép thuật — hạt sao toé ra LƠ LỬNG rồi lịm (không rơi như tia lửa rèn)
 static func glints(parent: Node, pos: Vector2, color: Color, n := 8, speed := 130.0) -> void:
 	if parent == null or not parent.is_inside_tree():
