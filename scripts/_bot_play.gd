@@ -95,12 +95,15 @@ func _process(delta: float) -> bool:
 		_neardeath += 1
 		_g.refresh_caps(true)
 
-	# tìm địch sống gần nhất
+	# tìm địch sống gần nhất — KHÔNG ngoảnh lại đuổi địch đã bỏ xa sau lưng (>200px)
 	var foe: Node2D = null
 	var best := 620.0
 	for e in get_nodes_in_group("enemy"):
 		if e is Node2D and is_instance_valid(e) and not e.get("_dead"):
-			var dx: float = absf(e.global_position.x - _p.global_position.x)
+			var rel: float = e.global_position.x - _p.global_position.x
+			if rel < -200.0:
+				continue
+			var dx: float = absf(rel)
 			if dx < best:
 				best = dx
 				foe = e
@@ -138,8 +141,8 @@ func _process(delta: float) -> bool:
 		Input.action_release("move_right")
 		Input.action_press("move_left")
 
-	# địch bay trên đầu → ngẩng chém
-	var aim_up: bool = foe != null and foe.global_position.y < _p.global_position.y - 55.0 and best < 160.0
+	# địch bay trên đầu → ngẩng chém / bắn kiếm khí chéo lên
+	var aim_up: bool = foe != null and foe.global_position.y < _p.global_position.y - 55.0 and best < 320.0
 	if aim_up:
 		Input.action_press("up")
 	else:
@@ -150,15 +153,15 @@ func _process(delta: float) -> bool:
 		_atk_cd = 0.45
 		Input.action_press("attack")
 		await_release("attack")
-	# kiếm khí định kì khi có địch xa
-	if foe and best > 150.0 and best < 550.0 and _qi_cd <= 0.0:
-		_qi_cd = 2.2
+	# kiếm khí: địch xa HOẶC địch bay (bắn chéo lên nhờ aim_up)
+	if foe and ((best > 150.0 and best < 550.0) or aim_up) and _qi_cd <= 0.0:
+		_qi_cd = 1.8
 		Input.action_press("qi_blast")
 		await_release("qi_blast")
 
-	# nhảy: bị cản (đứng yên khi đang đi) hoặc nhịp ngẫu nhiên vượt hố
+	# nhảy: bị cản, hoặc nhịp đều khi đang tiến (vượt hố cả lúc giao chiến)
 	var stalled: bool = absf(_p.velocity.x) < 25.0 and _p.is_on_floor()
-	if _jump_cd <= 0.0 and (stalled or (frames % 70 == 0 and foe == null)):
+	if _jump_cd <= 0.0 and (stalled or (frames % 60 == 0 and _p.is_on_floor())):
 		_jump_cd = 0.55
 		Input.action_press("jump")
 		await_release("jump")
@@ -169,14 +172,14 @@ func _process(delta: float) -> bool:
 		_stuck_t = 0.0
 	else:
 		_stuck_t += delta
-	if _stuck_t > 8.0:
-		if foe == null or best > 600.0:
-			_stuck_n += 1
-			_stucks.append(int(_max_x))
-			_p.global_position.x += 220.0
-			_p.global_position.y -= 60.0
-			if _p.has_method("reset_physics_interpolation"):
-				_p.reset_physics_interpolation()
+	if _stuck_t > 8.0 and (foe == null or best > 600.0 or _stuck_t > 20.0):
+		# kẹt 8s không địch — hoặc 20s kể cả CÓ địch (đánh mãi không xong thì đi tiếp)
+		_stuck_n += 1
+		_stucks.append(int(_max_x))
+		_p.global_position.x += 220.0
+		_p.global_position.y -= 60.0
+		if _p.has_method("reset_physics_interpolation"):
+			_p.reset_physics_interpolation()
 		_stuck_t = 0.0
 	return false
 
