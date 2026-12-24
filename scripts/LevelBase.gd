@@ -811,6 +811,7 @@ func spawn_player() -> void:
 
 func add_hud() -> void:
 	add_child(HUDScene.instantiate())
+	add_child(TouchUI.new())   # tự ẩn nếu máy không có cảm ứng
 
 func set_next_scene(path: String) -> void:
 	_next_scene = path
