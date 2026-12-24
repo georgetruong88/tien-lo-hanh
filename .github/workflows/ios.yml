@@ -33,6 +33,7 @@ jobs:
           set -e
           mkdir -p build/ios
           "$GODOT" --headless --path . --import || true
+          "$GODOT" --headless --path . --import || true
           "$GODOT" --headless --path . --export-release "iOS" "build/ios/TienLoHanh.ipa" 2>&1 | tee export.log
           grep -i error export.log || true
           ls -la build/ios
