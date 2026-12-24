@@ -6,6 +6,9 @@ name: iOS IPA (unsigned)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write   # gh release upload cần quyền ghi
+
 env:
   GODOT_VER: "4.7"
 
