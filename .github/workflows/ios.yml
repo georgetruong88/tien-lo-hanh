@@ -1,0 +1,63 @@
+# Build IPA (unsigned) trên macOS runner — workflow chuẩn "dev iOS từ máy Windows".
+# Godot export Xcode project → xcodebuild không ký → đóng gói Payload thành .ipa.
+# Cài lên iPhone bằng Sideloadly/AltStore với Apple ID cá nhân (ký lúc sideload).
+name: iOS IPA (unsigned)
+
+on:
+  workflow_dispatch:
+
+env:
+  GODOT_VER: "4.7"
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Tải Godot ${{ env.GODOT_VER }} + template iOS
+        run: |
+          set -e
+          curl -L -o godot.zip "https://github.com/godotengine/godot/releases/download/${GODOT_VER}-stable/Godot_v${GODOT_VER}-stable_macos.universal.zip"
+          unzip -q godot.zip
+          GODOT="$PWD/Godot.app/Contents/MacOS/Godot"
+          echo "GODOT=$GODOT" >> "$GITHUB_ENV"
+          curl -L -o templates.tpz "https://github.com/godotengine/godot/releases/download/${GODOT_VER}-stable/Godot_v${GODOT_VER}-stable_export_templates.tpz"
+          mkdir -p "$HOME/Library/Application Support/Godot/export_templates/${GODOT_VER}.stable"
+          unzip -j -q templates.tpz "templates/ios.zip" -d "$HOME/Library/Application Support/Godot/export_templates/${GODOT_VER}.stable/"
+          ls -la "$HOME/Library/Application Support/Godot/export_templates/${GODOT_VER}.stable/"
+
+      - name: Godot export Xcode project
+        run: |
+          set -e
+          mkdir -p build/ios
+          "$GODOT" --headless --path . --import || true
+          "$GODOT" --headless --path . --export-release "iOS" "build/ios/TienLoHanh.ipa" || true
+          ls -la build/ios
+
+      - name: xcodebuild (không ký) → đóng gói IPA
+        run: |
+          set -e
+          cd build/ios
+          PROJ=$(ls -d *.xcodeproj | head -1)
+          SCHEME=$(xcodebuild -project "$PROJ" -list | awk '/Schemes:/{f=1;next} f{print $1; exit}')
+          echo "project=$PROJ scheme=$SCHEME"
+          xcodebuild -project "$PROJ" -scheme "$SCHEME" -configuration Release -sdk iphoneos \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            CONFIGURATION_BUILD_DIR="$PWD/out" build
+          mkdir -p Payload
+          cp -R out/*.app Payload/
+          zip -qry TienLoHanh-iOS-unsigned.ipa Payload
+          ls -la TienLoHanh-iOS-unsigned.ipa
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TienLoHanh-iOS-unsigned
+          path: build/ios/TienLoHanh-iOS-unsigned.ipa
+
+      - name: Gắn vào Release v1.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload v1.0 build/ios/TienLoHanh-iOS-unsigned.ipa --clobber
