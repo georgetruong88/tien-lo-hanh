@@ -77,7 +77,7 @@ func _input(event: InputEvent) -> void:
 			_knob_spr.visible = false
 			_set_axis(Vector2.ZERO)
 	elif event is InputEventScreenDrag and event.index == _joy_idx:
-		var v := (event.position - _joy_base)
+		var v: Vector2 = event.position - _joy_base
 		if v.length() > JOY_R:
 			v = v.normalized() * JOY_R
 		_knob_spr.position = _joy_base + v
