@@ -10,3 +10,7 @@ _shot_*.png
 *.tmp
 
 _ref_*.jpg
+
+# files >95MB (GitHub limit)
+/build/windows/TienLoHanh.exe
+/build/windows/TienLoHanh.tmp2631073.tmp
